@@ -1,0 +1,24 @@
+{
+  "case_id": "case10",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "evidence": [
+    "check.result = fail",
+    "check.tests.speed_bound.speed_max = 100.4",
+    "check.tests.speed_ratio.speed_ratio_median = 173.6",
+    "check.tests.units.hfr = m s-1",
+    "check.tests.correlation_sign.corr_u = 0.2317",
+    "check.tests.correlation_sign.corr_v = 0.2587",
+    "check.tests.correlation_sign.corr_swapped = -0.02997",
+    "check.tests.lag.best_lag_hours = -1",
+    "qc.speed_median = 21.93",
+    "qc.speed_p95 = 53.15",
+    "qc.speed_max = 100.4",
+    "qc.fill_value_hits = 0",
+    "repair.repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).tests.speed_bound.speed_max = 1.004",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.736"
+  ],
+  "reason": "Only speed_bound and speed_ratio failed: radar speeds were about 100x too large across the whole field (median 21.93, max 100.4) while correlation, sign and lag passed, consistent with cm/s values labelled as m s-1. Rescaling by 0.01 made check pass, so the repaired radar file runs/work/agent/case10/radar_repaired.nc should be used."
+}

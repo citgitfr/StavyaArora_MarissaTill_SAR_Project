@@ -1,7 +1,7 @@
 {
   "drifter": 300534061399950,
-  "radar": "data/hfr_20211018.nc",
-  "model": "data/hycom_20211018.nc",
+  "radar": "fixtures/hfr_20211018.nc",
+  "model": "fixtures/hycom_20211018.nc",
   "window_hours": 24,
   "windows": 20,
   "every_hours": 12,

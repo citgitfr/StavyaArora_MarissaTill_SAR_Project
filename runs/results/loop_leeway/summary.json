@@ -1,0 +1,117 @@
+{
+  "drift_model": "Leeway PIW-1",
+  "K": null,
+  "assets_per_period": 3,
+  "effort_km2_per_period": 333.6,
+  "particles": 500,
+  "policies": [
+    {
+      "policy": "no_qc",
+      "radar_periods": 24,
+      "silent_errors": 13,
+      "false_alarms": 0,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 13.5382,
+      "mean_p_found_24h": 0.8035
+    },
+    {
+      "policy": "model_only",
+      "radar_periods": 0,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 13.3595,
+      "mean_p_found_24h": 0.6019
+    },
+    {
+      "policy": "scripted",
+      "radar_periods": 21,
+      "silent_errors": 1,
+      "false_alarms": 1,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 10.3891,
+      "mean_p_found_24h": 0.7381
+    },
+    {
+      "policy": "agent_loop_rep1",
+      "radar_periods": 23,
+      "silent_errors": 1,
+      "false_alarms": 1,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 10.2684,
+      "mean_p_found_24h": 0.7381
+    },
+    {
+      "policy": "agent_loop_rep2",
+      "radar_periods": 23,
+      "silent_errors": 1,
+      "false_alarms": 1,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 10.2684,
+      "mean_p_found_24h": 0.7381
+    },
+    {
+      "policy": "perfect",
+      "radar_periods": 24,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 9.4868,
+      "mean_p_found_24h": 0.807
+    }
+  ],
+  "p_found_24h_by_scenario": {
+    "S1": {
+      "no_qc": 0.9984,
+      "model_only": 0.0,
+      "scripted": 0.5848,
+      "agent_loop_rep1": 0.5848,
+      "agent_loop_rep2": 0.5848,
+      "perfect": 0.9984
+    },
+    "S2": {
+      "no_qc": 0.997,
+      "model_only": 0.9998,
+      "scripted": 1.0,
+      "agent_loop_rep1": 1.0,
+      "agent_loop_rep2": 1.0,
+      "perfect": 1.0
+    },
+    "S3": {
+      "no_qc": 0.8414,
+      "model_only": 0.9991,
+      "scripted": 0.8588,
+      "agent_loop_rep1": 0.8588,
+      "agent_loop_rep2": 0.8588,
+      "perfect": 0.8588
+    },
+    "S4": {
+      "no_qc": 0.999,
+      "model_only": 0.9801,
+      "scripted": 0.9992,
+      "agent_loop_rep1": 0.9992,
+      "agent_loop_rep2": 0.9992,
+      "perfect": 0.9992
+    },
+    "S5": {
+      "no_qc": 0.9855,
+      "model_only": 0.6327,
+      "scripted": 0.9855,
+      "agent_loop_rep1": 0.9855,
+      "agent_loop_rep2": 0.9855,
+      "perfect": 0.9855
+    },
+    "S6": {
+      "no_qc": 0.0,
+      "model_only": 0.0,
+      "scripted": 0.0,
+      "agent_loop_rep1": 0.0,
+      "agent_loop_rep2": 0.0,
+      "perfect": 0.0
+    }
+  },
+  "agent_cost_usd": {
+    "agent_loop_rep1": 5.2116,
+    "agent_loop_rep2": 5.3509
+  }
+}

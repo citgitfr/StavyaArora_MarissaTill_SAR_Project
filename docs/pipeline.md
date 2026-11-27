@@ -126,6 +126,21 @@ Findings and what is left: the 2026-11-18 and 2026-11-25 entries in `LOG.md`. No
 | L11 | Agent decisions on the deliveries (~$5, ~25 min) | `python scripts/run_agent_batch.py --run-id loop_rep1 --cases-dir runs/cases_loop` | `runs/results/agent/loop_rep1/` |
 | L12 | Phase D loop: all policies, 4 periods each (~1 min) | `python src/sar_loop.py --agent-runs loop_rep1` | `runs/results/loop/` |
 
+### Lab 4, second half (2026-11-26): repeats, escalation, more drifters, wind vs current error, Leeway
+Rebuild first on a new machine: `python src/make_loop_cases.py --out <new folder>` (identical to `runs/cases_loop/`;
+copy its case folders in), `python src/baseline.py --cases-dir runs/cases_loop --results runs/results/_replay_baseline_loop
+--work runs/work/_replay_baseline_loop` (decisions identical to the committed ones), and rebuild agent repaired files
+with `run_demo.replay_agent` (the loop refuses to run when a repaired file is missing).
+
+| # | Step | Command | Writes |
+|---|---|---|---|
+| L13 | HYCOM + ERA5 wind for 4 more drifter periods (people run it) | `python src/data/pull_fixtures.py --start "2021-11-08 00:00" --end "2021-12-16 00:00" --box 31.5 36.2 -125 -118.7 --out data/hycom_20211108.nc` and `python src/data/pull_era5.py --start "2021-11-08 00:00" --end "2021-12-16 00:00" --box 31.0 36.7 -125.5 -118.2 --out data/era5_wind_20211108.nc`; likewise 2020-01-11..04-01 (HYCOM box 31.5 38.1 -124.9 -118.5, ERA5 31.0 38.6 -125.4 -118.0), 2022-04-15..05-16 (31.5 37.8 -125 -120.3; 31.0 38.3 -125.5 -119.8), 2022-08-24..10-24 (31.5 35.1 -125 -119.9; 31.0 35.6 -125.5 -119.4) | `data/hycom_<date>.nc`, `data/era5_wind_<date>.nc` |
+| L14 | Second loop agent run (~$5) | `python scripts/run_agent_batch.py --run-id loop_rep2 --cases-dir runs/cases_loop` | `runs/results/agent/loop_rep2/` |
+| L15 | Loop with both agent runs, and with a Leeway person in the water | `python src/sar_loop.py --agent-runs loop_rep1 loop_rep2 --baseline-work runs/work/_replay_baseline_loop --out runs/results/loop_rep12` (add `--leeway --out runs/results/loop_leeway`) | `summary.json`, `periods.csv` |
+| L16 | Agent vs rule table, repeat agreement, escalation classes | `python src/agent_value.py --loop runs/results/loop_rep12` | `runs/results/agent_value/`; write-up in `docs/escalation.md` |
+| L17 | 24 h forecasts along every drifter in 5 periods: windage 0-3%, no motion, Leeway, radar (October) (~1 h) | `python src/drifter_windows_eval.py --leeway --jobs 6` | `runs/results/drifter_windows/` |
+| L18 | Current vs wind error: residual velocity fitted against wind | `python src/error_split.py` | `runs/results/error_split/` |
+
 One blend by hand: `python src/blend.py --radar $R --model $M --out runs/work/blend/x.nc --spec '{"method": "edge_taper", "taper_km": 10}'`.
 Splitting rule: tuning windows end by `--split` (default 2021-10-23 12:00 UTC), test windows start at or after it.
 

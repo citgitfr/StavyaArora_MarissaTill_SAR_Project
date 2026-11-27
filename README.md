@@ -3,9 +3,10 @@
 AM/ME/CE 295 (Agentic AI in Scientific Discovery), Caltech, Fall 2026 · Stavya Arora & Marissa Till ·
 <https://github.com/citgitfr/StavyaArora_MarissaTill_SAR_Project>
 
-**Status: Lab Report 3 (2026-11-15).** The full loop runs on real data: faulty radar data → decision (Claude agent or
-scripted baseline) → drift forecast → probability map → scores against an answer key and a real drifter.
-Results: [demo_results/lab3_demo.md](demo_results/lab3_demo.md) · Commands: [docs/pipeline.md](docs/pipeline.md)
+**Status: Lab Report 4 (2026-11-26).** The cleaning agent now runs inside a multi-period search loop (new radar every
+6 h, forecast, search plan, probability update), and forecasts are checked against 24 real drifters in 5 periods with
+ERA5 wind and OpenDrift's Leeway model. Lab 3 results: [demo_results/lab3_demo.md](demo_results/lab3_demo.md) ·
+Lab 4 write-up: [docs/lab4_report.md](docs/lab4_report.md) · Commands: [docs/pipeline.md](docs/pipeline.md)
 
 ## Quick start
 ```bash
@@ -41,6 +42,20 @@ objects), forecast ensembles, harder and mid-stream faults, more drifters, and a
 hypotheses with. Final: the multi-period SAR loop (search, update probabilities, re-forecast, re-plan) with a search
 planner, comparing an IAMSAR-style plan with a highest-probability plan.
 
+### Current project state: Lab 4
+- **In the search loop the agent keeps the search as good as perfect radar.** 6 scenarios × 4 periods, radar faults
+  starting mid-stream; mean chance the real drifter was found by 24 h: agent 0.867 (two runs, identical), perfect
+  radar 0.866, rule table 0.852, no QC 0.824 (13 silent errors), model only 0.806. The agent repaired two swapped
+  deliveries the rule table threw away.
+- **Repeat runs agree.** Same choice and repairs on 14/14, 8/8 and 24/24 cases; the agent escalated once in 70
+  decisions, on the one case that needed it ([docs/escalation.md](docs/escalation.md)).
+- **Wind does not help these drifters; the current is the main error.** On 2,431 24 h forecasts along 24 drifters
+  (2020-2022), every windage above 0 made the miss larger (0%: 13.0 km, 1%: 16.4 km, 3%: 26.0 km; no motion
+  13.7 km), and wind explains at most about 17% of the gap between drifter and model velocity. Most drifters are
+  drogued, so this does not test a person in the water.
+- **Not done:** radar for the new periods (NOAA's radar server was down), search planners that beat the IAMSAR-style
+  square, calibrated uncertainty.
+
 ### Current project state: Lab 3
 - **The loop works end to end on real data:** faulty radar → decision → OpenDrift → POC map → scores against the key
   and a real drifter. Search planners and the 2×2 experiment are not built yet.
@@ -57,9 +72,8 @@ planner, comparing an IAMSAR-style plan with a highest-probability plan.
  [1] data pull ──► [2] fault injector ──► [3] decision ─────────────► [5] blend ──► [6] OpenDrift ──► [7] score
   (NOAA, HYCOM)     (cases + key)          agent [3a] | baseline [3b]   (reader      (24 h, POC map)   vs key [7a]
                                             using tools [4]               priority)                     vs drifter [7b]
- built: 1-7, 10 (first version)   planned (Lab 4): 8 wind + Leeway, 9 ensembles, 10 mid-stream faults,
-                                  11 blend menu + investigator agent
-                 proposed (final): 12 search planner, 13 multi-period SAR loop
+ built: 1-13 (first versions; Lab 4 added 8-13)
+ next (final): agent judgement inside the loop, calibrated uncertainty from many drifters, lag-bias fix (v2)
 ```
 | # | Module | Status | Input | Output |
 |---|---|---|---|---|
@@ -68,17 +82,17 @@ planner, comparing an IAMSAR-style plan with a highest-probability plan.
 | 3a | Agent (Claude + `SKILL.md`, `scripts/run_agent_batch.py`) | built | one case | decision JSON (choice, repair, evidence, reason), repaired radar, transcript |
 | 3b | Scripted baseline (`src/baseline.py`) | built | one case | decision JSON, repaired radar |
 | 4 | Forcing tools (`forcing_tools.py`: qc, compare, repair, check) | built, frozen | radar + model files | JSON numbers and pass/fail tests |
-| 5 | Blend (OpenDrift reader priority) | built (simple) | decision + files | radar where it has data, model elsewhere |
+| 5 | Blend (Lab 3: OpenDrift reader priority; Lab 4: `src/blend.py`) | built | decision + files | Lab 3: radar, stretched by OpenDrift into nearby gaps, model only beyond that (see Key terms); Lab 4: one file, radar where it has data, model elsewhere |
 | 6 | Drift (`src/drift.py`, OpenDrift OceanDrift) | built | forcing, release points | particle tracks, POC map |
 | 7a | Score vs key (`src/score.py`) | built | decisions + key | acceptable, silent errors, radar recovered, faithful |
 | 7b | Score vs real drifter (`src/drifter_eval.py`, `src/decision_reality.py`) | built | tracks + drifter | miss (km), skill, 50%/90% containment |
 | – | One command (`src/run_demo.py`) | built | all of the above | `demo_results/lab3_demo.md` |
-| 8 | Wind + Leeway model | planned (Lab 4) | wind data | drift for real SAR objects |
-| 9 | Forecast ensembles | planned (Lab 4) | perturbed forcing | calibrated POC maps |
-| 10 | Harder faults | built: compound (two faults, rotations, faulty model); planned (Lab 4): mid-stream | clean radar + model | harder cases where a rule table can fail |
-| 11 | Blend menu + investigator agent | planned (Lab 4) | drift errors vs drifters | chosen blend (edge taper, hourly trust, ...) |
-| 12 | Search planner | proposed (final) | POC map, search assets | search plan, probability of success |
-| 13 | Multi-period SAR loop | proposed (final) | plan, unsuccessful search, new data | updated map and plan per period |
+| 8 | Wind + Leeway model (`src/forecast_eval.py`, `src/drifter_windows_eval.py`, `src/error_split.py`) | built (Lab 4) | ERA5 wind | windage 0-3% and Leeway forecasts vs 24 drifters; current vs wind error split |
+| 9 | Forecast ensembles (`src/ensemble_eval.py`) | built (Lab 4) | perturbed forcing | POC maps; members only 5.5 km apart, not yet calibrated |
+| 10 | Harder faults | built: compound (two faults, rotations, faulty model); mid-stream (Lab 4, `src/make_loop_cases.py`) | clean radar + model | harder cases where a rule table can fail |
+| 11 | Blend menu + investigator agent (`src/blend.py`, blend-tools skill) | built (Lab 4) | drift errors vs drifters | chosen blend (edge taper, hourly trust, ...) |
+| 12 | Search planner (`src/search.py`, `src/search_eval.py`) | built (Lab 4) | POC map, search assets | search plan, probability of success |
+| 13 | Multi-period SAR loop (`src/sar_loop.py`, `src/agent_value.py`) | built (Lab 4) | plan, unsuccessful search, new data | updated map and plan per period |
 
 ### Headline results (real October 2021 window; full tables in the demo report)
 **All 22 October cases in one test** (14 single-fault + 8 harder; scored against the answer keys and a real drifter):
@@ -124,7 +138,7 @@ the forecast's 90% area contained the drifter in at most 5% of forecasts (the ma
 | HYCOM | A global ocean model; currents everywhere, but a model |
 | Forcing | The current field that drives a drift simulation |
 | OpenDrift | Open-source particle drift simulator; we use its OceanDrift model (currents only) |
-| Reader priority | How we combine radar and model: for each particle and hour, use radar where it has data, else the model |
+| Reader priority | Lab 3's way of combining radar and model: OpenDrift reads the radar first and the model only where the radar gives nothing. We described this as "radar where it has data, else the model", but OpenDrift's interpolation fills radar holes from neighbouring radar values, so along the drifter it was 56% radar, 40% radar stretched into holes (up to 30 km from real data) and 3% model (found 2026-11-18). Lab 4's `src/blend.py` builds one file with radar where it has data and the model elsewhere |
 | POC map | Probability-of-containment map: where the object is likely to be, from many simulated particles |
 | Case | One radar file plus the model file; 14 per benchmark (4 clean, 10 with a planted fault) |
 | Answer key | The hidden list of which fault is in which case and which choices are acceptable; kept outside the repository so the agent can never read it |

@@ -64,6 +64,7 @@ STOKES = (False, True)
 TRACK_K = 10.0
 SPREAD_KS = (10.0, 50.0, 100.0, 200.0, 400.0, 800.0, 1600.0, 3200.0)
 FORCINGS = ("model_only", "radar+model")
+LEEWAY_PIW = 1                 # OpenDrift Leeway object 1, PIW-1: "Person-in-water (PIW), unknown state (mean values)"
 
 
 # ---- pure helpers (tested without OpenDrift) ----------------------------------------------------
@@ -157,22 +158,34 @@ def score_window(plon, plat, obs, hours):
 
 
 # ---- OpenDrift run ------------------------------------------------------------------------------
-def run(readers, lon, lat, start, hours, k, windage, stokes, number=None, radius=None):
+def run(readers, lon, lat, start, hours, k, windage, stokes, number=None, radius=None, object_type=None):
     """Like drifter_eval.run, plus wind/Stokes readers and a wind drift factor. Same seed. `number` particles
     (default drifter_eval.PARTICLES = 500) released within `radius` m (default drifter_eval.RADIUS_M) of lon, lat;
     lon and lat may also be arrays of start positions (one per particle, with radius=0).
+    object_type (e.g. LEEWAY_PIW): use OpenDrift's Leeway model for that SAR object instead of OceanDrift. Leeway
+    applies its own wind leeway (with random perturbation and jibing), so windage and k are ignored and the
+    readers must include wind.
     Returns lon, lat arrays (particles, hours + 1); a particle that stopped keeps its last position."""
-    from opendrift.models.oceandrift import OceanDrift
-    o = OceanDrift(loglevel=50)
+    seed = {"radius": de.RADIUS_M if radius is None else radius, "number": number or de.PARTICLES,
+            "time": start.to_pydatetime()}
+    if object_type:
+        from opendrift.models.leeway import Leeway
+        o = Leeway(loglevel=50)
+        for c in ("x", "y"):
+            o.set_config(f"environment:fallback:sea_surface_wave_stokes_drift_{c}_velocity", 0)
+        seed["object_type"] = object_type
+    else:
+        from opendrift.models.oceandrift import OceanDrift
+        o = OceanDrift(loglevel=50)
+        o.set_config("environment:fallback:horizontal_diffusivity", float(k))
+        seed["wind_drift_factor"] = float(windage)
     o.add_reader([de._reader(p) for p in readers])
-    o.set_config("environment:fallback:horizontal_diffusivity", float(k))
     o.set_config("environment:fallback:x_wind", 0)
     o.set_config("environment:fallback:y_wind", 0)
     o.set_config("drift:stokes_drift", bool(stokes))
     o.set_config("general:coastline_action", "stranding")
     np.random.seed(0)
-    o.seed_elements(lon=lon, lat=lat, radius=de.RADIUS_M if radius is None else radius, number=number or de.PARTICLES,
-                    time=start.to_pydatetime(), wind_drift_factor=float(windage))
+    o.seed_elements(lon=lon, lat=lat, **seed)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         o.run(duration=timedelta(hours=hours), time_step=de.TIME_STEP_S, time_step_output=de.OUTPUT_STEP_S)

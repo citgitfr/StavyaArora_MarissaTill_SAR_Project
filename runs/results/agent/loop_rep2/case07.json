@@ -1,0 +1,26 @@
+{
+  "case_id": "case07",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": -3},
+  "evidence": [
+    "check.result = fail (radar.nc)",
+    "check.tests.lag.pass = false",
+    "check.tests.lag.best_lag_hours = 3",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = 3",
+    "compare.corr_by_lag[0] = 0.2527",
+    "compare.corr_by_lag[2] = 0.2731",
+    "compare.corr_by_lag[3] = 0.2734",
+    "compare.speed_ratio_median = 1.489",
+    "compare.corr_u = 0.2525",
+    "compare.corr_v = 0.2529",
+    "compare.corr_swapped = 0.08468",
+    "repair.action = shift_time, repair.param = -3.0, repair.repairs_used = 1",
+    "check.result = pass (radar_repaired.nc)",
+    "check.tests.lag.best_lag_hours = 0 (radar_repaired.nc)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.543 (radar_repaired.nc)",
+    "check.tests.correlation_sign.corr_u = 0.2532 (radar_repaired.nc)",
+    "check.tests.correlation_sign.corr_v = 0.2935 (radar_repaired.nc)"
+  ],
+  "reason": "Only the lag test failed (best_lag_hours = 3 > max_abs_hours = 1), so the radar was shifted by -3 h and check then passed on every test. The forecast should use runs/work/agent/case07/radar_repaired.nc as the radar; note the lag peak is flat (0.2731 at 2 h vs 0.2734 at 3 h) and correlations stay below the clean-data guide, so a person may want to review it."
+}

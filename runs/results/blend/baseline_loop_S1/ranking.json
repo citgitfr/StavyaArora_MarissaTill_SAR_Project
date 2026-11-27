@@ -1,0 +1,402 @@
+[
+  {
+    "eval_id": "e_ea21748bb7",
+    "currents": "model_only",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 21.63,
+    "mean_skill": 0.02195
+  },
+  {
+    "eval_id": "e_b143a58708",
+    "currents": "model_only",
+    "windage": 0.005,
+    "stokes": "off",
+    "mean_sep_km_24h": 22.15,
+    "mean_skill": 0.02462
+  },
+  {
+    "eval_id": "e_2dbb016e40",
+    "currents": "model_only",
+    "windage": 0.01,
+    "stokes": "off",
+    "mean_sep_km_24h": 22.67,
+    "mean_skill": 0.02818
+  },
+  {
+    "eval_id": "e_e382069be7",
+    "currents": "weighted_w0p25",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.06,
+    "mean_skill": 0.000751
+  },
+  {
+    "eval_id": "e_7b5b3c0c22",
+    "currents": "weighted_w0p25_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.07,
+    "mean_skill": 0.000751
+  },
+  {
+    "eval_id": "e_c602f36349",
+    "currents": "weighted_w0p25_g3",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.14,
+    "mean_skill": 0.0
+  },
+  {
+    "eval_id": "e_ac52524d3a",
+    "currents": "weighted_w0p25_g3_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.15,
+    "mean_skill": 0.0
+  },
+  {
+    "eval_id": "e_9685add466",
+    "currents": "edge_taper_t30",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.31,
+    "mean_skill": 0.001947
+  },
+  {
+    "eval_id": "e_533da9998b",
+    "currents": "edge_taper_t30_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.32,
+    "mean_skill": 0.001947
+  },
+  {
+    "eval_id": "e_650c97a132",
+    "currents": "model_only",
+    "windage": 0.0,
+    "stokes": "on",
+    "mean_sep_km_24h": 23.5,
+    "mean_skill": 0.02742
+  },
+  {
+    "eval_id": "e_08fc22b8ae",
+    "currents": "weighted_w0p25",
+    "windage": 0.005,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.52,
+    "mean_skill": 0.002388
+  },
+  {
+    "eval_id": "e_b5df70684e",
+    "currents": "weighted_w0p25_trust",
+    "windage": 0.005,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.53,
+    "mean_skill": 0.002388
+  },
+  {
+    "eval_id": "e_b410c47dc3",
+    "currents": "model_only",
+    "windage": 0.02,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.72,
+    "mean_skill": 0.0359
+  },
+  {
+    "eval_id": "e_d7e7cc9e02",
+    "currents": "weighted_w0p25",
+    "windage": 0.01,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.95,
+    "mean_skill": 0.004032
+  },
+  {
+    "eval_id": "e_98a8e236b6",
+    "currents": "weighted_w0p25_trust",
+    "windage": 0.01,
+    "stokes": "off",
+    "mean_sep_km_24h": 23.97,
+    "mean_skill": 0.004032
+  },
+  {
+    "eval_id": "e_5fb8fc73c4",
+    "currents": "model_only",
+    "windage": 0.005,
+    "stokes": "on",
+    "mean_sep_km_24h": 24.02,
+    "mean_skill": 0.03162
+  },
+  {
+    "eval_id": "e_2ea1e6910c",
+    "currents": "weighted_w0p5",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.09,
+    "mean_skill": 0.0
+  },
+  {
+    "eval_id": "e_e72cf22393",
+    "currents": "weighted_w0p5_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.11,
+    "mean_skill": 0.0
+  },
+  {
+    "eval_id": "e_c644d5ce2a",
+    "currents": "edge_taper_t30_g3",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.15,
+    "mean_skill": 0.000108
+  },
+  {
+    "eval_id": "e_e238bf90e6",
+    "currents": "edge_taper_t30_g3_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.15,
+    "mean_skill": 0.000108
+  },
+  {
+    "eval_id": "e_7a016827b8",
+    "currents": "weighted_w0p5_g3",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.21,
+    "mean_skill": 0.01969
+  },
+  {
+    "eval_id": "e_f957903199",
+    "currents": "weighted_w0p5_g3_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.23,
+    "mean_skill": 0.01938
+  },
+  {
+    "eval_id": "e_997fbed30c",
+    "currents": "edge_taper_t15",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.33,
+    "mean_skill": 0.002133
+  },
+  {
+    "eval_id": "e_dee28af09d",
+    "currents": "edge_taper_t15_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.34,
+    "mean_skill": 0.002133
+  },
+  {
+    "eval_id": "e_4e484cdb18",
+    "currents": "model_only",
+    "windage": 0.01,
+    "stokes": "on",
+    "mean_sep_km_24h": 24.55,
+    "mean_skill": 0.03648
+  },
+  {
+    "eval_id": "e_7938d4c1b3",
+    "currents": "weighted_w0p25",
+    "windage": 0.0,
+    "stokes": "on",
+    "mean_sep_km_24h": 24.7,
+    "mean_skill": 0.00745
+  },
+  {
+    "eval_id": "e_28c6725117",
+    "currents": "weighted_w0p25_trust",
+    "windage": 0.0,
+    "stokes": "on",
+    "mean_sep_km_24h": 24.72,
+    "mean_skill": 0.00745
+  },
+  {
+    "eval_id": "e_9558a39358",
+    "currents": "weighted_w0p25",
+    "windage": 0.02,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.87,
+    "mean_skill": 0.007825
+  },
+  {
+    "eval_id": "e_9b3d2fa8f6",
+    "currents": "weighted_w0p75",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.87,
+    "mean_skill": 0.00558
+  },
+  {
+    "eval_id": "e_b495edfac8",
+    "currents": "weighted_w0p25_trust",
+    "windage": 0.02,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.88,
+    "mean_skill": 0.007524
+  },
+  {
+    "eval_id": "e_2a3078b562",
+    "currents": "weighted_w0p75_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 24.9,
+    "mean_skill": 0.00518
+  },
+  {
+    "eval_id": "e_75bc548ef9",
+    "currents": "weighted_w0p75_g3",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.11,
+    "mean_skill": 0.03968
+  },
+  {
+    "eval_id": "e_8fabb63abe",
+    "currents": "weighted_w0p75_g3_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.14,
+    "mean_skill": 0.03924
+  },
+  {
+    "eval_id": "e_1b52a1a4f7",
+    "currents": "weighted_w0p25",
+    "windage": 0.005,
+    "stokes": "on",
+    "mean_sep_km_24h": 25.18,
+    "mean_skill": 0.01057
+  },
+  {
+    "eval_id": "e_3b98b92a1d",
+    "currents": "weighted_w0p25_trust",
+    "windage": 0.005,
+    "stokes": "on",
+    "mean_sep_km_24h": 25.19,
+    "mean_skill": 0.01028
+  },
+  {
+    "eval_id": "e_648fda4459",
+    "currents": "edge_taper_t15_g3_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.54,
+    "mean_skill": 0.0
+  },
+  {
+    "eval_id": "e_ca698bddc2",
+    "currents": "edge_taper_t15_g3",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.54,
+    "mean_skill": 0.0
+  },
+  {
+    "eval_id": "e_be3eba6e97",
+    "currents": "model_only",
+    "windage": 0.02,
+    "stokes": "on",
+    "mean_sep_km_24h": 25.58,
+    "mean_skill": 0.0488
+  },
+  {
+    "eval_id": "e_7a60aebeec",
+    "currents": "edge_taper_t5",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.6,
+    "mean_skill": 0.0
+  },
+  {
+    "eval_id": "e_c5f2d07c09",
+    "currents": "edge_taper_t5_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.61,
+    "mean_skill": 0.0
+  },
+  {
+    "eval_id": "e_383bd026f4",
+    "currents": "weighted_w0p25",
+    "windage": 0.01,
+    "stokes": "on",
+    "mean_sep_km_24h": 25.63,
+    "mean_skill": 0.0152
+  },
+  {
+    "eval_id": "e_ea09792b00",
+    "currents": "weighted_w0p25_trust",
+    "windage": 0.01,
+    "stokes": "on",
+    "mean_sep_km_24h": 25.65,
+    "mean_skill": 0.01491
+  },
+  {
+    "eval_id": "e_9ca109de3b",
+    "currents": "hard_switch",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.87,
+    "mean_skill": 0.02196
+  },
+  {
+    "eval_id": "e_69edb22d80",
+    "currents": "hard_switch_g3",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.89,
+    "mean_skill": 0.05929
+  },
+  {
+    "eval_id": "e_ff14d71029",
+    "currents": "hard_switch_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.9,
+    "mean_skill": 0.02144
+  },
+  {
+    "eval_id": "e_f70ed0f28e",
+    "currents": "hard_switch_g3_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 25.92,
+    "mean_skill": 0.0587
+  },
+  {
+    "eval_id": "e_506c0105a6",
+    "currents": "edge_taper_t5_g3",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 26.14,
+    "mean_skill": 0.02076
+  },
+  {
+    "eval_id": "e_387abc66b5",
+    "currents": "edge_taper_t5_g3_trust",
+    "windage": 0.0,
+    "stokes": "off",
+    "mean_sep_km_24h": 26.17,
+    "mean_skill": 0.02037
+  },
+  {
+    "eval_id": "e_e064a7d121",
+    "currents": "weighted_w0p25",
+    "windage": 0.02,
+    "stokes": "on",
+    "mean_sep_km_24h": 26.55,
+    "mean_skill": 0.03167
+  },
+  {
+    "eval_id": "e_2fe4c18c3e",
+    "currents": "weighted_w0p25_trust",
+    "windage": 0.02,
+    "stokes": "on",
+    "mean_sep_km_24h": 26.57,
+    "mean_skill": 0.0312
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "case_id": "case23",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).correlation_sign.pass = false",
+    "check(original).lag.pass = false",
+    "check(original).lag.best_lag_hours = 2",
+    "compare.corr_u = 0.03347",
+    "compare.corr_v = 0.08065",
+    "compare.corr_swapped = 0.3562",
+    "compare.flags = [swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "compare.corr_by_lag range = 0.02688 (lag -6) to 0.05819 (lag 2)",
+    "qc(radar).speed_max = 1.004",
+    "qc(radar).fill_value_hits = 0",
+    "repair.out = runs/work/agent/case23/radar_swap.nc",
+    "check(repaired).result = pass",
+    "check(repaired).correlation_sign.corr_u = 0.3371",
+    "check(repaired).correlation_sign.corr_v = 0.3754",
+    "check(repaired).correlation_sign.corr_swapped = 0.05706",
+    "check(repaired).lag.best_lag_hours = 1",
+    "check(repaired).speed_ratio.speed_ratio_median = 1.493"
+  ],
+  "reason": "The radar's swapped correlation (0.3562) far exceeded its direct u/v correlations (0.03347, 0.08065), and the lag failure rested on a nearly flat lag-correlation curve, so the u and v components were swapped rather than time-shifted. After swap_components, every check test passed, so the repaired radar file runs/work/agent/case23/radar_swap.nc should be used."
+}

@@ -3,8 +3,8 @@
   "windows": 20,
   "k": 10.0,
   "cases_dir": "runs/cases_all",
-  "clean_radar": "fixtures/hfr_20211018.nc",
-  "model": "fixtures/hycom_20211018.nc",
+  "clean_radar": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/fixtures/hfr_20211018.nc",
+  "model": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/fixtures/hycom_20211018.nc",
   "distinct_forcings": 24,
   "policies": {
     "always_model_only": {

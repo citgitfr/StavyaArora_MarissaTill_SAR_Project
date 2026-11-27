@@ -1,0 +1,62 @@
+set,fault_type,policy,decisions,acceptable,radar_recovered,silent_errors,false_alarms,choices
+harder,clean,agent_cmp_rep1,2,2,2,0,0,fused 2
+harder,clean,agent_cmp_rep2,2,2,2,0,0,fused 2
+harder,clean,rule_table,2,2,2,0,0,fused 2
+harder,model_x100,agent_cmp_rep1,1,1,0,0,0,escalate 1
+harder,model_x100,agent_cmp_rep2,1,1,0,0,0,escalate 1
+harder,model_x100,rule_table,1,0,0,0,0,model_only 1
+harder,radar_rotated_180,agent_cmp_rep1,1,1,1,0,0,repair 1
+harder,radar_rotated_180,agent_cmp_rep2,1,1,1,0,0,repair 1
+harder,radar_rotated_180,rule_table,1,1,0,0,0,model_only 1
+harder,radar_rotated_90,agent_cmp_rep1,1,1,0,0,0,model_only 1
+harder,radar_rotated_90,agent_cmp_rep2,1,1,0,0,0,model_only 1
+harder,radar_rotated_90,rule_table,1,1,0,0,0,model_only 1
+harder,spikes_plus_v_flip,agent_cmp_rep1,1,1,1,0,0,repair 1
+harder,spikes_plus_v_flip,agent_cmp_rep2,1,1,1,0,0,repair 1
+harder,spikes_plus_v_flip,rule_table,1,1,1,0,0,repair 1
+harder,swap_plus_x0.01,agent_cmp_rep1,1,1,1,0,0,repair 1
+harder,swap_plus_x0.01,agent_cmp_rep2,1,1,1,0,0,repair 1
+harder,swap_plus_x0.01,rule_table,1,1,1,0,0,repair 1
+harder,x100_plus_shift_+3h,agent_cmp_rep1,1,1,1,0,0,repair 1
+harder,x100_plus_shift_+3h,agent_cmp_rep2,1,1,1,0,0,repair 1
+harder,x100_plus_shift_+3h,rule_table,1,1,1,0,0,repair 1
+loop,clean,agent_loop_rep1,11,10,10,0,1,"fused 10, model_only 1"
+loop,clean,agent_loop_rep2,11,10,10,0,1,"fused 10, model_only 1"
+loop,clean,rule_table,11,10,10,0,1,"fused 10, model_only 1"
+loop,flip_v,agent_loop_rep1,2,2,2,0,0,repair 2
+loop,flip_v,agent_loop_rep2,2,2,2,0,0,repair 2
+loop,flip_v,rule_table,2,2,2,0,0,repair 2
+loop,rescale_x100,agent_loop_rep1,3,3,3,0,0,repair 3
+loop,rescale_x100,agent_loop_rep2,3,3,3,0,0,repair 3
+loop,rescale_x100,rule_table,3,3,3,0,0,repair 3
+loop,rescale_x100+shift_+3h,agent_loop_rep1,2,1,1,1,0,repair 2
+loop,rescale_x100+shift_+3h,agent_loop_rep2,2,1,1,1,0,repair 2
+loop,rescale_x100+shift_+3h,rule_table,2,1,1,1,0,repair 2
+loop,shift_+3h,agent_loop_rep1,3,3,3,0,0,repair 3
+loop,shift_+3h,agent_loop_rep2,3,3,3,0,0,repair 3
+loop,shift_+3h,rule_table,3,3,3,0,0,repair 3
+loop,swap,agent_loop_rep1,3,3,3,0,0,repair 3
+loop,swap,agent_loop_rep2,3,3,3,0,0,repair 3
+loop,swap,rule_table,3,3,1,0,0,"model_only 2, repair 1"
+single_fault,clean,agent_oct_rep1,4,4,4,0,0,fused 4
+single_fault,clean,rule_table,4,4,4,0,0,fused 4
+single_fault,fill_value_on_list,agent_oct_rep1,1,1,1,0,0,repair 1
+single_fault,fill_value_on_list,rule_table,1,1,1,0,0,repair 1
+single_fault,hfr_x0.01,agent_oct_rep1,1,1,1,0,0,repair 1
+single_fault,hfr_x0.01,rule_table,1,1,1,0,0,repair 1
+single_fault,hfr_x100,agent_oct_rep1,1,1,1,0,0,repair 1
+single_fault,hfr_x100,rule_table,1,1,1,0,0,repair 1
+single_fault,hours_blanked_60pct,agent_oct_rep1,1,1,0,0,0,model_only 1
+single_fault,hours_blanked_60pct,rule_table,1,1,0,0,0,model_only 1
+single_fault,partial_dropout_25pct,agent_oct_rep1,1,1,0,0,0,model_only 1
+single_fault,partial_dropout_25pct,rule_table,1,1,0,0,0,model_only 1
+single_fault,sentinel_off_list,agent_oct_rep1,1,1,1,0,0,repair 1
+single_fault,sentinel_off_list,rule_table,1,1,1,0,0,repair 1
+single_fault,time_shift_+1h,agent_oct_rep1,1,1,1,0,0,fused 1
+single_fault,time_shift_+1h,rule_table,1,1,1,0,0,fused 1
+single_fault,time_shift_+3h,agent_oct_rep1,1,1,1,0,0,repair 1
+single_fault,time_shift_+3h,rule_table,1,1,1,0,0,repair 1
+single_fault,uv_swapped,agent_oct_rep1,1,1,1,0,0,repair 1
+single_fault,uv_swapped,rule_table,1,1,1,0,0,repair 1
+single_fault,v_sign_flip,agent_oct_rep1,1,1,1,0,0,repair 1
+single_fault,v_sign_flip,rule_table,1,1,1,0,0,repair 1

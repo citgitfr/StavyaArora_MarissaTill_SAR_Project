@@ -1,0 +1,24 @@
+{
+  "case_id": "case18",
+  "choice": "repair",
+  "repair": {"action": "flip_sign", "param": "v"},
+  "repaired_file": "runs/work/agent/case18/radar_flipv.nc",
+  "evidence": [
+    "check.result = fail (original radar)",
+    "check.tests.correlation_sign.corr_u = 0.2504",
+    "check.tests.correlation_sign.corr_v = -0.2399",
+    "check.tests.correlation_sign.corr_swapped = 0.09361",
+    "check.tests.lag.best_lag_hours = -6",
+    "compare.corr_by_lag[-6] = 0.02412",
+    "compare.flags = [negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "check.tests.speed_ratio.speed_ratio_median = 1.628",
+    "qc.speed_max = 1.004",
+    "qc.fill_value_hits = 0",
+    "repair.repairs_used = 1",
+    "check.result = pass (repaired radar)",
+    "check.tests.correlation_sign.corr_v = 0.2399 (repaired radar)",
+    "check.tests.correlation_sign.corr_swapped = 0.006899 (repaired radar)",
+    "check.tests.lag.best_lag_hours = -1 (repaired radar)"
+  ],
+  "reason": "The radar v component was anti-correlated with the model (corr_v = -0.2399), and the 6 h lag signal was weak (all lagged correlations about 0.02 or less in magnitude), so a v sign flip was the more consistent explanation. After flip_sign v, every check test passes, including lag (best_lag_hours = -1), so the repaired radar can be used."
+}

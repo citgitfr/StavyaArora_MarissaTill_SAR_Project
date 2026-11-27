@@ -22,6 +22,10 @@ Judged without an answer key, by comparing radar with the clean fixture over the
   escalation     the agent handed the delivery to a person (the loop continues with the model)
 
   python src/sar_loop.py --agent-runs loop_rep1
+  python src/sar_loop.py --agent-runs loop_rep1 loop_rep2 --leeway --out runs/results/loop_leeway
+With --leeway the object is a person in the water (Leeway PIW-1 with ERA5 wind; Leeway sets its own spread, so K is
+not used). It is still scored at the drifter's position: a buoy, not a person, so this shows how the forecast and
+search change for a real SAR object, not how accurate they are.
 Outputs (never overwritten): runs/results/loop/{periods.csv, summary.json}.
 """
 import argparse
@@ -59,10 +63,11 @@ CLEAN = REPO / "fixtures" / "hfr_20211018.nc"
 MODEL = REPO / "fixtures" / "hycom_20211018.nc"
 
 
-def run_from(readers, lons, lats, start, hours, k):
-    """Advance particles that start at (lons, lats) for `hours`; returns their final positions (order kept)."""
+def run_from(readers, lons, lats, start, hours, k, object_type=None):
+    """Advance particles that start at (lons, lats) for `hours`; returns their final positions (order kept).
+    object_type: forecast a Leeway SAR object (forecast_eval.run) instead of an OceanDrift current follower."""
     plon, plat = fe.run([str(p) for p in readers], np.asarray(lons), np.asarray(lats), start, hours, k, 0.0, False,
-                        number=len(lons), radius=0)
+                        number=len(lons), radius=0, object_type=object_type)
     return plon[:, -1], plat[:, -1]
 
 
@@ -122,7 +127,7 @@ def policy_radar(policy, case, cases_dir, decisions):
     return None, ch
 
 
-def run_scenario(sid, scen, cases, policy, cases_dir, decisions, forcing, track, clean):
+def run_scenario(sid, scen, cases, policy, cases_dir, decisions, forcing, track, clean, object_type=None, wind=None):
     t0 = pd.Timestamp(scen["t0"])
     ph = int(scen["period_h"])
     lons = np.full(PARTICLES, track.loc[t0, "lon"])
@@ -138,7 +143,8 @@ def run_scenario(sid, scen, cases, policy, cases_dir, decisions, forcing, track,
         radar, choice = policy_radar(policy, case, cases_dir, decisions)
         delivered_ok = faithful(Path(cases_dir) / case / "radar.nc", clean, ta, tb)
         used_ok = faithful(radar, clean, ta, tb) if radar is not None else None
-        lons, lats = run_from(forcing.readers(radar), lons, lats, ta, ph, K)
+        readers = forcing.readers(radar) + ([wind] if object_type else [])
+        lons, lats = run_from(readers, lons, lats, ta, ph, K, object_type)
         truth = track.loc[tb]
         plan = se.plan(lons, lats, w, effort=se.effort_km2(assets=ASSETS), planner="greedy")
         pod_truth = float(se.pod_at(plan, truth["lon"], truth["lat"])[0])
@@ -169,6 +175,9 @@ def main(argv=None):
     ap.add_argument("--id", type=int, default=de.DEF_ID)
     ap.add_argument("--out", default=str(REPO / "runs" / "results" / "loop"))
     ap.add_argument("--work", default=str(REPO / "runs" / "work" / "loop"))
+    ap.add_argument("--leeway", action="store_true",
+                    help="forecast a person in the water (OpenDrift Leeway, PIW-1, ERA5 wind) instead of a current follower")
+    ap.add_argument("--wind", default=str(fe.DEF_WIND), help="ERA5 wind file, used with --leeway")
     a = ap.parse_args(argv)
     out = Path(a.out)
     if (out / "summary.json").exists():
@@ -188,9 +197,13 @@ def main(argv=None):
     for sid in sorted(by_scen):
         for pol in policies:
             rows += run_scenario(sid, mp["scenarios"][sid], by_scen[sid], pol, a.cases_dir, decisions, forcing,
-                                 track, clean)
+                                 track, clean, fe.LEEWAY_PIW if a.leeway else None, a.wind)
         print(f"  {sid} done")
     df = pd.DataFrame(rows)
+    missing = df[df["choice"] == "repair_file_missing"]
+    if len(missing):
+        sys.exit(f"{len(missing)} repaired radar files are missing ({sorted(set(missing['policy']))}); nothing written. "
+                 "Rebuild them first (run_demo.replay_agent for agent runs; rerun src/baseline.py for the baseline).")
     out.mkdir(parents=True, exist_ok=True)
     df.to_csv(out / "periods.csv", index=False)
     last = df[df["period"] == df.groupby("scenario")["period"].transform("max")]
@@ -206,7 +219,8 @@ def main(argv=None):
         b = REPO / "eval" / "batches" / f"{run}.json"
         if b.exists():
             cost[f"agent_{run}"] = json.loads(b.read_text(encoding="utf-8")).get("total_cost_usd")
-    summary = {"K": K, "assets_per_period": ASSETS, "effort_km2_per_period": se.effort_km2(assets=ASSETS),
+    summary = {"drift_model": "Leeway PIW-1" if a.leeway else "OceanDrift", "K": None if a.leeway else K,
+               "assets_per_period": ASSETS, "effort_km2_per_period": se.effort_km2(assets=ASSETS),
                "particles": PARTICLES, "policies": json.loads(summ.round(4).to_json(orient="records")),
                "p_found_24h_by_scenario": json.loads(per_scen.round(4).to_json(orient="index")), "agent_cost_usd": cost}
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")

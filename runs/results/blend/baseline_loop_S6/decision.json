@@ -1,0 +1,16 @@
+{
+  "policy": "baseline_grid",
+  "currents": {
+    "spec": {
+      "method": "weighted",
+      "radar_weight": 0.5,
+      "gap_fill_hours": 3
+    }
+  },
+  "windage": 0.0,
+  "stokes": "off",
+  "evaluations_used": 50,
+  "tuning_mean_sep_km_24h": 18.82,
+  "reason": "lowest mean 24 h separation on the tuning windows among 50 evaluations",
+  "case": "runs/blend_cases/loop_S6"
+}

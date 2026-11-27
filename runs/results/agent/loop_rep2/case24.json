@@ -1,0 +1,26 @@
+{
+  "case_id": "case24",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": -3},
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).tests.lag.pass = false",
+    "check(original).tests.lag.best_lag_hours = 3",
+    "check(original).tests.lag.max_abs_hours = 1",
+    "check(original): units, speed_bound, time_axis, fill_values, coverage, speed_ratio, correlation_sign all pass = true",
+    "compare.best_lag_hours = 3",
+    "compare.corr_by_lag.0 = 0.2851",
+    "compare.corr_by_lag.3 = 0.3511",
+    "compare.speed_ratio_median = 1.48",
+    "qc(radar).fill_value_hits = 0",
+    "qc(radar).speed_max = 1.004",
+    "qc(model).flags = []",
+    "repair.action = shift_time, repair.param = -3.0, repair.repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).tests.lag.best_lag_hours = 0",
+    "check(repaired).tests.correlation_sign.corr_u = 0.3398",
+    "check(repaired).tests.correlation_sign.corr_v = 0.3624",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.517"
+  ],
+  "reason": "Only the lag test failed: radar best matched the model at a 3 h lag, so it was shifted by -3 h as the menu says. After that one repair every check test passes, so use runs/work/agent/case24/radar_repaired.nc as the radar."
+}

@@ -56,6 +56,19 @@
   data/era5_raw/. Not committed.
 - Accessed: 2026-11-18.
 
+### Four more drifter periods (Lab 4, no radar)
+- Drifters: GDP hourly file data/drifters/gdp_hourly_2018-01-01_2025-01-01.csv (same ERDDAP dataset as above).
+  2021-11-08..12-15: 300534061296900, 300534061299930, 300534061390270, 300534061390300, 300534061390370,
+  300534061391260, 300534061399930, 300534061399950, 300534061650110. 2020-01-11..03-31: 300234068246260,
+  300234068246270, 300234068246590, 300234068248230. 2022-04-15..05-15: 300534061390300, 300534061391930,
+  300534061393260, 300534061393360, 300534061394990, 300534061395260. 2022-08-24..10-23: 300534061393360,
+  300534061650870, 300534061650920, 300534061651010, 300534061651160, 300534061651520, 300534061651550.
+- HYCOM: same GLBy0.08 expt_93.0 uv3z dataset (year of the start date), surface, 3-hourly ->
+  data/hycom_20211108.nc, data/hycom_20200111.nc, data/hycom_20220415.nc, data/hycom_20220824.nc.
+- ERA5: 10 m wind (u10, v10), same CDS dataset and licence as above -> data/era5_wind_<date>.nc.
+- Boxes and exact commands: docs/pipeline.md, step L13. Accessed 2026-11-26. Not committed.
+- HF radar: not available; the NCEI archive timed out on 2026-11-25 and 2026-11-26.
+
 ### Access problems found
 - hfrnet-tds.ucsd.edu timed out from the WorkSpace (port 443), and NOAA's ERDDAP mirror returned
   403 (IP blacklisted); the NCEI archive worked. See LOG.md.

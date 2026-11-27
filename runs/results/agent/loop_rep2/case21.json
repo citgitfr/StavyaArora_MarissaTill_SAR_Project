@@ -1,0 +1,18 @@
+{
+  "case_id": "case21",
+  "choice": "model_only",
+  "repair": null,
+  "evidence": [
+    "check.result = fail",
+    "check.tests.speed_ratio.speed_ratio_median = 2.14 (max 2.0)",
+    "check.tests.correlation_sign.corr_u = 0.1991",
+    "check.tests.correlation_sign.corr_v = 0.09291 (min 0.1)",
+    "check.tests.correlation_sign.corr_swapped = -0.03478",
+    "check.tests.lag.best_lag_hours = 0 (pass)",
+    "check.tests.units/speed_bound/time_axis/fill_values/coverage = pass",
+    "compare.corr_by_lag peak at 0 = 0.146",
+    "qc(radar).speed_median = 0.22; qc(model).speed_median = 0.1351",
+    "qc(model).flags = []"
+  ],
+  "reason": "Radar fails both speed_ratio and correlation_sign, and the weak correlation is not explained by any menu fault: correlation is unchanged by rescale, best lag is 0, corr_swapped is near zero, and flipping v would make corr_v negative. Since no allowed repair can make check pass and the model file is clean, the forecast should use the model only."
+}

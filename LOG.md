@@ -3,6 +3,47 @@ Team: Stavya Arora, Marissa Till | REPO: https://github.com/citgitfr/StavyaArora
 
 Add a dated entry every work session. Include failures.
 
+## 2026-11-26 (Lab 4, second half, branch claude/lab4)
+
+**Done**
+- Data: Stavya's files did not arrive, so we rebuilt them. ERA5 wind for October (from data/era5_raw), and HYCOM + ERA5
+  wind for 4 new drifter periods (2021-11-08..12-15, 2020-01-11..03-31, 2022-04-15..05-15, 2022-08-24..10-23). The
+  owners set up the CDS key, accepted the ERA5 licence and installed cdsapi. Boxes are in docs/pipeline.md (L13).
+- Rebuilt runs/cases_loop (mapping identical) and the baseline loop decisions (24/24 identical to the committed ones).
+- Second loop agent run loop_rep2 (24 cases, $5.35, 0 denials): same choice and actions as loop_rep1 on 24/24.
+- Leeway option (person in water, PIW-1) in forecast_eval.run and sar_loop (--leeway).
+- src/agent_value.py: agent vs rule table, repeat agreement, escalation classes; docs/escalation.md (v2 criteria).
+- src/drifter_windows_eval.py: 2,431 24 h forecasts along 24 drifters in 5 periods (windage 0-3%, Leeway, no
+  motion, radar in October). src/error_split.py: drifter-minus-model velocity fitted against wind. tests/test_error_split.py.
+- Lab 3 wording corrected in README and run_demo (OpenDrift stretches radar into gaps). README status for Lab 4,
+  docs/lab4_report.md (C1, C2, E), slides.
+
+**Found**
+- Loop with both agent runs: agent 0.867 (both), perfect radar 0.866, rule table 0.852, no QC 0.824, model only 0.806.
+  Leeway loop: no QC 0.804, perfect 0.807, rule table and agent 0.738, model only 0.602; per scenario it is all or
+  nothing (S6 is 0 for every policy), so the means say little.
+- Escalation: the agent escalated once in 70 decisions, on the only case that needed it; no unneeded escalations.
+- Wind: mean 24 h miss 13.0 km with 0% windage, rising with every windage (3%: 26.0 km); no motion 13.7 km; Leeway
+  17.0 km. 0% was best for 25 of 27 drifter-periods. Wind explains R2 0.04 (hourly) of the residual velocity, and the
+  fitted direction is about 150 deg from the wind: HYCOM already carries the water downwind faster than the drifters.
+
+**Failures / problems**
+- zsh does not split unquoted variables: two HYCOM pulls and one loop run failed until the arguments were written out.
+- First baseline replay wrote outside runs/, so every repair was refused by the tool.
+- A dry run had created ~/sar_eval/loop_rep2 and its receipt, so the real run refused to start; both moved aside
+  (loop_rep2_dryrun), not deleted.
+- The first loop rerun was wrong: repaired radar files were missing (gitignored), and sar_loop silently fell back to
+  the model. Caught by comparing with the committed run; the files were rebuilt with the frozen tool and sar_loop now
+  stops if any repaired file is missing.
+- Leeway object type must be the integer key (1), not the name.
+- ERA5 refused (403) until the licence was accepted on the CDS dataset page.
+- NOAA radar: list_ncei.py --month 202111 timed out again; the new periods have no radar.
+- Remote Control was not active, so phone notifications did not arrive.
+
+**Next**
+- Agent judgement inside the loop; v2 lag fix and escalation criteria on fresh cases; uncertainty learned from the
+  24 drifters; radar for the new periods when NOAA is back.
+
 ## 2026-11-25 (Lab 4, phases B to D, branch claude/lab4)
 
 **Done**
