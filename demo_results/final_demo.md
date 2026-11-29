@@ -1,26 +1,32 @@
 # Final project demo: v2 skill and rule table (core 4), agent judgement in the search loop (core 1)
 
-Written by `python src/run_final_demo.py` at commit `f141143`. No Claude calls: the agents' saved decisions are replayed and their repaired files rebuilt with the frozen tool. All cases were generated after the code that makes and judges them was committed.
+Written by `python src/run_final_demo.py` at commit `ed03d86`. No Claude calls: the agents' saved decisions are replayed and their repaired files rebuilt with the frozen tool. All cases were generated after the code that makes and judges them was committed.
 
 ## Checks
 | Check | Result | Detail |
 |---|---|---|
 | v1 files unchanged (forcing_tools.py, its SKILL.md, thresholds.yaml, baseline.py, sar_loop.py, make_loop_cases.py, inject_faults.py) | PASS | 7/7 SHA-256 match |
 | regenerated v2 cases equal runs/cases_v2 | PASS | 48/48 radar and model files identical in value |
-| regenerated loop deliveries equal runs/cases_loop_v2 | PASS | 48/48 radar and model files identical in value |
+| regenerated loop deliveries L equal runs/cases_loop_v2 | PASS | 48/48 radar and model files identical in value |
+| regenerated loop deliveries M equal runs/cases_loop_v3 | PASS | 64/64 radar and model files identical in value |
 | regenerated v2 answer key equals the stored key (not printed) | PASS |  |
 | rerun baseline_v1_v2cases equals runs/results/v2/baseline_v1 | PASS | 24/24 identical |
 | rerun baseline_v2_v2cases equals runs/results/v2/baseline_v2 | PASS | 24/24 identical |
-| rerun baseline_loop_v2 equals runs/results/v2/baseline_loop_v2 | PASS | 24/24 identical |
-| rerun loop_rules_v2 equals runs/results/v2/loop_rules_v2 | PASS | 24/24 identical |
 | agent v2c_skill1_rep1: repaired files reproduce with the frozen tool | PASS | 21/21 identical in value |
 | agent v2c_skill1_rep2: repaired files reproduce with the frozen tool | PASS | 21/21 identical in value |
 | agent v2c_skill2_rep1: repaired files reproduce with the frozen tool | PASS | 20/20 identical in value |
 | agent v2c_skill2_rep2: repaired files reproduce with the frozen tool | PASS | 21/21 identical in value |
+| rerun baseline_loop_v2 equals runs/results/v2/baseline_loop_v2 | PASS | 24/24 identical |
+| rerun loop_rules_v2 equals runs/results/v2/loop_rules_v2 | PASS | 24/24 identical |
 | agent loopv2_rep1: repaired files reproduce with the frozen tool | PASS | 15/15 identical in value |
 | agent loopv2_rep2: repaired files reproduce with the frozen tool | PASS | 15/15 identical in value |
+| rerun baseline_loop_v3 equals runs/results/v2/baseline_loop_v3 | PASS | 32/32 identical |
+| rerun loop_rules_v3 equals runs/results/v2/loop_rules_v3 | PASS | 32/32 identical |
+| agent loopv3_rep1: repaired files reproduce with the frozen tool | PASS | 4/4 identical in value |
+| agent loopv3_rep2: repaired files reproduce with the frozen tool | PASS | 4/4 identical in value |
 | core 4 scores equal runs/results/v2/scores | PASS | always_model_only 18/24; always_fused 4/24; baseline_v1 12/24; baseline_v2 18/24; agent_v2c_skill1_rep1 14/24; agent_v2c_skill1_rep2 14/24; agent_v2c_skill2_rep1 19/24; agent_v2c_skill2_rep2 19/24; oracle 24/24 |
-| loop reproduces runs/results/v2/loop_v2_seeds30 for seeds 0-2 | PASS | 504 rows compared |
+| loop v2 reproduces runs/results/v2/loop_v2_seeds30 for seeds 0-2 | PASS | 504 rows compared |
+| loop v3 reproduces runs/results/v2/loop_v3_seeds30 for seeds 0-2 | PASS | 672 rows compared |
 
 ## What the final project adds
 - **Core 4, v2 of the skill and rule table.** v2 first checks the model on its own (`check_model`) and escalates to a person on four stated criteria: the model fails its check (`model_fails`), a time shift combined with another repair (`shift_plus_repair`), contradictory evidence, or a tool error. It does not try to correct the time-shift bias, because the clean radar's own best lag drifts (figure below).
@@ -59,33 +65,41 @@ Every policy that repaired a single time shift got it exactly 1 h off, which the
 
 ![Clean radar's best lag and the cost of a leftover offset](final_figures/final_lag.png)
 
-## Core 1: the search loop, 6 scenarios x 4 periods (seed 1209), 30 forecast seeds
-*P(found by 24 h)* = 1 - product of (1 - chance each period's plan would have found the real drifter). *Silent error* = radar used that differs from the clean radar over the period. *Paired difference* = per seed, the mean over scenarios of (policy - perfect radar), then mean and standard error over seeds.
+## Core 1: the search loop, 14 scenarios x 4 periods, 30 forecast seeds
+Two sets, each generated after its generator was committed: L1-L6 (seed 1209) and M1-M8 (seed 1210, adds radar outages, where re-forecasting has something to recover). *P(found by 24 h)* = 1 - product of (1 - chance each period's plan would have found the real drifter). *Silent error* = radar used that differs from the clean radar over the period. *Paired difference* = per seed, the mean over scenarios of (policy - perfect radar), then mean and standard error over seeds.
 
-This run reran seeds 0-2 and checked every row against the committed 30-seed run; the tables below are that committed run (`python src/run_final_demo.py --seeds 30` reruns all of it).
+This run reran seeds 0-2 of both sets and checked every row against the committed 30-seed runs; the tables below are those committed runs (`python src/run_final_demo.py --seeds 30` reruns all of it).
 
-| Policy | Silent errors (of 24) | Escalations | Re-forecasts (with faulty radar) | Mean P(found by 24 h) | Paired difference vs perfect (SE) |
+| Policy | Silent errors | Escalations | Re-forecasts (with faulty radar) | Mean P(found by 24 h) | Paired difference vs perfect (SE) |
 |---|---|---|---|---|---|
-| No QC | 12 | 0 | 0 (0) | 0.764 | -0.0447 (0.0020) |
-| Model only | 0 | 0 | 0 (0) | 0.737 | -0.0724 (0.0038) |
-| Rule table v1 | 7 | 0 | 0 (0) | 0.808 | -0.0005 (0.0015) |
-| Loop rules v2 | 5 | 2 | 5 (5) | 0.815 | +0.0063 (0.0020) |
-| Loop agent (repeat 1) | 0 | 2 | 0 (0) | 0.804 | -0.0046 (0.0007) |
-| Loop agent (repeat 2) | 0 | 2 | 0 (0) | 0.804 | -0.0046 (0.0007) |
-| Perfect radar (reference) | 0 | 0 | 0 (0) | 0.809 | — |
+| No QC | 28/56 | 0 | 0 (0) | 0.788 | -0.0264 (0.0012) |
+| Model only | 0/56 | 0 | 0 (0) | 0.760 | -0.0537 (0.0026) |
+| Rule table v1 | 13/56 | 0 | 0 (0) | 0.815 | +0.0006 (0.0010) |
+| Loop rules v2 | 11/56 | 2 | 17 (11) | 0.813 | -0.0016 (0.0012) |
+| Loop agent (repeat 1) | 0/56 | 8 | 5 (0) | 0.807 | -0.0070 (0.0008) |
+| Loop agent (repeat 2) | 0/56 | 8 | 5 (0) | 0.807 | -0.0070 (0.0008) |
+| Perfect radar (reference) | 0/56 | 0 | 0 (0) | 0.814 | — |
 
 ![Core 1 per policy](final_figures/final_core1.png)
 
 **Mean P(found by 24 h) per scenario**
 
-| Scenario | No QC | Model only | Rule table v1 | Loop rules v2 | Loop agent | Perfect radar (reference) |
-|---|---|---|---|---|---|---|
-| L1 | 0.882 | 0.873 | 0.882 | 0.882 | 0.882 | 0.882 |
-| L2 | 0.645 | 0.851 | 0.883 | 0.883 | 0.883 | 0.881 |
-| L3 | 0.915 | 0.777 | 0.915 | 0.919 | 0.875 | 0.909 |
-| L4 | 0.613 | 0.362 | 0.602 | 0.631 | 0.608 | 0.608 |
-| L5 | 0.722 | 0.800 | 0.772 | 0.779 | 0.779 | 0.775 |
-| L6 | 0.809 | 0.756 | 0.797 | 0.797 | 0.798 | 0.798 |
+| Scenario | Fault | No QC | Model only | Rule table v1 | Loop rules v2 | Loop agent | Perfect radar (reference) |
+|---|---|---|---|---|---|---|---|
+| L1 | clean | 0.882 | 0.873 | 0.882 | 0.882 | 0.882 | 0.882 |
+| L2 | x100 in periods 2-3 | 0.645 | 0.851 | 0.883 | 0.883 | 0.883 | 0.881 |
+| L3 | x1.25 from period 3 | 0.915 | 0.777 | 0.915 | 0.919 | 0.875 | 0.909 |
+| L4 | +2 h shift from period 2 | 0.613 | 0.362 | 0.602 | 0.631 | 0.608 | 0.608 |
+| L5 | x100 + 3 h shift from period 3 | 0.722 | 0.800 | 0.772 | 0.779 | 0.779 | 0.775 |
+| L6 | swap from period 2 | 0.809 | 0.756 | 0.797 | 0.797 | 0.798 | 0.798 |
+| M1 | outage in periods 1-2 | 0.896 | 0.867 | 0.895 | 0.876 | 0.876 | 0.880 |
+| M2 | clean | 0.874 | 0.852 | 0.874 | 0.874 | 0.874 | 0.873 |
+| M3 | outage in periods 1-3 | 0.868 | 0.827 | 0.868 | 0.875 | 0.875 | 0.913 |
+| M4 | x1.25 from period 2 | 0.884 | 0.783 | 0.884 | 0.884 | 0.828 | 0.883 |
+| M5 | -2 h shift from period 2 | 0.689 | 0.524 | 0.689 | 0.645 | 0.692 | 0.663 |
+| M6 | swap from period 3 | 0.816 | 0.799 | 0.779 | 0.780 | 0.780 | 0.780 |
+| M7 | x100 in periods 2-3 | 0.585 | 0.777 | 0.736 | 0.736 | 0.736 | 0.736 |
+| M8 | outage in period 2 | 0.832 | 0.797 | 0.832 | 0.814 | 0.814 | 0.818 |
 
 One run is noisy: the same decisions with another forecast seed move one scenario's P(found) by 0.02 to 0.12, more than the gaps between the careful policies. Averaging over seeds removes that noise:
 
@@ -93,7 +107,7 @@ One run is noisy: the same decisions with another forecast seed move one scenari
 
 ## Core 1, delivery by delivery: where the policies differ
 
-Silent error marked with **(SE)**. Scenario faults: L1 clean; L2 x100 in periods 2-3; L3 x1.25 from period 3; L4 +2 h shift from period 2; L5 x100 + 3 h shift from period 3; L6 swapped components from period 2.
+Silent error marked with **(SE)**.
 
 | Delivery | Rule table v1 | Loop rules v2 | Loop agent |
 |---|---|---|---|
@@ -105,14 +119,50 @@ Silent error marked with **(SE)**. Scenario faults: L1 clean; L2 x100 in periods
 | L5_p3 | repair: rescale 0.01, shift_time -4 **(SE)** | escalate (after trying rescale 0.01, shift_time -4) (shift_plus_repair) | model_only (after trying rescale 0.01, shift_time -4) |
 | L5_p4 | repair: rescale 0.01, shift_time -4 **(SE)** | escalate (after trying rescale 0.01, shift_time -4) (shift_plus_repair) | model_only (after trying rescale 0.01, shift_time -4) |
 | L6_p4 | model_only (after trying flip_sign u, flip_sign u) | model_only (after trying flip_sign u, flip_sign u) | repair: swap_components |
+| M1_p3 | fused | fused + re-forecast | fused + re-forecast |
+| M1_p4 | fused | fused + re-forecast | fused + re-forecast |
+| M3_p4 | fused | fused + re-forecast | fused + re-forecast |
+| M4_p2 | fused **(SE)** | fused + re-forecast **(SE)** | escalate (contradictory) |
+| M4_p3 | fused **(SE)** | fused + re-forecast **(SE)** | escalate (contradictory) |
+| M4_p4 | fused **(SE)** | fused + re-forecast **(SE)** | escalate (contradictory) |
+| M5_p2 | fused **(SE)** | fused + re-forecast **(SE)** | escalate (contradictory) |
+| M5_p3 | fused **(SE)** | fused + re-forecast **(SE)** | escalate (contradictory) |
+| M5_p4 | fused **(SE)** | fused + re-forecast **(SE)** | escalate (contradictory) |
+| M6_p3 | model_only (after trying flip_sign u, flip_sign u) | model_only (after trying flip_sign u, flip_sign u) | repair: swap_components |
+| M6_p4 | repair: swap_components | repair: swap_components + re-forecast | repair: swap_components |
+| M8_p3 | fused | fused + re-forecast | fused + re-forecast |
+| M8_p4 | fused | fused + re-forecast | fused + re-forecast |
 
 **L4_p2**, loop agent's reason: The delivered radar failed only the lag test (best_lag_hours = 3); a shift_time of -3 h passed check but differed from period 1's clean fused radar (rms_diff = 0.14), so the shift was about 1 h off. On the shifted file the correlation was higher at lag -1 than at +1, so a second shift_time of +1 h was applied; check passes and history now says the radar is identical to period 1's (same = true), which verifies the net -2 h repair. No re-forecast is needed because period 1 already used radar that matches the radar now.
 
+**M5_p2**, loop agent's reason: The new radar passes check with no repair, but over period 1's hours it differs from the radar used then (same = false, rms_diff 0.1759 m/s), even though that radar also passed check. Both deliveries have almost the same check statistics, and their best lag moved from +1 h to -1 h, which is inside the tool's +-1 h uncertainty, so the tools cannot show whether the feed changed or the earlier radar was wrong. Per the loop-judge rule this goes to a person, and nothing is re-forecast.
+
 **L3_p3**, loop agent's reason: The new radar passes check with no repair, but history shows it differs from the clean radar used in periods 1 and 2 (speed_ratio 1.25 for both), and no shift was made. Both the earlier radar (compare speed_ratio_median 1.512) and the new radar (1.883) pass check and are above the clean value of about 1.1, so the tool numbers cannot show whether the feed changed or the earlier radar was wrong. A person should decide; no re-forecast is set because neither radar can be trusted over the other.
 
-## What the demo shows, and its limits
-- **Decisions:** v2 made the rule table and the agent safer on fresh cases (more broken models escalated, every shift + fault case handled), and in the loop the agent with memory made no silent errors.
-- **Searches:** finding the drifter does not reward correct decisions in these scenarios. Faulty radar can land closer to this one drifter than clean radar (L3, L4), so silent errors stay the measure of decision quality.
-- **Not tested:** a scenario where re-forecasting can help (the agent never had a reason to); more than one drifter and 6 scenarios (the seed standard error covers forecast noise only); the v2 skill on different data.
+## Re-forecasting after a radar outage (M1, M3, M8)
+During an outage both the rule table and the agent use the model. When the radar comes back, the agent re-forecasts the outage periods with it; the rule table does not. Everything else is the same, so this isolates the re-forecast. Means over the seeds:
 
-Commands: docs/pipeline.md (F1-F13). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`.
+| Scenario | Period | Agent re-forecast | Distance forecast centre - drifter (km): rule table / agent / perfect | Chance found this period: rule table / agent / perfect |
+|---|---|---|---|---|
+| M1 | 1 |  | 4.2 / 4.2 / 3.2 | 0.643 / 0.643 / 0.657 |
+| M1 | 2 |  | 4.5 / 4.5 / 4.0 | 0.344 / 0.344 / 0.292 |
+| M1 | 3 | yes | 3.5 / 7.1 / 5.2 | 0.346 / 0.270 / 0.316 |
+| M1 | 4 | yes | 2.3 / 7.5 / 5.9 | 0.319 / 0.282 / 0.287 |
+| M3 | 1 |  | 3.8 / 3.8 / 2.8 | 0.645 / 0.645 / 0.685 |
+| M3 | 2 |  | 8.7 / 8.7 / 7.1 | 0.291 / 0.291 / 0.390 |
+| M3 | 3 |  | 10.5 / 10.5 / 10.2 | 0.202 / 0.202 / 0.310 |
+| M3 | 4 | yes | 12.1 / 11.1 / 11.7 | 0.344 / 0.377 / 0.351 |
+| M8 | 1 |  | 3.2 / 3.2 / 3.2 | 0.653 / 0.653 / 0.653 |
+| M8 | 2 |  | 8.5 / 8.5 / 7.6 | 0.231 / 0.231 / 0.217 |
+| M8 | 3 | yes | 13.7 / 13.0 / 13.1 | 0.215 / 0.148 / 0.169 |
+| M8 | 4 | yes | 18.7 / 17.7 / 17.8 | 0.196 / 0.183 / 0.193 |
+
+Re-forecasting with clean radar helped in M3 and hurt in M1 and M8. In M1 the radar forecast over the outage hours was further from this drifter than the model forecast (period 3: perfect radar 5.2 km, rule table 3.5 km), and the earlier searches were placed on the model forecast, which moves the re-forecast map further still. In M8 the re-forecast centre was closer to the drifter, but the plan found it less often. With one drifter this does not show that re-forecasting is wrong in general, only that it did not help here.
+
+## What the demo shows, and its limits
+- **Decisions:** v2 made the rule table and the agent safer on fresh cases (more broken models escalated, every shift + fault case handled). In the loop the agent with memory made no silent errors in 56 periods; the rule tables made 13 (v1) and 11 (v2 loop rules). Its two repeats made the same decisions.
+- **Searches:** finding the drifter does not reward correct decisions here. The agent scores slightly below perfect radar and the rule tables: its escalations hand the period to the model (in reality a person would decide), and faulty radar sometimes lands closer to this one drifter than clean radar (L3, M4, M5, M6). Silent errors stay the measure of decision quality.
+- **The agent's reasons sometimes cite a number no tool gave** ("the clean value of about 1.1", L3 and M4), against its own rule; the decisions did not depend on it.
+- **Not tested:** more than one drifter (all 14 scenarios share 4.5 days of October radar, and the seed standard error covers forecast noise only), and the v2 skill on different data.
+
+Commands: docs/pipeline.md (F1-F17). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`.

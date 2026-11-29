@@ -548,3 +548,32 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   with re-forecasts (0.632 vs 0.608). Against this one drifter, a slightly wrong current can land closer than the
   clean one, so P(found) rewards luck, not correct decisions; silent errors remain the measure of decision quality.
 - Not measured: uncertainty from which 6 scenarios (one drifter) were chosen; the seed SE covers forecast noise only.
+
+## 2026-11-29 (final project, core 1: a second set of loop scenarios, branch claude/final)
+
+**Done**
+- src/make_loop_cases_v3.py (committed before generation, owner-approved): 8 scenarios M1-M8, seed 1210, reusing
+  make_loop_cases_v2.py unchanged. New fault: outage (no radar in the delivery), so re-forecasting has something to
+  recover once the radar is back (M1 periods 1-2, M3 periods 1-3, M8 period 2). Others: clean, x1.25, -2 h shift,
+  swap, x100. Tested only into a scratch folder before generation.
+- Runs: v1 rule table and v2 loop rules; loop agent loopv3_rep1/rep2 ($7.90 + $7.91, 0 denials); loop over 30
+  seeds runs/results/v2/loop_v3_seeds30; src/loop_combine.py (tests: test_loop_combine.py, 3) merges both sets into
+  runs/results/v2/loop_all_seeds30 (agent runs renamed agent_rep1/rep2).
+- src/run_final_demo.py and src/final_viz.py now cover both sets (14 scenarios).
+
+**Found**
+- The two agent repeats made the same 32 decisions. Silent errors over 56 periods: no QC 28, v1 rule table 13,
+  v2 loop rules 11, agent 0. Agent escalations 8 (L3, M4: x1.25; M5: -2 h shift), all on faulty radar.
+- M5: the -2 h shift passes every single-file check (best lag moved +1 h to -1 h, within the tool's uncertainty),
+  so both rule tables used it; the agent caught it because the hours no longer matched period 1's radar.
+- Mean P(found by 24 h), 14 scenarios x 30 seeds: v1 rule table 0.815, perfect 0.814, v2 loop rules 0.813,
+  agent 0.807, no QC 0.788, model only 0.760. Paired vs perfect: agent -0.007 (SE 0.001), v1 +0.001, v2 -0.002.
+  The agent's gap comes from its escalations (the loop hands them to the model) and from re-forecasting.
+- Re-forecasting with clean radar after an outage (agent; the rule table made the same choices without it):
+  M3 better (period 4: centre 11.1 vs 12.1 km from the drifter, chance found 0.377 vs 0.344), M1 and M8 worse
+  (M1 period 3: 7.1 vs 3.5 km). In M1 the clean-radar forecast over the outage hours was further from this drifter
+  than the model forecast (perfect radar 5.2 km), and earlier searches were placed on the model forecast; in M8 the
+  re-forecast centre was closer (13.0 vs 13.7 km) but the plan found the drifter less often (0.148 vs 0.215).
+- src/run_final_demo.py now covers both loop sets: 22/22 checks pass.
+- The agent's reasons in L3 and M4 cite "the clean value of about 1.1", a number no tool gave; the decision did
+  not depend on it.

@@ -51,7 +51,7 @@ planner, comparing an IAMSAR-style plan with a highest-probability plan.
 ### Current project state: final project (in progress)
 All v1 files stay frozen (`forcing_tools.py`, `thresholds.yaml`, `baseline.py`, the forcing-tools skill,
 `sar_loop.py`); everything below is new policies and new files, tested on cases generated after the code was
-committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final project" (F1-F13). Details: [LOG.md](LOG.md),
+committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final project" (F1-F17). Details: [LOG.md](LOG.md),
 2026-11-28 and 2026-11-29.
 
 **Core 4: v2 skill and rule table.**
@@ -81,31 +81,40 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
 - **The loop agent remembers what it used before.** Each period it gets the new 72 h radar delivery plus its own
   earlier decisions, and a new tool (`loop_tools.py history`) compares the radar it would use now with the radar it
   used in each earlier period over the same hours. It may also re-forecast earlier periods with better radar.
-- **Results on 6 fresh scenarios x 4 periods** (seed 1209; runs/results/v2/loop_v2 and loop_v2_seeds30):
+- **Results on 14 fresh scenarios x 4 periods** in two sets, each generated after its generator was committed:
+  L1-L6 (seed 1209) and M1-M8 (seed 1210, which adds radar outages so re-forecasting has something to recover).
+  P(found) is averaged over 30 forecast seeds (runs/results/v2/loop_all_seeds30):
 
-  | Policy | Silent errors (of 24 periods) | Re-forecasts (with faulty radar) | Mean P(found by 24 h), 30 seeds | vs perfect radar (SE) |
-  |---|---|---|---|---|
-  | No QC | 12 | 0 | 0.764 | -0.045 (0.002) |
-  | Model only | 0 | 0 | 0.737 | -0.072 (0.004) |
-  | v1 rule table | 7 | 0 | 0.808 | -0.001 (0.002) |
-  | v2 loop rules | 5 | 5 (5) | 0.815 | +0.006 (0.002) |
-  | **Loop agent** (2 repeats, identical) | **0** | 0 | 0.804 | -0.005 (0.001) |
-  | Perfect radar | 0 | 0 | 0.809 | — |
+  | Policy | Silent errors (of 56 periods) | Escalations | Re-forecasts (with faulty radar) | Mean P(found by 24 h) | vs perfect radar (SE) |
+  |---|---|---|---|---|---|
+  | No QC | 28 | 0 | 0 | 0.788 | -0.026 (0.001) |
+  | Model only | 0 | 0 | 0 | 0.760 | -0.054 (0.003) |
+  | v1 rule table | 13 | 0 | 0 | 0.815 | +0.001 (0.001) |
+  | v2 loop rules | 11 | 2 | 17 (11) | 0.813 | -0.002 (0.001) |
+  | **Loop agent** (2 repeats, identical) | **0** | 8 | 5 (0) | 0.807 | -0.007 (0.001) |
+  | Perfect radar | 0 | 0 | 0 | 0.814 | — |
 
-- **History let the agent fix what one file could not.** It caught its own 1 h-off shift repair by comparing it with
-  earlier clean radar and corrected it exactly; it escalated radar that was 25% too fast but passed every check,
-  because the same hours had been slower before. The v2 rules trusted that radar and re-forecast with it, spreading
-  the fault backwards. Cost $12.85.
+- **History let the agent catch what one file could not.** It corrected its own 1 h-off shift repair (L4) by
+  comparing with earlier clean radar; it caught a -2 h shift that passes every single-file check (M5) and radar 25%
+  too fast that also passes (L3, M4), because the same hours had looked different before, and sent those to a
+  person. The rule tables used all of them; the v2 loop rules even re-forecast with them. Cost $12.85 + $15.81.
 - **Finding the drifter does not reward correct decisions here.** One loop run is noisy (one scenario's P(found)
-  varies by 0.02-0.12 across forecast seeds), so we average 30 seeds. Then the agent's whole gap to perfect radar comes
-  from the one scenario it escalated, and the v2 rules beat perfect radar only because a faulty field happened to land
-  closer to this drifter. Silent errors remain the measure of decision quality.
-- **One command:** `python src/run_final_demo.py` regenerates the cases, reruns the rule tables, rebuilds the
-  agents' repaired files from their logs (no Claude calls), rescores, reruns the loop for 3 seeds and checks every
-  step against the committed results (16/16 checks pass), then writes
+  varies by 0.02-0.12 across seeds), so we average 30 seeds. The agent then scores 0.007 below perfect radar: its
+  escalations hand those periods to the model (in reality a person would decide), and faulty radar sometimes lands
+  closer to this one drifter than clean radar. Silent errors remain the measure of decision quality.
+- **Re-forecasting after an outage did not help on this drifter.** With the same choices as the rule table plus a
+  re-forecast, the agent did better in M3 and worse in M1 and M8. In M1 the clean-radar forecast over the outage
+  hours was further from the drifter than the model forecast, and earlier searches had been placed on the model
+  forecast; in M8 the re-forecast centre was closer, but the plan found the drifter less often.
+- **A flaw:** in L3 and M4 the agent's written reason cites "the clean value of about 1.1", a number no tool gave
+  (against its rule); its decision did not depend on it.
+- **One command:** `python src/run_final_demo.py` regenerates all cases, reruns the rule tables, rebuilds the
+  agents' repaired files from their logs (no Claude calls), rescores, reruns both loop sets for 3 seeds and checks
+  every step against the committed results (22/22 checks pass), then writes
   [demo_results/final_demo.md](demo_results/final_demo.md) with the figures.
-- **Not done:** a scenario where re-forecasting can help (the agent never had a reason to), and uncertainty from
-  having only 6 scenarios on one drifter.
+- **Not done:** more than one drifter (all 14 scenarios share 4.5 days of October radar; the seed standard error
+  covers forecast noise only). The blend recipe inside the loop was dropped: in Lab 4, recipes tuned on the
+  drifter's past made the loop worse (0.846 and 0.840 vs 0.867), so the plain blend stays the default.
 
 ### Current project state: Lab 4
 - **In the search loop the agent keeps the search as good as perfect radar.** 6 scenarios × 4 periods, radar faults
@@ -135,10 +144,10 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
 ### Next steps (final project)
 | Step | What | Status |
 |---|---|---|
-| Core 1 | Agent judgement inside the loop: per period, trust the radar now or not, re-forecast or only update, choose or re-check the blend recipe with the newest data, escalate on contradictory evidence | built and run (2026-11-28/29) except the blend recipe; no scenario yet where re-forecasting can help |
+| Core 1 | Agent judgement inside the loop: per period, trust the radar now or not, re-forecast or only update, choose or re-check the blend recipe with the newest data, escalate on contradictory evidence | built and run on 14 scenarios (2026-11-28/29); re-forecasting tested after radar outages (did not help on this drifter); blend recipe dropped (see above) |
 | Core 4 | v2 of the skill and rule table: fix the time-shift (lag) bias and add the escalation criteria in [docs/escalation.md](docs/escalation.md), tested on fresh cases, including ones that need escalation | built and run (2026-11-28); the lag is routed to a person instead of corrected (see above) |
 | Spread | A spread that depends on the situation (e.g. larger where radar and model disagree), checked on the searched drifter, so the highest-odds plan beats the IAMSAR square at 24 h too | not started |
-| Breadth | Radar for more periods once NOAA's server is back (more fault cases, several fault seeds, confidence intervals); objects that feel wind (undrogued drifters) | not started |
+| Breadth | Radar for more periods once NOAA's server is back (more fault cases, several fault seeds, confidence intervals); objects that feel wind (undrogued drifters) | partly: 8 more loop scenarios on the October radar and 30 forecast seeds with standard errors (2026-11-29); other periods and wind objects not started |
 
 Done in Lab 4: the blend recipe inside the loop (core 2) and a calibrated spread (core 3), both reported above.
 

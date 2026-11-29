@@ -27,7 +27,12 @@ CORE4 = [("always_model_only", "Always model only"), ("always_fused", "No QC (ra
          ("baseline_v1", "Rule table v1"), ("baseline_v2", "Rule table v2"),
          ("agent_v2c_skill1_rep1", "Agent, v1 skill"), ("agent_v2c_skill2_rep1", "Agent, v2 skill")]
 CORE1 = [("no_qc", "No QC"), ("model_only", "Model only"), ("scripted", "Rule table v1"),
-         ("loop_rules_v2", "Loop rules v2"), ("agent_loopv2_rep1", "Loop agent"), ("perfect", "Perfect radar")]
+         ("loop_rules_v2", "Loop rules v2"), ("agent", "Loop agent"), ("perfect", "Perfect radar")]
+
+
+def agent_key(names):
+    """The loop agent's first repeat: agent_rep1 (combined sets) or agent_<run>_rep1."""
+    return next(n for n in sorted(names) if n.startswith("agent") and n.endswith("rep1"))
 
 
 def style(ax):
@@ -68,16 +73,20 @@ def core4(scores, out):
     plt.close(fig)
 
 
-def core1(loop_summary, out):
-    s = json.loads(Path(loop_summary).read_text(encoding="utf-8"))
+def core1(loop_dir, out):
+    s = json.loads((Path(loop_dir) / "summary.json").read_text(encoding="utf-8"))
+    per = pd.read_csv(Path(loop_dir) / "periods.csv", usecols=["scenario", "period", "seed"])
+    n_scen = per["scenario"].nunique()
+    n_per = len(per[per["seed"] == 0].drop_duplicates(["scenario", "period"]))
     pol = {p["policy"]: p for p in s["policies"]}
     paired = {d["policy"]: d for d in s.get("paired", []) if d["reference"] == "perfect"}
-    keys = [k for k, _ in CORE1 if k in pol]
-    labels = [dict(CORE1)[k] for k in keys]
+    ak = agent_key(pol)
+    keys = [ak if k == "agent" else k for k, _ in CORE1 if (ak if k == "agent" else k) in pol]
+    labels = [dict(CORE1)["agent" if k == ak else k] for k in keys]
     colors = [AGENT if k.startswith("agent") else OTHER for k in keys]
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), sharey=True)
-    hbars(axes[0], labels, [pol[k]["silent_errors"] for k in keys], colors, lambda v: f"{v:g}",
-          "Silent errors (of 24 periods)", 14)
+    errs = [pol[k]["silent_errors"] for k in keys]
+    hbars(axes[0], labels, errs, colors, lambda v: f"{v:g}", f"Silent errors (of {n_per} periods)", max(errs) * 1.15)
     ax = axes[1]
     y = np.arange(len(keys))[::-1]
     for yi, k, c in zip(y, keys, colors):
@@ -92,8 +101,8 @@ def core1(loop_summary, out):
                  color=INK, loc="left")
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
     style(ax)
-    fig.suptitle("Core 1: agent judgement in the search loop, 6 scenarios x 4 periods", fontsize=12, color=INK,
-                 x=0.01, ha="left")
+    fig.suptitle(f"Core 1: agent judgement in the search loop, {n_scen} scenarios x 4 periods", fontsize=12,
+                 color=INK, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(out, dpi=150)
     plt.close(fig)
@@ -103,10 +112,11 @@ def noise(periods, out):
     df = pd.read_csv(periods)
     last = df[df["period"] == df.groupby("scenario")["period"].transform("max")]
     scen = sorted(last["scenario"].unique())
-    fig, ax = plt.subplots(figsize=(10, 3.6))
+    ak = agent_key(last["policy"].unique())
+    fig, ax = plt.subplots(figsize=(max(10, 1.2 * len(scen)), 3.6))
     rng = np.random.default_rng(0)                                  # horizontal jitter only, for visibility
     for i, sid in enumerate(scen):
-        for dx, pol, c, lab in ((-0.17, "perfect", OTHER, "Perfect radar"), (0.17, "agent_loopv2_rep1", AGENT,
+        for dx, pol, c, lab in ((-0.17, "perfect", OTHER, "Perfect radar"), (0.17, ak, AGENT,
                                                                                   "Loop agent")):
             v = last[(last.scenario == sid) & (last.policy == pol)]["p_found_cum"].to_numpy()
             ax.scatter(i + dx + rng.uniform(-0.06, 0.06, v.size), v, s=12, color=c, alpha=0.7,
@@ -157,7 +167,7 @@ def lag(lag_csv, shift_csv, out):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scores", default=str(V2 / "scores" / "summary.json"))
-    ap.add_argument("--loop", default=str(V2 / "loop_v2_seeds30"), help="folder with summary.json and periods.csv")
+    ap.add_argument("--loop", default=str(V2 / "loop_all_seeds30"), help="folder with summary.json and periods.csv")
     ap.add_argument("--lag", default=str(V2 / "clean_lag_windows.csv"))
     ap.add_argument("--shift-cost", default=str(V2 / "shift_cost" / "windows.csv"))
     ap.add_argument("--out", default=str(REPO / "demo_results" / "final_figures"))
@@ -165,7 +175,7 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     core4(a.scores, out / "final_core4.png")
-    core1(Path(a.loop) / "summary.json", out / "final_core1.png")
+    core1(a.loop, out / "final_core1.png")
     noise(Path(a.loop) / "periods.csv", out / "final_noise.png")
     lag(a.lag, a.shift_cost, out / "final_lag.png")
     print(f"wrote 4 figures to {out}")

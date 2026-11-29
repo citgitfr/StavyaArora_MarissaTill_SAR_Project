@@ -72,6 +72,7 @@ def main(argv=None):
     s["runs"] = [str(r) for r in a.runs]
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(s, indent=2) + "\n", encoding="utf-8")
+    df.to_csv(out / "periods.csv", index=False)
     print(pd.DataFrame(s["policies"]).to_string(index=False))
     print(f"\nOver {s['seeds']} seeds, {len(s['scenarios'])} scenarios")
     print(pd.DataFrame(s["over_seeds"]).round(4).to_string(index=False))

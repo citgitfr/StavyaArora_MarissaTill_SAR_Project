@@ -2,21 +2,22 @@
 No Claude calls: the agents' saved decisions are replayed and their repaired files rebuilt with the frozen tool.
 
   0. frozen     the v1 files are byte-for-byte what Lab 4 froze (SHA-256 below)
-  1. cases      regenerate the 24 v2 cases and the 24 loop deliveries in a temporary folder; check they equal the
+  1. cases      regenerate the 24 v2 cases and both sets of loop deliveries (L1-L6, M1-M8) in a temporary folder; check they equal the
                 repository's (or write them if missing); the v2 key (~/sar_heldout/labels_v2.json) is compared, never
                 printed
   2. decide     rerun the rule tables (v1, v2, v1 on the loop, v2 loop rules) and check they equal the committed
                 decisions; rebuild the agents' repaired files from their repair logs
   3. score      core 4: src/score_v2.py on all policies; check it equals runs/results/v2/scores
-  4. loop       core 1: src/sar_loop_v2.py with --seeds N (default 3); check every row equals the committed 30-seed
-                run (runs/results/v2/loop_v2_seeds30) for those seeds. Tables use the committed 30 seeds unless
-                --seeds 30 (about 35 min) reruns them all.
+  4. loop       core 1: src/sar_loop_v2.py on each set with --seeds N (default 3); check every row equals the
+                committed 30-seed runs (runs/results/v2/loop_v2_seeds30, loop_v3_seeds30) for those seeds. Tables use
+                the committed combined 30-seed summary (runs/results/v2/loop_all_seeds30, src/loop_combine.py) unless
+                --seeds 30 (about 80 min) reruns and combines them all.
   5. report     figures (src/final_viz.py) and demo_results/final_demo.md
 
-  python src/run_final_demo.py              (about 8 min)
-  python src/run_final_demo.py --seeds 30   (about 40 min)
+  python src/run_final_demo.py              (about 12 min)
+  python src/run_final_demo.py --seeds 30   (about 90 min)
 Outputs (regenerated each run): demo_results/final_demo.md, final_run_log.txt, final_scores/, final_loop/,
-final_figures/. Work folders: runs/results/_replay_*_v2*, runs/work/_replay_*_v2*.
+final_figures/. Work folders: runs/results/_replay_*, runs/work/_replay_*.
 """
 import argparse
 import hashlib
@@ -41,8 +42,17 @@ V2 = REPO / "runs" / "results" / "v2"
 CASES, LOOP_CASES = REPO / "runs" / "cases_v2", REPO / "runs" / "cases_loop_v2"
 KEY = Path.home() / "sar_heldout" / "labels_v2.json"
 AGENT_RUNS = ["v2c_skill1_rep1", "v2c_skill1_rep2", "v2c_skill2_rep1", "v2c_skill2_rep2"]
-LOOP_RUNS = ["loopv2_rep1", "loopv2_rep2"]
-SEEDS30 = V2 / "loop_v2_seeds30"
+LOOP_CASES_V3 = REPO / "runs" / "cases_loop_v3"
+# tag, name, deliveries, loop-agent runs, committed 30-seed loop, committed v1 rule table, committed v2 loop rules
+LOOP_SETS = [("v2", "L1-L6", LOOP_CASES, ["loopv2_rep1", "loopv2_rep2"], V2 / "loop_v2_seeds30",
+              "baseline_loop_v2", "loop_rules_v2"),
+             ("v3", "M1-M8", LOOP_CASES_V3, ["loopv3_rep1", "loopv3_rep2"], V2 / "loop_v3_seeds30",
+              "baseline_loop_v3", "loop_rules_v3")]
+ALL30 = V2 / "loop_all_seeds30"
+FAULTS = {"L1": "clean", "L2": "x100 in periods 2-3", "L3": "x1.25 from period 3", "L4": "+2 h shift from period 2",
+          "L5": "x100 + 3 h shift from period 3", "L6": "swap from period 2", "M1": "outage in periods 1-2",
+          "M2": "clean", "M3": "outage in periods 1-3", "M4": "x1.25 from period 2", "M5": "-2 h shift from period 2",
+          "M6": "swap from period 3", "M7": "x100 in periods 2-3", "M8": "outage in period 2"}
 FROZEN = {   # SHA-256 with line endings normalized to \n; frozen in Lab 4 (forcing_tools.py since dcd0f02)
     ".claude/skills/forcing-tools/forcing_tools.py": "7afe6b2fb8f9862d3d15085fc950a047bd3ceef17186ef47244d648efbdb2b13",
     ".claude/skills/forcing-tools/SKILL.md": "e62bcb01fd83c59d5a5771e51ce6cf5bce31ecf93ac73e5a2829f5c4a3d14376",
@@ -58,8 +68,8 @@ CORE4_NAMES = {"always_model_only": "Always model only", "always_fused": "No QC 
                "agent_v2c_skill2_rep1": "Agent, v2 skill (repeat 1)", "agent_v2c_skill2_rep2": "Agent, v2 skill (repeat 2)",
                "oracle": "Answer key (reference)"}
 LOOP_NAMES = {"no_qc": "No QC", "model_only": "Model only", "scripted": "Rule table v1",
-              "loop_rules_v2": "Loop rules v2", "agent_loopv2_rep1": "Loop agent (repeat 1)",
-              "agent_loopv2_rep2": "Loop agent (repeat 2)", "perfect": "Perfect radar (reference)"}
+              "loop_rules_v2": "Loop rules v2", "agent_rep1": "Loop agent (repeat 1)",
+              "agent_rep2": "Loop agent (repeat 2)", "perfect": "Perfect radar (reference)"}
 GROUPS = {"clean": "clean", "single": "one fault, no shift", "single_shift": "time shift only",
           "shift_plus": "time shift + another fault", "two_no_shift": "two faults, no shift",
           "model_visible": "broken model (visible)", "model_invisible": "broken model (subtle)"}
@@ -82,8 +92,10 @@ def cases_stage(demo, tmp):
     """Regenerate both case sets; compare with the repository (or fill it); compare the key (or fill it)."""
     demo.run(REPO / "src" / "make_cases_v2.py", "--out", tmp / "cases_v2", "--labels", tmp / "labels_v2.json",
              label="v2 cases")
-    demo.run(REPO / "src" / "make_loop_cases_v2.py", "--out", tmp / "cases_loop_v2", label="loop deliveries")
-    for tag, new, old in (("v2 cases", tmp / "cases_v2", CASES), ("loop deliveries", tmp / "cases_loop_v2", LOOP_CASES)):
+    demo.run(REPO / "src" / "make_loop_cases_v2.py", "--out", tmp / "cases_loop_v2", label="loop deliveries L")
+    demo.run(REPO / "src" / "make_loop_cases_v3.py", "--out", tmp / "cases_loop_v3", label="loop deliveries M")
+    for tag, new, old in (("v2 cases", tmp / "cases_v2", CASES), ("loop deliveries L", tmp / "cases_loop_v2", LOOP_CASES),
+                          ("loop deliveries M", tmp / "cases_loop_v3", LOOP_CASES_V3)):
         ids = sorted(p.name for p in new.iterdir() if p.is_dir())
         if not old.exists() or not any((old / c / "radar.nc").exists() for c in ids):
             shutil.copytree(new, old, dirs_exist_ok=True)
@@ -169,11 +181,11 @@ def steps_text(d):
     return txt + (" + re-forecast" if d.get("reforecast") else "")
 
 
-def report(demo, commit, seeds_run, loop_dir):
+def report(demo, commit, seeds_run, all_dir):
     s4 = json.loads((SCORES / "summary.json").read_text(encoding="utf-8"))["policies"]
-    sl = json.loads((loop_dir / "summary.json").read_text(encoding="utf-8"))
-    per = pd.read_csv(loop_dir / "periods.csv")
-    seeds = sl.get("seeds", 1)
+    sl = json.loads((all_dir / "summary.json").read_text(encoding="utf-8"))
+    per = pd.read_csv(all_dir / "periods.csv")
+    seeds, n_scen = sl["seeds"], len(sl["scenarios"])
     L = ["# Final project demo: v2 skill and rule table (core 4), agent judgement in the search loop (core 1)", "",
          f"Written by `python src/run_final_demo.py` at commit `{commit}`. No Claude calls: the agents' saved "
          "decisions are replayed and their repaired files rebuilt with the frozen tool. All cases were generated "
@@ -209,66 +221,95 @@ def report(demo, commit, seeds_run, loop_dir):
           "Every policy that repaired a single time shift got it exactly 1 h off, which the key counts as a silent "
           "error. Why v2 routes shifts to a person instead of correcting them:", "",
           fig("final_lag.png", "Clean radar's best lag and the cost of a leftover offset"), "",
-          f"## Core 1: the search loop, 6 scenarios x 4 periods (seed 1209), {seeds} forecast seeds",
+          f"## Core 1: the search loop, {n_scen} scenarios x 4 periods, {seeds} forecast seeds",
+          "Two sets, each generated after its generator was committed: L1-L6 (seed 1209) and M1-M8 (seed 1210, "
+          "adds radar outages, where re-forecasting has something to recover). "
           "*P(found by 24 h)* = 1 - product of (1 - chance each period's plan would have found the real drifter). "
           "*Silent error* = radar used that differs from the clean radar over the period. *Paired difference* = per "
           "seed, the mean over scenarios of (policy - perfect radar), then mean and standard error over seeds."]
     if seeds_run < seeds:
-        L += ["", f"This run reran seeds 0-{seeds_run - 1} and checked every row against the committed {seeds}-seed "
-              f"run; the tables below are that committed run (`python src/run_final_demo.py --seeds {seeds}` "
-              "reruns all of it)."]
+        L += ["", f"This run reran seeds 0-{seeds_run - 1} of both sets and checked every row against the committed "
+              f"{seeds}-seed runs; the tables below are those committed runs (`python src/run_final_demo.py "
+              f"--seeds {seeds}` reruns all of it)."]
     pol = {p["policy"]: p for p in sl["policies"]}
-    over = {p["policy"]: p for p in sl.get("over_seeds", [])}
-    paired = {d["policy"]: d for d in sl.get("paired", []) if d["reference"] == "perfect"}
+    over = {p["policy"]: p for p in sl["over_seeds"]}
+    paired = {d["policy"]: d for d in sl["paired"] if d["reference"] == "perfect"}
     rows = []
     for k, label in LOOP_NAMES.items():
         if k in pol:
-            p, o, d = pol[k], over.get(k, {}), paired.get(k)
-            rows.append([label, p["silent_errors"], p["escalations"], f"{p['reforecasts']} ({p['reforecasts_unclean']})",
-                         f"{o.get('mean_p_found_24h', p['mean_p_found_24h']):.3f}",
+            p, d = pol[k], paired.get(k)
+            rows.append([label, f"{p['silent_errors']}/{p['periods']}", p["escalations"],
+                         f"{p['reforecasts']} ({p['reforecasts_unclean']})", f"{over[k]['mean_p_found_24h']:.3f}",
                          f"{d['mean_diff']:+.4f} ({d['se_over_seeds']:.4f})" if d else "—"])
-    L += ["", rd.table(["Policy", "Silent errors (of 24)", "Escalations", "Re-forecasts (with faulty radar)",
+    L += ["", rd.table(["Policy", "Silent errors", "Escalations", "Re-forecasts (with faulty radar)",
                         "Mean P(found by 24 h)", "Paired difference vs perfect (SE)"], rows), "",
           fig("final_core1.png", "Core 1 per policy"), ""]
-    by = sl.get("p_found_24h_by_scenario_mean_over_seeds", sl["p_found_24h_by_scenario"])
-    cols = [k for k in LOOP_NAMES if k in next(iter(by.values())) and k != "agent_loopv2_rep2"]
+    by = sl["p_found_24h_by_scenario_mean_over_seeds"]
+    cols = [k for k in LOOP_NAMES if k in next(iter(by.values())) and k != "agent_rep2"]
     L += ["**Mean P(found by 24 h) per scenario**", "",
-          rd.table(["Scenario", *[LOOP_NAMES[c].replace(" (repeat 1)", "") for c in cols]],
-                   [[sid, *[f"{v[c]:.3f}" for c in cols]] for sid, v in by.items()]), "",
+          rd.table(["Scenario", "Fault", *[LOOP_NAMES[c].replace(" (repeat 1)", "") for c in cols]],
+                   [[sid, FAULTS.get(sid, ""), *[f"{v[c]:.3f}" for c in cols]] for sid, v in by.items()]), "",
           "One run is noisy: the same decisions with another forecast seed move one scenario's P(found) by "
           "0.02 to 0.12, more than the gaps between the careful policies. Averaging over seeds removes that noise:", "",
           fig("final_noise.png", "P(found) per seed, perfect radar vs the loop agent"), ""]
 
-    agent = decisions(REPO / "runs" / "results" / "agent" / LOOP_RUNS[0])
-    rules = decisions(V2 / "loop_rules_v2")
-    v1 = decisions(V2 / "baseline_loop_v2")
     s0 = per[per["seed"] == 0].set_index(["policy", "case"])
-    L += ["## Core 1, delivery by delivery: where the policies differ", "",
-          "Silent error marked with **(SE)**. Scenario faults: L1 clean; L2 x100 in periods 2-3; L3 x1.25 from "
-          "period 3; L4 +2 h shift from period 2; L5 x100 + 3 h shift from period 3; L6 swapped components from "
-          "period 2.", ""]
-    rows = []
-    for c in sorted(agent):
-        texts = [steps_text(x.get(c, {})) for x in (v1, rules, agent)]
-        if len(set(texts)) == 1:
-            continue
-        marks = [" **(SE)**" if bool(s0.loc[(p, c), "silent_error"]) else ""
-                 for p in ("scripted", "loop_rules_v2", "agent_loopv2_rep1")]
-        rows.append([c, *[t + m for t, m in zip(texts, marks)]])
+    L += ["## Core 1, delivery by delivery: where the policies differ", "", "Silent error marked with **(SE)**.", ""]
+    rows, agent = [], {}
+    for _, _, cases_dir, runs, _, base_c, rules_c in LOOP_SETS:
+        a = decisions(REPO / "runs" / "results" / "agent" / runs[0])
+        agent.update(a)
+        v1, rules = decisions(V2 / base_c), decisions(V2 / rules_c)
+        for c in sorted(a):
+            texts = [steps_text(x.get(c, {})) for x in (v1, rules, a)]
+            if len(set(texts)) == 1:
+                continue
+            marks = [" **(SE)**" if bool(s0.loc[(p, c), "silent_error"]) else ""
+                     for p in ("scripted", "loop_rules_v2", "agent_rep1")]
+            rows.append([c, *[t + m for t, m in zip(texts, marks)]])
     L += [rd.table(["Delivery", "Rule table v1", "Loop rules v2", "Loop agent"], rows), ""]
-    for c in ("L4_p2", "L3_p3"):
+    for c in ("L4_p2", "M5_p2", "L3_p3"):
         if c in agent:
             L += [f"**{c}**, loop agent's reason: {agent[c].get('reason', 'not stated')}", ""]
+
+    out = [sid for sid in ("M1", "M3", "M8") if sid in set(per["scenario"])]
+    if out:
+        t = (per[per.scenario.isin(out) & per.policy.isin(["scripted", "agent_rep1", "perfect"])]
+             .groupby(["scenario", "period", "policy"]).agg(km=("datum_to_truth_km", "mean"),
+                                                            pod=("pod_truth", "mean"))
+             .unstack("policy"))
+        refc = per[(per.policy == "agent_rep1") & (per.seed == 0)].set_index(["scenario", "period"])["reforecast"]
+        L += ["## Re-forecasting after a radar outage (M1, M3, M8)",
+              "During an outage both the rule table and the agent use the model. When the radar comes back, the "
+              "agent re-forecasts the outage periods with it; the rule table does not. Everything else is the "
+              "same, so this isolates the re-forecast. Means over the seeds:", "",
+              rd.table(["Scenario", "Period", "Agent re-forecast", "Distance forecast centre - drifter (km): rule "
+                        "table / agent / perfect", "Chance found this period: rule table / agent / perfect"],
+                       [[sid, k, "yes" if refc.get((sid, k)) else "",
+                         f"{t.loc[(sid, k), ('km', 'scripted')]:.1f} / {t.loc[(sid, k), ('km', 'agent_rep1')]:.1f} / "
+                         f"{t.loc[(sid, k), ('km', 'perfect')]:.1f}",
+                         f"{t.loc[(sid, k), ('pod', 'scripted')]:.3f} / {t.loc[(sid, k), ('pod', 'agent_rep1')]:.3f} / "
+                         f"{t.loc[(sid, k), ('pod', 'perfect')]:.3f}"] for sid, k in t.index]), "",
+              "Re-forecasting with clean radar helped in M3 and hurt in M1 and M8. In M1 the radar forecast over "
+              "the outage hours was further from this drifter than the model forecast (period 3: perfect radar "
+              "5.2 km, rule table 3.5 km), and the earlier searches were placed on the model forecast, which moves "
+              "the re-forecast map further still. In M8 the re-forecast centre was closer to the drifter, but the "
+              "plan found it less often. With one drifter this does not show that re-forecasting is wrong in "
+              "general, only that it did not help here.", ""]
     L += ["## What the demo shows, and its limits",
           "- **Decisions:** v2 made the rule table and the agent safer on fresh cases (more broken models escalated, "
-          "every shift + fault case handled), and in the loop the agent with memory made no silent errors.",
-          "- **Searches:** finding the drifter does not reward correct decisions in these scenarios. Faulty radar "
-          "can land closer to this one drifter than clean radar (L3, L4), so silent errors stay the measure of "
-          "decision quality.",
-          "- **Not tested:** a scenario where re-forecasting can help (the agent never had a reason to); more than "
-          "one drifter and 6 scenarios (the seed standard error covers forecast noise only); the v2 skill on "
-          "different data.", "",
-          "Commands: docs/pipeline.md (F1-F13). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`."]
+          "every shift + fault case handled). In the loop the agent with memory made no silent errors in "
+          f"{pol['agent_rep1']['periods']} periods; the rule tables made {pol['scripted']['silent_errors']} (v1) "
+          f"and {pol['loop_rules_v2']['silent_errors']} (v2 loop rules). Its two repeats made the same decisions.",
+          "- **Searches:** finding the drifter does not reward correct decisions here. The agent scores slightly "
+          "below perfect radar and the rule tables: its escalations hand the period to the model (in reality a "
+          "person would decide), and faulty radar sometimes lands closer to this one drifter than clean radar "
+          "(L3, M4, M5, M6). Silent errors stay the measure of decision quality.",
+          "- **The agent's reasons sometimes cite a number no tool gave** (\"the clean value of about 1.1\", L3 and "
+          "M4), against its own rule; the decisions did not depend on it.",
+          "- **Not tested:** more than one drifter (all 14 scenarios share 4.5 days of October radar, and the seed "
+          "standard error covers forecast noise only), and the v2 skill on different data.", "",
+          "Commands: docs/pipeline.md (F1-F17). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`."]
     (OUT / "final_demo.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
@@ -300,15 +341,17 @@ def main(argv=None):
     demo.say("\n=== 2. Decide: rule tables rerun, agents replayed ===")
     b1 = rerun(demo, "baseline_v1_v2cases", "src/baseline.py", CASES, V2 / "baseline_v1")
     b2 = rerun(demo, "baseline_v2_v2cases", "src/baseline_v2.py", CASES, V2 / "baseline_v2")
-    loop_ids = sorted(p.name for p in LOOP_CASES.iterdir() if p.is_dir())
-    bl = rerun(demo, "baseline_loop_v2", "src/baseline.py", LOOP_CASES, V2 / "baseline_loop_v2",
-               ["--cases", *loop_ids])
-    lr = rerun(demo, "loop_rules_v2", "src/loop_rules_v2.py", LOOP_CASES, V2 / "loop_rules_v2")
     for r in AGENT_RUNS:
         replay_repairs(demo, r, CASES)
-    for r in LOOP_RUNS:
-        replay_repairs(demo, r, LOOP_CASES)
-    for x, y in (AGENT_RUNS[:2], AGENT_RUNS[2:], LOOP_RUNS):
+    loop_dec = {}
+    for tag, _, cases_dir, runs, _, base_c, rules_c in LOOP_SETS:
+        ids = sorted(p.name for p in cases_dir.iterdir() if p.is_dir())
+        bl = rerun(demo, base_c, "src/baseline.py", cases_dir, V2 / base_c, ["--cases", *ids])
+        lr = rerun(demo, rules_c, "src/loop_rules_v2.py", cases_dir, V2 / rules_c)
+        for r in runs:
+            replay_repairs(demo, r, cases_dir)
+        loop_dec[tag] = (bl, lr)
+    for x, y in (AGENT_RUNS[:2], AGENT_RUNS[2:], *[s[3] for s in LOOP_SETS]):
         n_same, n, _ = rd.same_decisions(decisions(REPO / "runs/results/agent" / x),
                                          decisions(REPO / "runs/results/agent" / y))
         demo.say(f"  agent repeat agreement {x} vs {y}: {n_same}/{n} identical decisions")
@@ -324,24 +367,34 @@ def main(argv=None):
                "; ".join(f"{k} {v['acceptable']}/24" for k, v in new.items()))
 
     demo.say(f"\n=== 4. Core 1 loop, seeds 0-{a.seeds - 1} (src/sar_loop_v2.py) ===")
-    demo.run(REPO / "src" / "sar_loop_v2.py", "--cases-dir", LOOP_CASES, "--baseline", bl[0], "--baseline-work", bl[1],
-             "--decisions", f"loop_rules_v2={lr[0].relative_to(REPO)}:{lr[1].relative_to(REPO)}",
-             *[x for r in LOOP_RUNS for x in ("--decisions", f"agent_{r}=runs/results/agent/{r}:runs/work/agent/{r}")],
-             "--seeds", a.seeds, "--refs", "perfect", "agent_loopv2_rep1", "--out", LOOP, label="loop")
     cols = ["scenario", "policy", "period", "seed", "choice", "silent_error", "pod_truth", "p_found_cum"]
-    new = pd.read_csv(LOOP / "periods.csv")[cols].sort_values(cols[:4]).reset_index(drop=True)
-    old = pd.read_csv(SEEDS30 / "periods.csv")[cols]
-    old = old[old["seed"] < a.seeds].sort_values(cols[:4]).reset_index(drop=True)
-    ok = len(new) == len(old) and (new[cols[:6]].astype(str) == old[cols[:6]].astype(str)).all().all() and \
-        ((new["p_found_cum"] - old["p_found_cum"]).abs().max() < 1e-9)
-    demo.check(f"loop reproduces {SEEDS30.relative_to(REPO)} for seeds 0-{a.seeds - 1}", ok,
-               f"{len(new)} rows compared")
-    loop_dir = LOOP if a.seeds >= 30 else SEEDS30
+    for tag, _, cases_dir, runs, committed, _, _ in LOOP_SETS:
+        bl, lr = loop_dec[tag]
+        out = LOOP / tag
+        demo.run(REPO / "src" / "sar_loop_v2.py", "--cases-dir", cases_dir, "--baseline", bl[0],
+                 "--baseline-work", bl[1],
+                 "--decisions", f"loop_rules_v2={lr[0].relative_to(REPO)}:{lr[1].relative_to(REPO)}",
+                 *[x for r in runs for x in ("--decisions", f"agent_{r}=runs/results/agent/{r}:runs/work/agent/{r}")],
+                 "--seeds", a.seeds, "--refs", "perfect", f"agent_{runs[0]}", "--out", out, label=f"loop {tag}")
+        new = pd.read_csv(out / "periods.csv")[cols].sort_values(cols[:4]).reset_index(drop=True)
+        old = pd.read_csv(committed / "periods.csv")[cols]
+        old = old[old["seed"] < a.seeds].sort_values(cols[:4]).reset_index(drop=True)
+        ok = len(new) == len(old) and (new[cols[:6]].astype(str) == old[cols[:6]].astype(str)).all().all() and \
+            ((new["p_found_cum"] - old["p_found_cum"]).abs().max() < 1e-9)
+        demo.check(f"loop {tag} reproduces {committed.relative_to(REPO)} for seeds 0-{a.seeds - 1}", ok,
+                   f"{len(new)} rows compared")
+    rename = [f"agent_{r}=agent_rep{i}" for s in LOOP_SETS for i, r in enumerate(s[3], 1)]
+    if a.seeds >= 30:
+        all_dir = LOOP / "all"
+        demo.run(REPO / "src" / "loop_combine.py", "--runs", *[LOOP / s[0] for s in LOOP_SETS], "--rename", *rename,
+                 "--out", all_dir, label="combine")
+    else:
+        all_dir = ALL30
 
     demo.say("\n=== 5. Figures and report ===")
-    demo.run(REPO / "src" / "final_viz.py", "--scores", SCORES / "summary.json", "--loop", loop_dir, "--out", FIGS,
+    demo.run(REPO / "src" / "final_viz.py", "--scores", SCORES / "summary.json", "--loop", all_dir, "--out", FIGS,
              label="figures")
-    report(demo, commit, a.seeds, loop_dir)
+    report(demo, commit, a.seeds, all_dir)
     failed = [c for c in demo.checks if not c[1]]
     demo.say(f"\nwrote demo_results/final_demo.md; checks {len(demo.checks) - len(failed)}/{len(demo.checks)} pass")
     return 1 if failed else 0
