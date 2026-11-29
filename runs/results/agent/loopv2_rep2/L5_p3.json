@@ -1,0 +1,22 @@
+{
+  "case_id": "L5_p3",
+  "choice": "model_only",
+  "repair": [{"action": "rescale", "param": 0.01}, {"action": "shift_time", "param": -4}],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.tests.speed_bound.speed_max = 100.4",
+    "check.tests.speed_ratio.speed_ratio_median = 142.5",
+    "check.tests.lag.best_lag_hours = 4",
+    "qc.speed_median = 22.67",
+    "repair rescale 0.01 -> check.tests.speed_ratio.speed_ratio_median = 1.425, check.tests.lag.best_lag_hours = 4 (still fail)",
+    "repair shift_time -4 -> check.result = pass, best_lag_hours = 0, speed_ratio_median = 1.484",
+    "repair.repairs_left = 0",
+    "history.periods[1].rms_diff = 0.1357, same = false (fused period 1)",
+    "history.periods[2].rms_diff = 0.136, same = false (fused period 2)",
+    "history.same_rms_m_s = 0.001"
+  ],
+  "reason": "The radar needed a rescale by 0.01 (speed ratio 142.5) and a shift_time of -4 h, after which check passed. History shows the repaired radar differs from the clean fused radar of periods 1 and 2, so the shift is likely off by about 1 h, and no repair is left to correct it. Per the loop-judge rule the choice is model_only (check_model passed), so no re-forecast."
+}

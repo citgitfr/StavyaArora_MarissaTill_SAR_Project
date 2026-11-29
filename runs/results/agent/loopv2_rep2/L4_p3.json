@@ -1,0 +1,27 @@
+{
+  "case_id": "L4_p3",
+  "choice": "repair",
+  "repair": [
+    {"action": "shift_time", "param": -3},
+    {"action": "shift_time", "param": 1}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.tests.lag.best_lag_hours = 3",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.corr_by_lag[2] = 0.3612",
+    "compare.corr_by_lag[3] = 0.3643",
+    "compare.corr_by_lag[4] = 0.3527",
+    "repair(shift_time -3) -> check.result = pass, lag.best_lag_hours = 0",
+    "history(radar_shift1).period1.same = false, rms_diff = 0.14",
+    "history(radar_shift1).period2.same = false, rms_diff = 0.1417",
+    "repair(shift_time +1) -> check.result = pass, lag.best_lag_hours = 1, repairs_left = 0",
+    "history(radar_shift2).period1.same = true, rms_diff = 0.0",
+    "history(radar_shift2).period2.same = true, rms_diff = 0.0",
+    "history(radar_shift2).summary.periods_differing = 0"
+  ],
+  "reason": "The delivered radar failed only the lag test (best_lag_hours = 3), and after shift_time -3 it passed check but differed from the clean fused radar of period 1, so the shift was about 1 h off. The lag correlation was higher at lag 2 than lag 4, so a further shift_time +1 was applied; check passes and history now reports the radar identical to periods 1 and 2. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

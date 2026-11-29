@@ -1,0 +1,21 @@
+{
+  "case_id": "L3_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.884",
+    "check.tests.correlation_sign.corr_u = 0.3451",
+    "check.tests.correlation_sign.corr_v = 0.3648",
+    "check.tests.lag.best_lag_hours = 1",
+    "history.periods[1].same = false (rms_diff = 0.09248, speed_ratio = 1.25)",
+    "history.periods[2].same = false (rms_diff = 0.08892, speed_ratio = 1.25)",
+    "history.periods[3].radar_used = false (new_valid_fraction = 0.2177)",
+    "compare(L3_p1 radar vs L3_p1 model).speed_ratio_median = 1.53",
+    "compare(L3_p4 radar vs L3_p4 model).speed_ratio_median = 1.884"
+  ],
+  "reason": "The model passes and the new radar passes check with no repair, but over periods 1 and 2 it differs from the clean radar used then (speed_ratio 1.25, same = false), so the feed changed or the earlier radar was wrong. Both deliveries pass check yet both have speed ratios to the model (1.53 then, 1.884 now) above the clean value of about 1.1, so the tool numbers cannot tell which one is right. A person should decide before this radar is used or the earlier periods are re-forecast."
+}

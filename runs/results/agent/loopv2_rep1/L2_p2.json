@@ -1,0 +1,29 @@
+{
+  "case_id": "L2_p2",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar.nc)",
+    "check.tests.speed_bound.speed_max = 100.4",
+    "check.tests.speed_ratio.speed_ratio_median = 167.6",
+    "qc.speed_median = 21.84",
+    "qc.speed_p95 = 53.41",
+    "compare.corr_u = 0.2503",
+    "compare.corr_v = 0.2388",
+    "compare.corr_swapped = -0.01096",
+    "repair.repairs_used = 1",
+    "check.result = pass (radar_rescaled.nc)",
+    "check.tests.speed_bound.speed_max = 1.004 (radar_rescaled.nc)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.676 (radar_rescaled.nc)",
+    "check.tests.lag.best_lag_hours = -1 (radar_rescaled.nc)",
+    "history.periods[period 1].same = true",
+    "history.periods[period 1].rms_diff = 6.446e-09",
+    "history.periods[period 1].speed_ratio = 1.0",
+    "history.summary.periods_without_radar = 0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The delivered radar failed speed_bound and speed_ratio (median ratio 167.6) while signs, correlations and lag passed, which matches values about 100 times too large, so a single rescale by 0.01 was applied and check then passed. History shows the rescaled radar is the same as the clean radar used in fused period 1, which verifies the repair. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

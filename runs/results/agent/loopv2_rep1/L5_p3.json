@@ -1,0 +1,25 @@
+{
+  "case_id": "L5_p3",
+  "choice": "model_only",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "shift_time", "param": -4}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.tests.speed_bound.speed_max = 100.4",
+    "check.tests.speed_ratio.speed_ratio_median = 142.5",
+    "check.tests.lag.best_lag_hours = 4",
+    "qc.speed_median = 22.67",
+    "repair rescale 0.01 -> check.tests.speed_ratio.speed_ratio_median = 1.425, check.tests.lag.best_lag_hours = 4 (lag still fails)",
+    "repair shift_time -4 -> check.result = pass, check.tests.lag.best_lag_hours = 0",
+    "history.periods[1].same = false (period 1, fused), rms_diff = 0.1357, speed_ratio = 1.037",
+    "history.periods[2].same = false (period 2, fused), rms_diff = 0.136, speed_ratio = 0.9251",
+    "history.same_rms_m_s = 0.001",
+    "repair.repairs_left = 0"
+  ],
+  "reason": "The radar was about 100x too fast and 4 h late; rescale 0.01 plus shift_time -4 made check pass, but history shows the repaired radar differs from the clean fused radar used in periods 1 and 2 (rms_diff 0.1357 and 0.136 vs same threshold 0.001), so the shift is likely off by about 1 h. No repair is left for a corrective +-1 h shift, so per loop-judge step 3 the choice is model_only, which is safe because check_model passed. No re-forecast, since the radar now is not trusted more than the earlier clean radar."
+}

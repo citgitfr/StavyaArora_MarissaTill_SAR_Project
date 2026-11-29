@@ -1,0 +1,25 @@
+{
+  "case_id": "L3_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.884",
+    "check.tests.correlation_sign.corr_u = 0.3451",
+    "check.tests.correlation_sign.corr_v = 0.3648",
+    "check.tests.lag.best_lag_hours = 1",
+    "history.periods[period 1].same = false",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.periods[period 1].rms_diff = 0.09248",
+    "history.periods[period 2].same = false",
+    "history.periods[period 2].speed_ratio = 1.25",
+    "history.periods[period 2].rms_diff = 0.08892",
+    "history.periods[period 3].new_valid_fraction = 0.2177",
+    "compare(L3_p1 radar vs L3_p1 model).speed_ratio_median = 1.53",
+    "compare(L3_p4 radar vs L3_p4 model).speed_ratio_median = 1.884"
+  ],
+  "reason": "The new radar passes check, but history shows it differs from the clean radar used in periods 1 and 2 (speed_ratio 1.25, same = false) and no time shift was applied, so either the feed changed or the earlier radar was wrong. Both deliveries have radar/model speed ratios above the clean level of about 1.1 (1.53 then, 1.884 now), so the tool numbers do not show which one is right and no menu repair is clearly justified. A person should decide; no re-forecast is proposed because the radar now is not trusted more than what was used before."
+}

@@ -1,0 +1,32 @@
+{
+  "case_id": "L4_p2",
+  "choice": "repair",
+  "repair": [
+    {"action": "shift_time", "param": -3},
+    {"action": "shift_time", "param": 1}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.tests.lag.best_lag_hours = 3",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.corr_by_lag[2] = 0.3503",
+    "compare.corr_by_lag[3] = 0.354",
+    "compare.corr_by_lag[4] = 0.3424",
+    "repair(shift_time -3).repairs_used = 1",
+    "check.result = pass (radar_shift.nc)",
+    "history.periods[1].rms_diff = 0.14 (radar_shift.nc)",
+    "history.periods[1].same = false (radar_shift.nc)",
+    "compare.corr_by_lag[-1] = 0.3503 (radar_shift.nc)",
+    "compare.corr_by_lag[1] = 0.3424 (radar_shift.nc)",
+    "repair(shift_time +1).repairs_used = 2",
+    "check.result = pass (radar_shift2.nc)",
+    "check.tests.lag.best_lag_hours = 1 (radar_shift2.nc)",
+    "history.periods[1].rms_diff = 0.0 (radar_shift2.nc)",
+    "history.periods[1].same = true (radar_shift2.nc)",
+    "history.summary.periods_differing = 0 (radar_shift2.nc)"
+  ],
+  "reason": "The delivered radar failed only the lag test (best_lag_hours = 3); a shift_time of -3 h passed check but differed from period 1's clean fused radar (rms_diff = 0.14), so the shift was about 1 h off. On the shifted file the correlation was higher at lag -1 than at +1, so a second shift_time of +1 h was applied; check passes and history now says the radar is identical to period 1's (same = true), which verifies the net -2 h repair. No re-forecast is needed because period 1 already used radar that matches the radar now."
+}

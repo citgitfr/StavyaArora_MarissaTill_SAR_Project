@@ -1,0 +1,29 @@
+{
+  "case_id": "L5_p4",
+  "choice": "model_only",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "shift_time", "param": -4}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar.nc)",
+    "check.speed_bound.speed_max = 100.4",
+    "check.speed_ratio.speed_ratio_median = 143.1",
+    "check.lag.best_lag_hours = 4",
+    "qc.speed_median = 22.83",
+    "compare.best_lag_hours = 4",
+    "check.speed_ratio.speed_ratio_median = 1.431 (after rescale 0.01)",
+    "check.lag.best_lag_hours = 4 (after rescale 0.01)",
+    "check.result = pass (after rescale 0.01 + shift_time -4)",
+    "check.speed_ratio.speed_ratio_median = 1.46 (after both repairs)",
+    "repair.repairs_left = 0",
+    "history.periods[1].same = false (period 1 fused, rms_diff = 0.1357)",
+    "history.periods[2].same = false (period 2 fused, rms_diff = 0.136)",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[3].new_valid_fraction = 0.1696 (period 3 model_only)"
+  ],
+  "reason": "The delivered radar needed a rescale by 0.01 and a -4 h time shift to pass check. History shows the repaired radar differs from the clean radar used in fused periods 1 and 2, which suggests the shift is off by about 1 h, and no repair is left to correct it. Only radar is lost because check_model passed, so the forecast uses the model only and nothing is re-forecast."
+}

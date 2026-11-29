@@ -1,0 +1,14 @@
+[
+  {
+    "action": "shift_time",
+    "param": -3.0,
+    "file": "runs/cases/L4_p4/radar.nc",
+    "out": "/Users/marissatill/sar_eval/loopv2_rep1/runs/work/agent/L4_p4/radar_shift1.nc"
+  },
+  {
+    "action": "shift_time",
+    "param": 1.0,
+    "file": "runs/work/agent/L4_p4/radar_shift1.nc",
+    "out": "/Users/marissatill/sar_eval/loopv2_rep1/runs/work/agent/L4_p4/radar_shift2.nc"
+  }
+]

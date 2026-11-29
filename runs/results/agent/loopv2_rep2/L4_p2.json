@@ -1,0 +1,29 @@
+{
+  "case_id": "L4_p2",
+  "choice": "repair",
+  "repair": [
+    {"action": "shift_time", "param": -3},
+    {"action": "shift_time", "param": 1}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.tests.lag.best_lag_hours = 3",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.corr_by_lag.2 = 0.3503",
+    "compare.corr_by_lag.3 = 0.354",
+    "compare.corr_by_lag.4 = 0.3424",
+    "check.result = pass (radar_shift.nc, after shift_time -3)",
+    "history.periods[1].same = false (radar_shift.nc)",
+    "history.periods[1].rms_diff = 0.14 (radar_shift.nc)",
+    "history.periods[1].speed_ratio = 0.9487 (radar_shift.nc)",
+    "check.result = pass (radar_shift2.nc, after shift_time +1)",
+    "check.tests.lag.best_lag_hours = 1 (radar_shift2.nc)",
+    "history.periods[1].same = true (radar_shift2.nc)",
+    "history.periods[1].rms_diff = 0.0 (radar_shift2.nc)",
+    "history.summary.periods_differing = 0 (radar_shift2.nc)"
+  ],
+  "reason": "The delivered radar failed only the lag test (best_lag_hours = 3); shift_time -3 passed check but disagreed with the clean period-1 radar, so per loop-judge step 3 one more +1 h shift was applied (corr_by_lag is higher at lag 2 than at lag 4). The twice-shifted file (net -2 h) passes check and is identical to the period-1 fused radar (same = true), which verifies the repair. No reforecast is needed because period 1 already used radar identical to the radar now."
+}

@@ -1,0 +1,20 @@
+{"case_id": "L1_p2",
+ "choice": "fused",
+ "repair": null,
+ "criterion": null,
+ "reforecast": false,
+ "evidence": [
+  "check_model.result = pass",
+  "check.result = pass",
+  "check.tests.speed_ratio.speed_ratio_median = 1.771",
+  "check.tests.correlation_sign.corr_u = 0.2127",
+  "check.tests.correlation_sign.corr_v = 0.198",
+  "check.tests.correlation_sign.corr_swapped = -0.1159",
+  "check.tests.lag.best_lag_hours = -1",
+  "history.periods[period 1].rms_diff = 0.0",
+  "history.periods[period 1].same = true",
+  "history.summary.periods_without_radar = 0",
+  "history.summary.periods_differing = 0"
+ ],
+ "reason": "check_model and check both pass, so the delivered radar is used fused with no repair. history shows the radar over period 1's hours is identical to the clean radar used then, so there is nothing to re-forecast. Note: speed_ratio_median 1.771 is within the check limits (0.5-2.0) but above the ~1.1 typical of clean data; flagged for the owners, not acted on."
+}

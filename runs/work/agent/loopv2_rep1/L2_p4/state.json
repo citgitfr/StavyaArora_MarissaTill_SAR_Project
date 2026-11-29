@@ -1,0 +1,43 @@
+{
+  "scenario": "L2",
+  "period": 4,
+  "t0": "2021-10-24 15:00:00",
+  "period_h": 6,
+  "t_start": "2021-10-25 09:00:00",
+  "t_end": "2021-10-25 15:00:00",
+  "history": [
+    {
+      "period": 1,
+      "t_start": "2021-10-24 15:00:00",
+      "t_end": "2021-10-24 21:00:00",
+      "choice": "fused",
+      "repair": null,
+      "reforecast": false,
+      "radar_file": "runs/cases/L2_p1/radar.nc"
+    },
+    {
+      "period": 2,
+      "t_start": "2021-10-24 21:00:00",
+      "t_end": "2021-10-25 03:00:00",
+      "choice": "repair",
+      "repair": {
+        "action": "rescale",
+        "param": 0.01
+      },
+      "reforecast": false,
+      "radar_file": "runs/work/agent/L2_p2/radar_rescaled.nc"
+    },
+    {
+      "period": 3,
+      "t_start": "2021-10-25 03:00:00",
+      "t_end": "2021-10-25 09:00:00",
+      "choice": "repair",
+      "repair": {
+        "action": "rescale",
+        "param": 0.01
+      },
+      "reforecast": false,
+      "radar_file": "runs/work/agent/L2_p3/radar_rescaled.nc"
+    }
+  ]
+}

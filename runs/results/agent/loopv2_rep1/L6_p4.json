@@ -1,0 +1,27 @@
+{
+  "case_id": "L6_p4",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar.nc)",
+    "check.correlation_sign.corr_u = 0.0724",
+    "check.correlation_sign.corr_v = 0.1467",
+    "check.correlation_sign.corr_swapped = 0.3885",
+    "check.lag.best_lag_hours = 3",
+    "compare.flags = [swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "repair.action = swap_components, repairs_used = 1",
+    "check.result = pass (radar_swap.nc)",
+    "check.correlation_sign.corr_u = 0.3636",
+    "check.correlation_sign.corr_v = 0.4133",
+    "check.correlation_sign.corr_swapped = 0.1095",
+    "check.lag.best_lag_hours = 1",
+    "check.speed_ratio.speed_ratio_median = 1.538",
+    "history.periods[1].choice = fused, same = true, rms_diff = 0.0",
+    "history.periods[2].same = true, history.periods[3].same = true",
+    "history.summary.periods_without_radar = 0, periods_differing = 0"
+  ],
+  "reason": "Check failed on correlation and lag, with corr_swapped (0.3885) above corr_u and corr_v, so u and v were swapped; the repaired file passes check, with lag back to 1 h. History shows the repaired radar is identical to the clean fused radar of period 1 and to periods 2-3, which verifies the repair. No earlier period lacked radar or differed, so no re-forecast is needed."
+}

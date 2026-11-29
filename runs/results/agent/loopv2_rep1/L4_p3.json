@@ -1,0 +1,32 @@
+{
+  "case_id": "L4_p3",
+  "choice": "repair",
+  "repair": [
+    {"action": "shift_time", "param": -3},
+    {"action": "shift_time", "param": 1}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.tests.lag.best_lag_hours = 3",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = 3",
+    "compare.corr_by_lag.2 = 0.3612",
+    "compare.corr_by_lag.3 = 0.3643",
+    "compare.corr_by_lag.4 = 0.3527",
+    "check.result = pass (radar_shift1.nc, shift_time -3)",
+    "history.periods[period 1, fused].same = false (radar_shift1.nc)",
+    "history.periods[period 1, fused].rms_diff = 0.14 (radar_shift1.nc)",
+    "check.result = pass (radar_shift2.nc, shift_time -3 then +1)",
+    "check.tests.lag.best_lag_hours = 1 (radar_shift2.nc)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.522 (radar_shift2.nc)",
+    "history.periods[period 1, fused].same = true (radar_shift2.nc)",
+    "history.periods[period 1, fused].rms_diff = 0.0 (radar_shift2.nc)",
+    "history.periods[period 2, repair].same = true (radar_shift2.nc)",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "Model passed check_model; the delivered radar failed only the lag test (best_lag_hours = 3), so shift_time -3 was applied, which passed check but differed from the period-1 clean fused radar. Following the loop-judge rule, one more shift_time of +1 h was applied (sign chosen because corr_by_lag at lag 2 exceeds lag 4), after which check passes and history shows the radar is identical to periods 1 and 2. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

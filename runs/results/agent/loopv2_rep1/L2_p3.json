@@ -1,0 +1,28 @@
+{
+  "case_id": "L2_p3",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar.nc)",
+    "check.speed_bound.speed_max = 100.4",
+    "check.speed_ratio.speed_ratio_median = 158.2",
+    "qc.speed_median = 21.54",
+    "qc.units_normalized = m s-1",
+    "compare.corr_u = 0.2416",
+    "compare.corr_v = 0.2687",
+    "compare.corr_swapped = 0.0325",
+    "repair.action = rescale, repair.param = 0.01, repair.repairs_used = 1",
+    "check.result = pass (radar_rescaled.nc)",
+    "check.speed_ratio.speed_ratio_median = 1.582 (radar_rescaled.nc)",
+    "check.speed_bound.speed_max = 1.004 (radar_rescaled.nc)",
+    "check.lag.best_lag_hours = -1",
+    "history.periods[period 1, fused].same = true, rms_diff = 6.446e-09, speed_ratio = 1.0",
+    "history.periods[period 2, repair].same = true, rms_diff = 0.0, speed_ratio = 1.0",
+    "history.summary.periods_without_radar = 0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passes check_model, but the delivered radar failed check on speed_bound and speed_ratio with values about 100 times too large while correlations were positive, matching a cm/s-as-m/s scale fault, so one rescale by 0.01 was applied and check then passed. History shows the repaired radar is the same as the clean fused radar of period 1 and the radar used in period 2, which verifies the repair. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "L3_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.883",
+    "check.correlation_sign.corr_u = 0.3462",
+    "check.correlation_sign.corr_v = 0.3677",
+    "check.lag.best_lag_hours = 0",
+    "history.periods[1].same = false (rms_diff = 0.09248, speed_ratio = 1.25)",
+    "history.periods[2].same = false (rms_diff = 0.08892, speed_ratio = 1.25)",
+    "history.summary.periods_differing = 2",
+    "compare(L3_p2 radar vs L3_p2 model).speed_ratio_median = 1.512",
+    "compare(L3_p3 radar vs L3_p3 model).speed_ratio_median = 1.883"
+  ],
+  "reason": "The new radar passes check with no repair, but history shows it differs from the clean radar used in periods 1 and 2 over the same hours (speed_ratio 1.25 against both), and no shift_time was applied. Both the earlier radar (speed_ratio_median 1.512) and the new radar (1.883) are well above the clean value of about 1.1 against the model, with nearly identical correlations and lag, so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. Escalating to a person; no re-forecast because radar is not used now."
+}

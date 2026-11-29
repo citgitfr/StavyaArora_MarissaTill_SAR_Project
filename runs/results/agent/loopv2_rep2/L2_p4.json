@@ -1,0 +1,24 @@
+{
+  "case_id": "L2_p4",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 0.6577",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.53",
+    "check.tests.correlation_sign.corr_u = 0.2893",
+    "check.tests.correlation_sign.corr_v = 0.3023",
+    "check.tests.correlation_sign.corr_swapped = 0.0887",
+    "check.tests.lag.best_lag_hours = 0",
+    "check.tests.coverage.hour_fraction_mean = 0.3964",
+    "history.periods[period 1, fused].rms_diff = 0.0, same = true",
+    "history.periods[period 2, repair].rms_diff = 6.964e-09, same = true",
+    "history.periods[period 3, repair].rms_diff = 7.591e-09, same = true",
+    "history.summary.periods_without_radar = 0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes every check test with no repair, so the choice is fused. History shows the radar now is the same as the radar used in all three earlier periods (including the clean fused period 1), so no earlier period had different or missing radar and no re-forecast is needed."
+}

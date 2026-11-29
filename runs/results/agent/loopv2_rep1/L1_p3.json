@@ -1,0 +1,22 @@
+{
+  "case_id": "L1_p3",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.764",
+    "check.correlation_sign.corr_u = 0.2015",
+    "check.correlation_sign.corr_v = 0.2559",
+    "check.correlation_sign.corr_swapped = -0.118",
+    "check.lag.best_lag_hours = -1",
+    "check.coverage.good_hours_fraction = 0.9306",
+    "history.periods[1].same = true",
+    "history.periods[2].same = true",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes every check test without repair, so the choice is fused. History shows the radar now is identical to the fused radar used in periods 1 and 2 over their hours, so no earlier period needs a re-forecast."
+}

@@ -1,0 +1,28 @@
+{
+  "case_id": "L6_p4",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.correlation_sign.corr_u = 0.0724",
+    "check.correlation_sign.corr_v = 0.1467",
+    "check.correlation_sign.corr_swapped = 0.3885",
+    "check.lag.best_lag_hours = 3",
+    "compare.flags = [swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "repair.action = swap_components, repairs_used = 1",
+    "check.result = pass (radar_swap.nc)",
+    "check.correlation_sign.corr_u = 0.3636",
+    "check.correlation_sign.corr_v = 0.4133",
+    "check.correlation_sign.corr_swapped = 0.1095",
+    "check.lag.best_lag_hours = 1",
+    "history.periods[1].choice = fused, same = true, rms_diff = 0.0",
+    "history.periods[2].same = true",
+    "history.periods[3].same = true",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "The model passes check_model, and the delivered radar failed check because its swapped correlation (0.3885) was higher than the direct ones. After one swap_components repair, check passes on every test, including lag (best_lag_hours = 1), so no time shift was needed. History shows the repaired radar matches the clean fused radar from period 1 and the radar used in periods 2-3, so no earlier period needs a re-forecast."
+}
