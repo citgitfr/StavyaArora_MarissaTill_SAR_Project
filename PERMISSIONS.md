@@ -28,6 +28,9 @@ Anything that would ask is denied when nobody is there to answer.
   Added 2026-11-28 (final project, core 4), approved by the owners. v1 stays allowed and frozen.
   [allow: `Bash(python .claude/skills/forcing-tools-v2/forcing_tools_v2.py *)`, `Skill(forcing-tools-v2)`; the v2
   tool calls the frozen v1 file for qc, compare, check and repair, so the menu and the 2-repair limit are the same]
+- Run the loop tool (history: compare a radar delivery with the radar used in earlier search periods) and load the
+  loop-judge skill. Added 2026-11-28 (final project, core 1), approved by the owners. Read-only: it writes nothing.
+  [allow: `Bash(python .claude/skills/loop-judge/loop_tools.py *)`, `Skill(loop-judge)`]
 - Update `memory/MEMORY.md` with decisions and lasting facts for future agents, and stage
   it on a `claude/` branch. The owners review every memory change in the pull request.
   [allow: `Edit(memory/MEMORY.md)`, `Bash(git add memory/MEMORY.md)`]

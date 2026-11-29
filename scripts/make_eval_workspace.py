@@ -50,6 +50,11 @@ V2_ALLOWLIST = (
     ".claude/skills/forcing-tools-v2/forcing_tools_v2.py",
     "configs/thresholds_v2.yaml",
 )
+# loop runs (final project, core 1): the loop-judge skill and its tool, on top of the v2 files.
+LOOP_ALLOWLIST = (
+    ".claude/skills/loop-judge/SKILL.md",
+    ".claude/skills/loop-judge/loop_tools.py",
+)
 CASES = Path("runs/cases")
 BLEND_CASES = Path("runs/blend_cases")
 DEFAULT_DEST = Path.home() / "sar_eval"
@@ -83,8 +88,9 @@ def main(argv=None):
                     help="blend run instead of cleaning cases: copy this blend case folder (src/make_blend_case.py) to "
                          "runs/blend_cases/<name>/ plus the blend tool and its skill; no runs/cases")
     ap.add_argument("--v2", action="store_true", help="also copy the forcing-tools-v2 skill, tool and thresholds")
+    ap.add_argument("--loop", action="store_true", help="also copy the loop-judge skill and tool (implies --v2)")
     a = ap.parse_args(argv)
-    allowlist = ALLOWLIST + (BLEND_ALLOWLIST if a.blend_case else ()) + (V2_ALLOWLIST if a.v2 else ())
+    allowlist = ALLOWLIST + (BLEND_ALLOWLIST if a.blend_case else ()) + (V2_ALLOWLIST if a.v2 or a.loop else ()) + (LOOP_ALLOWLIST if a.loop else ())
 
     ws = Path(a.dest).expanduser().resolve() / a.run_id
     if REPO.resolve() in (ws, *ws.parents):
@@ -99,7 +105,8 @@ def main(argv=None):
     if dirty and not a.allow_dirty:
         sys.exit("These allowlisted files have uncommitted changes; commit them first:\n" + dirty)
     src_cases = Path(a.cases_dir) if Path(a.cases_dir).is_absolute() else REPO / a.cases_dir
-    cases = [] if a.blend_case else sorted(p for p in src_cases.glob("case*") if p.is_dir())
+    pattern = "*_p*" if a.loop else "case*"           # loop deliveries are named <scenario>_p<period>
+    cases = [] if a.blend_case else sorted(p for p in src_cases.glob(pattern) if p.is_dir())
     if not cases and not a.blend_case:
         sys.exit(f"no case* folders in {src_cases}; run python src/inject_faults.py first")
     blend_case = None

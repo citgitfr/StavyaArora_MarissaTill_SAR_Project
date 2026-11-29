@@ -4,6 +4,7 @@
     "allow": [
       "Bash(python .claude/skills/forcing-tools/forcing_tools.py *)",
       "Bash(python .claude/skills/forcing-tools-v2/forcing_tools_v2.py *)",
+      "Bash(python .claude/skills/loop-judge/loop_tools.py *)",
       "Bash(python src/blend_tools.py *)",
       "Bash(git status *)",
       "Bash(git diff *)",
@@ -17,7 +18,8 @@
       "Edit(memory/MEMORY.md)",
       "Skill(forcing-tools)",
       "Skill(blend-tools)",
-      "Skill(forcing-tools-v2)"
+      "Skill(forcing-tools-v2)",
+      "Skill(loop-judge)"
     ],
     "ask": [
       "Edit(CLAUDE.md)",
