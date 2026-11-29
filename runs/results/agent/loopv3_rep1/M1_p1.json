@@ -1,0 +1,19 @@
+{
+  "case_id": "M1_p1",
+  "choice": "model_only",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.n_pairs = 0",
+    "check.coverage.good_hours_fraction = 0.0",
+    "check.coverage.hour_fraction_mean = 0.0",
+    "qc.valid_fraction = 0.0",
+    "qc.flags = [\"no_valid_data\"]",
+    "compare.n_pairs = 0",
+    "compare.flags = [\"no_overlap\"]"
+  ],
+  "reason": "The model passes check_model, but the delivered radar holds no valid values at all (qc valid_fraction 0.0, check coverage 0.0), so check fails on coverage and every derived test. No repair on the menu can create missing data, so the radar is dropped and the forecast uses the model only. This is period 1 with no earlier periods, so there is nothing to compare or re-forecast."
+}

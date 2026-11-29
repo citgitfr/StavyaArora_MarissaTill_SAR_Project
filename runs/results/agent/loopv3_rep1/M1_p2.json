@@ -1,0 +1,17 @@
+{"case_id": "M1_p2",
+ "choice": "model_only",
+ "repair": null,
+ "criterion": null,
+ "reforecast": false,
+ "evidence": [
+  "check_model.result = pass",
+  "check.result = fail",
+  "check.n_pairs = 0",
+  "check.tests.coverage.hour_fraction_mean = 0.0",
+  "check.tests.coverage.good_hours_fraction = 0.0",
+  "qc.valid_fraction = 0.0",
+  "qc.flags = [\"no_valid_data\"]",
+  "qc.fill_value_hits = 0"
+ ],
+ "reason": "The model passes check_model, but the delivered radar holds no valid data (valid_fraction 0.0, no_valid_data), so check fails on coverage and every comparison test. No menu repair can create missing data, so only radar is lost and the model alone is used. No radar is used now, so history was not run and no re-forecast is warranted."
+}

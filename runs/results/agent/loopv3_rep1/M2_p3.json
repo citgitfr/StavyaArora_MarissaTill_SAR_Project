@@ -1,0 +1,24 @@
+{
+  "case_id": "M2_p3",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.676",
+    "check.correlation_sign.corr_u = 0.2503",
+    "check.correlation_sign.corr_v = 0.2388",
+    "check.correlation_sign.corr_swapped = -0.01096",
+    "check.lag.best_lag_hours = -1",
+    "check.coverage.hour_fraction_mean = 0.3935",
+    "history.periods[1].same = true",
+    "history.periods[1].rms_diff = 0.0",
+    "history.periods[2].same = true",
+    "history.periods[2].rms_diff = 0.0",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes every check test, so the radar is used unrepaired (fused). History shows the radar now is identical to the fused radar used in periods 1 and 2, so there is nothing to re-forecast."
+}

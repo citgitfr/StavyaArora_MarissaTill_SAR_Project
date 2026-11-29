@@ -1,0 +1,26 @@
+{
+  "case_id": "M5_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.618",
+    "check.tests.correlation_sign.corr_u = 0.3406",
+    "check.tests.correlation_sign.corr_v = 0.3437",
+    "check.tests.correlation_sign.corr_swapped = 0.09783",
+    "check.tests.lag.best_lag_hours = -1",
+    "qc.valid_fraction = 0.2381",
+    "qc.flags = []",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 1, fused].rms_diff = 0.1759",
+    "history.periods[period 1, fused].speed_ratio = 0.9663",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 2].new_valid_fraction = 0.1906",
+    "history.periods[period 3].new_valid_fraction = 0.1842",
+    "history.summary.periods_differing = 1"
+  ],
+  "reason": "The model passes check_model and the new radar passes check with no repair, but over period 1's hours it is not the same as the clean radar fused then (rms_diff 0.1759 against a same threshold of 0.001), so either the feed changed or the earlier radar was wrong. Both radar files passed check and no tool output shows which one is right, so per the loop-judge rule this is escalated as contradictory to a person. No radar is used now, so no re-forecast is requested."
+}

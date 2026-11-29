@@ -1,0 +1,22 @@
+{
+  "case_id": "M4_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.883",
+    "check.correlation_sign.corr_u = 0.3462",
+    "check.correlation_sign.corr_v = 0.3677",
+    "check.lag.best_lag_hours = 0",
+    "history.periods[0].choice = fused",
+    "history.periods[0].same = false",
+    "history.periods[0].rms_diff = 0.08892",
+    "history.periods[0].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "check(M4_p1 radar).speed_ratio.speed_ratio_median = 1.512"
+  ],
+  "reason": "The model passes and the new radar passes check with no repair, but history shows it differs from the clean period-1 radar over the same hours (rms_diff 0.08892, speed ratio new/earlier 1.25) and no shift was made. Both deliveries pass check and both have radar/model speed ratios above the clean value of about 1.1 (1.883 now, 1.512 then), so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. Escalating to a person; no re-forecast."
+}

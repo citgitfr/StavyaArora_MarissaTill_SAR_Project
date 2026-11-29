@@ -1,0 +1,25 @@
+{
+  "case_id": "M1_p3",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": true,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 0.5768",
+    "check_model.tests.ocean_coverage.min_step_ocean_fraction = 0.99",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.762",
+    "check.tests.correlation_sign.corr_u = 0.2105",
+    "check.tests.correlation_sign.corr_v = 0.2354",
+    "check.tests.correlation_sign.corr_swapped = -0.1194",
+    "check.tests.lag.best_lag_hours = -1",
+    "check.tests.coverage.good_hours_fraction = 0.9306",
+    "history.periods[period 1].radar_used = false",
+    "history.periods[period 1].new_valid_fraction = 0.2795",
+    "history.periods[period 2].radar_used = false",
+    "history.periods[period 2].new_valid_fraction = 0.2676",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes check with no repair, so the forcing is fused. No earlier period used radar, so there is no earlier clean radar to compare against, but history shows the radar now covers periods 1 and 2 (new_valid_fraction 0.2795 and 0.2676). Because this radar passed check unrepaired and those periods ran on model only, re-forecasting them with the radar now is recommended."
+}

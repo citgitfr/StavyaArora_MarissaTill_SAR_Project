@@ -1,0 +1,26 @@
+{
+  "case_id": "M6_p4",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (correlation_sign.pass = false)",
+    "check.correlation_sign.corr_u = 0.1031",
+    "check.correlation_sign.corr_v = 0.1509",
+    "check.correlation_sign.corr_swapped = 0.3595",
+    "compare.flags = [swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "repair.action = swap_components, repairs_used = 1",
+    "check(radar_swap.nc).result = pass",
+    "check(radar_swap.nc).correlation_sign.corr_u = 0.3527",
+    "check(radar_swap.nc).correlation_sign.corr_v = 0.3664",
+    "check(radar_swap.nc).correlation_sign.corr_swapped = 0.127",
+    "check(radar_swap.nc).lag.best_lag_hours = 1",
+    "history.periods[1].same = true (rms_diff = 0.0)",
+    "history.periods[2].same = true (rms_diff = 0.0)",
+    "history.periods[3].same = true (rms_diff = 0.0)",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The delivered radar fails the correlation-sign test, and the swapped correlation (0.3595) exceeds the direct ones, so the u and v components were swapped; after swap_components the radar passes check. History shows the repaired radar is identical to the clean fused radar of periods 1 and 2 and to the radar used in period 3, so the repair is verified and no re-forecast is needed."
+}

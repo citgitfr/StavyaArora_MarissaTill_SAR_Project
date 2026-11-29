@@ -1,0 +1,25 @@
+{
+  "case_id": "M5_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass (runs/cases/M5_p2/radar.nc)",
+    "check.speed_ratio.speed_ratio_median = 1.516",
+    "check.correlation_sign.corr_u = 0.3341",
+    "check.correlation_sign.corr_v = 0.3628",
+    "check.correlation_sign.corr_swapped = 0.05819",
+    "check.lag.best_lag_hours = -1",
+    "history.periods[period 1].choice = fused",
+    "history.periods[period 1].same = false",
+    "history.periods[period 1].rms_diff = 0.1759",
+    "history.periods[period 1].speed_ratio = 0.9663",
+    "history.same_rms_m_s = 0.001",
+    "check.result = pass (runs/cases/M5_p1/radar.nc vs runs/cases/M5_p1/model.nc)",
+    "check.lag.best_lag_hours = 1 (runs/cases/M5_p1/radar.nc)",
+    "check.speed_ratio.speed_ratio_median = 1.498 (runs/cases/M5_p1/radar.nc)"
+  ],
+  "reason": "The model passes check_model and the new radar passes check with no repair, but history shows it differs from the clean period-1 radar over the shared hours (rms_diff 0.1759 vs same threshold 0.001). Both deliveries pass check with near-identical statistics, and their best lags (+1 h then -1 h) are both within tool tolerance, so the tools cannot tell whether the feed changed or the earlier radar was wrong. Per loop-judge step 3 this goes to a person; no re-forecast because the radar now is not trusted over what was used."
+}

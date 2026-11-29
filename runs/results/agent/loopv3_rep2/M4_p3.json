@@ -1,0 +1,23 @@
+{
+  "case_id": "M4_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.884",
+    "check.correlation_sign.corr_u = 0.3451",
+    "check.correlation_sign.corr_v = 0.3648",
+    "check.lag.best_lag_hours = 1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1].rms_diff = 0.08892",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.periods[period 2].radar_used = false",
+    "history.periods[period 2].new_valid_fraction = 0.2177",
+    "compare(M4_p1 radar vs M4_p1 model).speed_ratio_median = 1.512",
+    "compare(M4_p1 radar vs M4_p1 model).best_lag_hours = 0"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the clean period-1 radar (same = false, speed_ratio new/earlier = 1.25), and no shift was applied. Both feeds sit above the clean radar/model speed ratio of about 1.1 (1.884 now, 1.512 in period 1), so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. Per loop-judge step 3 this goes to a person as contradictory, with no re-forecast."
+}

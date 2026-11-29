@@ -1,0 +1,24 @@
+{
+  "case_id": "M5_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.555",
+    "check.tests.correlation_sign.corr_u = 0.3391",
+    "check.tests.correlation_sign.corr_v = 0.3634",
+    "check.tests.lag.best_lag_hours = -1",
+    "history.periods[period 1, fused].rms_diff = 0.1759",
+    "history.periods[period 1, fused].speed_ratio = 0.9663",
+    "history.periods[period 1, fused].same = false",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 2, escalate].new_valid_fraction = 0.1906",
+    "check(M5_p1 radar).result = pass",
+    "check(M5_p1 radar).tests.speed_ratio.speed_ratio_median = 1.498",
+    "check(M5_p1 radar).tests.lag.best_lag_hours = 1"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the clean radar used then (rms_diff 0.1759 against a same-threshold of 0.001). Both deliveries pass check with similar ratio and correlation and only their best lag differs (-1 h now, +1 h then), which is within what check cannot resolve, so the tools cannot tell whether the feed changed or the earlier radar was wrong. A person should decide; no radar is used now, so no re-forecast."
+}

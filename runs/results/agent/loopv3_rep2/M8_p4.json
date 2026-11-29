@@ -1,0 +1,22 @@
+{
+  "case_id": "M8_p4",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": true,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.54",
+    "check.correlation_sign.corr_u = 0.3365",
+    "check.correlation_sign.corr_v = 0.3642",
+    "check.correlation_sign.corr_swapped = 0.04914",
+    "check.lag.best_lag_hours = 1",
+    "check.coverage.good_hours_fraction = 0.9722",
+    "history.periods[1].same = true (rms_diff = 0.0, speed_ratio = 1.0)",
+    "history.periods[3].same = true (rms_diff = 0.0, speed_ratio = 1.0)",
+    "history.periods[2].radar_used = false, new_valid_fraction = 0.1476",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes check with no repair, and history shows it is identical to the clean radar used in periods 1 and 3. Period 2 ran without radar and the radar now covers part of those hours (new_valid_fraction 0.1476), so re-forecasting period 2 with this verified radar is preferred over model only."
+}

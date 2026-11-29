@@ -1,0 +1,21 @@
+{
+  "case_id": "M6_p1",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 0.6697",
+    "check_model.tests.ocean_coverage.step_fraction_min = 1.0",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.555",
+    "check.tests.correlation_sign.corr_u = 0.3418",
+    "check.tests.correlation_sign.corr_v = 0.3753",
+    "check.tests.correlation_sign.corr_swapped = 0.08558",
+    "check.tests.lag.best_lag_hours = 1",
+    "check.tests.coverage.good_hours_fraction = 1.0",
+    "state.history = [] (period 1)"
+  ],
+  "reason": "check_model passed and check on the delivered radar passed every test, so the radar is used without repair (fused). This is period 1 with no earlier periods, so history was not run and there is nothing to re-forecast. The speed ratio of 1.555 is above the clean-data typical value of about 1.1 but inside the frozen pass range of 0.5 to 2.0."
+}

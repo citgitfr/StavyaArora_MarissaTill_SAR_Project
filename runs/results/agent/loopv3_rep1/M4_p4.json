@@ -1,0 +1,23 @@
+{
+  "case_id": "M4_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.858",
+    "check.tests.correlation_sign.corr_u = 0.3321",
+    "check.tests.correlation_sign.corr_v = 0.3685",
+    "check.tests.lag.best_lag_hours = 1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1].rms_diff = 0.08892",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "compare(M4_p1 radar vs M4_p4 model).speed_ratio_median = 1.461",
+    "compare(M4_p1 radar vs M4_p4 model).corr_u = 0.338",
+    "compare(M4_p1 radar vs M4_p4 model).corr_v = 0.3377"
+  ],
+  "reason": "The new radar passes check, but over period 1's hours it differs from the clean radar used then (same = false, speed_ratio 1.25), and no time shift was applied. Both feeds pass the tests and both have speed ratios above the clean level (1.858 now, 1.461 for the period-1 radar), so the tool numbers cannot show whether the feed changed or the earlier radar was wrong. No reforecast, because the radar now is not trusted more than what was used before."
+}

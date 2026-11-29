@@ -1,0 +1,22 @@
+{
+  "case_id": "M8_p1",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 0.6697",
+    "check_model.tests.ocean_coverage.min_step_ocean_fraction = 0.99",
+    "check.result = pass",
+    "check.n_pairs = 173130",
+    "check.tests.coverage.hour_fraction_mean = 0.3242",
+    "check.tests.speed_ratio.speed_ratio_median = 1.452",
+    "check.tests.correlation_sign.corr_u = 0.3527",
+    "check.tests.correlation_sign.corr_v = 0.3664",
+    "check.tests.correlation_sign.corr_swapped = 0.127",
+    "check.tests.lag.best_lag_hours = 1",
+    "state.history = [] (period 1)"
+  ],
+  "reason": "check_model passed and check on the delivered radar passed every test with no repair, so the radar is used fused. This is period 1 with no earlier periods, so history was not run and there is nothing to re-forecast. The speed ratio (1.452) and a positive corr_swapped (0.127) are less typical than clean data but within the frozen check limits."
+}

@@ -1,0 +1,27 @@
+{
+  "case_id": "M5_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.618",
+    "check.correlation_sign.corr_u = 0.3406",
+    "check.correlation_sign.corr_v = 0.3437",
+    "check.correlation_sign.corr_swapped = 0.09783",
+    "check.lag.best_lag_hours = -1",
+    "history.periods[1].choice = fused",
+    "history.periods[1].same = false",
+    "history.periods[1].rms_diff = 0.1759",
+    "history.periods[1].speed_ratio = 0.9663",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[2].new_valid_fraction = 0.1906",
+    "history.periods[3].new_valid_fraction = 0.1842",
+    "check(M5_p1).result = pass",
+    "check(M5_p1).speed_ratio.speed_ratio_median = 1.498",
+    "check(M5_p1).lag.best_lag_hours = 1"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the clean radar fused then (rms_diff 0.1759 against a same-threshold of 0.001). Both deliveries pass check with similar statistics and opposite best lags (-1 h now, +1 h then), so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. Under the loop-judge rules this goes to a person as contradictory, and no re-forecast is set because no radar is approved now."
+}

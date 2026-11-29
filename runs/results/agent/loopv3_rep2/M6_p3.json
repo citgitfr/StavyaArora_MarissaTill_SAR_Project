@@ -1,0 +1,26 @@
+{
+  "case_id": "M6_p3",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (correlation_sign.pass = false)",
+    "check.correlation_sign.corr_u = 0.09374",
+    "check.correlation_sign.corr_v = 0.1388",
+    "check.correlation_sign.corr_swapped = 0.352",
+    "compare.flags = swapped_corr_exceeds_direct",
+    "repair.action = swap_components, repairs_used = 1",
+    "check (repaired).result = pass",
+    "check (repaired).correlation_sign.corr_u = 0.3352",
+    "check (repaired).correlation_sign.corr_v = 0.3689",
+    "check (repaired).correlation_sign.corr_swapped = 0.1163",
+    "check (repaired).speed_ratio.speed_ratio_median = 1.502",
+    "check (repaired).lag.best_lag_hours = 1",
+    "history.periods[1].same = true (rms_diff = 0.0, speed_ratio = 1.0)",
+    "history.periods[2].same = true (rms_diff = 0.0, speed_ratio = 1.0)",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passed check_model, and the delivered radar failed only the correlation-sign test, with corr_swapped (0.352) above corr_u and corr_v, which points to swapped u and v. After one swap_components repair the radar passes check, and history shows it is identical to the clean radar used in periods 1 and 2, which also verifies the repair. Every earlier period already used this same radar, so no re-forecast is needed."
+}

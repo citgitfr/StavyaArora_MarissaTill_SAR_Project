@@ -1,0 +1,22 @@
+{
+  "case_id": "M4_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.884",
+    "check.correlation_sign.corr_u = 0.3451",
+    "check.correlation_sign.corr_v = 0.3648",
+    "check.lag.best_lag_hours = 1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1, fused].speed_ratio = 1.25",
+    "history.periods[period 1, fused].rms_diff = 0.08892",
+    "history.periods[period 2, escalate].new_valid_fraction = 0.2177",
+    "compare(M4_p1 radar vs M4_p1 model).speed_ratio_median = 1.512",
+    "compare(M4_p3 radar vs M4_p3 model).speed_ratio_median = 1.884"
+  ],
+  "reason": "The model passes and the new radar passes check with no repair, but over period 1's hours it is not the same as the clean radar used then (speed_ratio 1.25, rms_diff 0.08892). Both the period-1 radar (speed ratio vs model 1.512) and the new radar (1.884) pass check, so the tool numbers cannot say whether the feed changed or the earlier radar was wrong, and no repair is allowed on a passing check. Following the loop-judge rule for a difference without a shift, this goes to a person; no re-forecast because the new radar is not trusted over earlier forcing."
+}

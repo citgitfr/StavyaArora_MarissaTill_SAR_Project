@@ -1,0 +1,24 @@
+{
+  "case_id": "M1_p3",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": true,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.762",
+    "check.tests.correlation_sign.corr_u = 0.2105",
+    "check.tests.correlation_sign.corr_v = 0.2354",
+    "check.tests.correlation_sign.corr_swapped = -0.1194",
+    "check.tests.lag.best_lag_hours = -1",
+    "check.tests.coverage.good_hours_fraction = 0.9306",
+    "history.periods[0].radar_used = false",
+    "history.periods[0].new_valid_fraction = 0.2795",
+    "history.periods[1].radar_used = false",
+    "history.periods[1].new_valid_fraction = 0.2676",
+    "history.summary.periods_without_radar = 2",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passed check_model and the delivered radar passed every check test without repair, so the forecast uses fused forcing. Periods 1 and 2 used no radar, and the radar now covers part of their hours (new_valid_fraction 0.2795 and 0.2676). Radar that passed check is trusted more than the model alone, so those periods are re-forecast."
+}

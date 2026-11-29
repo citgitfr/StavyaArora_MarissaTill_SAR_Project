@@ -1,0 +1,26 @@
+{
+  "case_id": "M7_p3",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.speed_bound.speed_max = 100.4",
+    "check.speed_ratio.speed_ratio_median = 145.2",
+    "check.correlation_sign.corr_u = 0.3527",
+    "check.correlation_sign.corr_v = 0.3664",
+    "qc.speed_median = 22.67",
+    "compare.best_lag_hours = 1",
+    "repair.repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).speed_ratio.speed_ratio_median = 1.452",
+    "check(repaired).speed_bound.speed_max = 1.004",
+    "history.periods[1].same = true",
+    "history.periods[1].rms_diff = 8.1e-09",
+    "history.periods[2].same = true",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The radar speeds were about 100 times too large (speed ratio 145.2, max 100.4 m/s) while correlations and lag were fine, consistent with cm/s values labelled m/s, so a rescale by 0.01 was applied and check then passed. History shows the repaired radar is the same as the clean fused radar of period 1 and the radar used in period 2, which verifies the repair. No earlier period lacked radar or differed, so no re-forecast is needed."
+}

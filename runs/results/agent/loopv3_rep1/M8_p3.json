@@ -1,0 +1,22 @@
+{"case_id": "M8_p3",
+ "choice": "fused",
+ "repair": null,
+ "criterion": null,
+ "reforecast": true,
+ "evidence": [
+  "check_model.result = pass",
+  "check.result = pass",
+  "check.tests.speed_ratio.speed_ratio_median = 1.521",
+  "check.tests.correlation_sign.corr_u = 0.3599",
+  "check.tests.correlation_sign.corr_v = 0.4347",
+  "check.tests.correlation_sign.corr_swapped = 0.12",
+  "check.tests.lag.best_lag_hours = 1",
+  "check.tests.coverage.good_hours_fraction = 0.9722",
+  "history.periods[1].same = true",
+  "history.periods[1].rms_diff = 0.0",
+  "history.periods[2].radar_used = false",
+  "history.periods[2].new_valid_fraction = 0.1476",
+  "history.summary.periods_differing = 0"
+ ],
+ "reason": "The model passes check_model and the delivered radar passes check without repair, so the choice is fused. History shows the radar now is identical to the clean radar used in period 1 (same = true), so it is trusted. Period 2 used no radar and the radar now covers part of those hours (new_valid_fraction = 0.1476), so a re-forecast of period 2 with this radar is requested; it cannot change searches already flown."
+}

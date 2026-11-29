@@ -1,0 +1,17 @@
+{"case_id": "M3_p1",
+ "choice": "model_only",
+ "repair": null,
+ "criterion": null,
+ "reforecast": false,
+ "evidence": [
+  "check_model.result = pass",
+  "check.result = fail",
+  "check.n_pairs = 0",
+  "check.coverage.good_hours_fraction = 0.0",
+  "check.coverage.hour_fraction_mean = 0.0",
+  "qc.valid_fraction = 0.0",
+  "qc.flags = [\"no_valid_data\"]",
+  "compare.n_pairs = 0",
+  "compare.flags = [\"no_overlap\"]"
+ ],
+ "reason": "The model passes check_model, but the delivered radar has no valid values (qc.valid_fraction = 0.0, coverage 0.0), so check fails and no menu repair can create missing data. Only radar is lost, so model_only is safe; this is period 1 with no earlier periods, so history was not run and no re-forecast applies."}

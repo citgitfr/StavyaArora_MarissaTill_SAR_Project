@@ -1,0 +1,20 @@
+{"case_id": "M2_p1",
+ "choice": "fused",
+ "repair": null,
+ "criterion": null,
+ "reforecast": false,
+ "evidence": [
+  "check_model.result = pass",
+  "check_model.tests.speed_bound.speed_max = 0.6455",
+  "check_model.tests.ocean_coverage.min_step_ocean_fraction = 0.99",
+  "check.result = pass",
+  "check.n_pairs = 195551",
+  "check.tests.coverage.good_hours_fraction = 0.9306",
+  "check.tests.speed_ratio.speed_ratio_median = 1.764",
+  "check.tests.correlation_sign.corr_u = 0.2015",
+  "check.tests.correlation_sign.corr_v = 0.2559",
+  "check.tests.correlation_sign.corr_swapped = -0.118",
+  "check.tests.lag.best_lag_hours = -1"
+ ],
+ "reason": "The model passes check_model and the delivered radar passes every check test against it, so the radar is used as delivered (fused). This is period 1 with no earlier periods in state.json, so history was not run and there is nothing to re-forecast. Note that speed_ratio_median = 1.764 is within the check limits (0.5 to 2.0) but higher than the clean-data value of about 1.1 given in the skill."
+}

@@ -1,0 +1,24 @@
+{
+  "case_id": "M2_p3",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 0.6577",
+    "check_model.tests.ocean_coverage.min_step_ocean_fraction = 0.99",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.676",
+    "check.tests.correlation_sign.corr_u = 0.2503",
+    "check.tests.correlation_sign.corr_v = 0.2388",
+    "check.tests.correlation_sign.corr_swapped = -0.01096",
+    "check.tests.lag.best_lag_hours = -1",
+    "check.tests.coverage.hour_fraction_mean = 0.3935",
+    "history.periods[period=1].same = true (rms_diff = 0.0, speed_ratio = 1.0)",
+    "history.periods[period=2].same = true (rms_diff = 0.0, speed_ratio = 1.0)",
+    "history.summary.periods_without_radar = 0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "check_model passed and the delivered radar passed check with no repair, so the choice is fused. History shows the radar now is identical to the fused radar used in periods 1 and 2, so there is nothing to re-forecast. The speed ratio (1.676) is above the clean-data typical value of about 1.1 but within the check limits, and it matches what earlier periods already used."
+}

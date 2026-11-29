@@ -1,0 +1,24 @@
+{
+  "case_id": "M5_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check(M5_p2 radar).result = pass",
+    "check(M5_p2 radar).speed_ratio.speed_ratio_median = 1.516",
+    "check(M5_p2 radar).correlation_sign.corr_u = 0.3341",
+    "check(M5_p2 radar).correlation_sign.corr_v = 0.3628",
+    "check(M5_p2 radar).lag.best_lag_hours = -1",
+    "history.periods[period 1, choice fused].same = false",
+    "history.periods[period 1].rms_diff = 0.1759",
+    "history.periods[period 1].speed_ratio = 0.9663",
+    "history.same_rms_m_s = 0.001",
+    "check(M5_p1 radar).result = pass",
+    "check(M5_p1 radar).speed_ratio.speed_ratio_median = 1.498",
+    "check(M5_p1 radar).correlation_sign.corr_u = 0.3349",
+    "check(M5_p1 radar).lag.best_lag_hours = 1"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the radar used then (same = false, rms_diff 0.1759 m/s), even though that radar also passed check. Both deliveries have almost the same check statistics, and their best lag moved from +1 h to -1 h, which is inside the tool's +-1 h uncertainty, so the tools cannot show whether the feed changed or the earlier radar was wrong. Per the loop-judge rule this goes to a person, and nothing is re-forecast."
+}

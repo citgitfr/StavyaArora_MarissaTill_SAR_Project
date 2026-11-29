@@ -1,0 +1,23 @@
+{
+  "case_id": "M3_p4",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": true,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.517",
+    "check.correlation_sign.corr_u = 0.3398",
+    "check.correlation_sign.corr_v = 0.3624",
+    "check.correlation_sign.corr_swapped = 0.08324",
+    "check.lag.best_lag_hours = 0",
+    "check.coverage.good_hours_fraction = 1.0",
+    "history.summary.periods_without_radar = 3",
+    "history.summary.periods_differing = 0",
+    "history.periods[1].new_valid_fraction = 0.2746",
+    "history.periods[2].new_valid_fraction = 0.2777",
+    "history.periods[3].new_valid_fraction = 0.2682"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes every check test with no repair, so the choice is fused. Periods 1-3 used no radar (model_only), and history shows the radar now covers those hours (new_valid_fraction 0.2746, 0.2777, 0.2682). Because this radar passed check unrepaired and nothing earlier contradicts it, re-forecasting those periods with it is recommended."
+}
