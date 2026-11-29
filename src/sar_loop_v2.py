@@ -1,0 +1,193 @@
+"""The multi-period SAR loop with re-forecasting (final project, core 1). LLM-free: it replays saved decisions.
+
+Same loop as src/sar_loop.py (whose functions it reuses unchanged; that file stays as it is): each scenario starts with
+500 particles at the drifter's real position; each 6 h period: forcing from the radar the policy approved for that
+period's delivery (hard_switch blend, else the model), OceanDrift K = 1600, greedy plan with 3 assets, POD at the
+drifter's TRUE position, Bayes update. New: a decision may set "reforecast": true. Then, before period k is forecast,
+periods 1..k-1 are run again from the start with period k's forcing (each delivery holds the latest 72 h of radar, so
+it covers every earlier period), and the searches already flown (their plans are fixed) are applied again as Bayes
+updates. Earlier plans and their scores do not change; only the particle cloud, and so the later plans, do.
+
+Policies:
+  old ones, as in sar_loop.py (no_qc, model_only, scripted, agent_<run>, perfect), never re-forecast. On the Lab 4
+  deliveries (runs/cases_loop) this reproduces runs/results/loop_rep12 exactly (144/144 rows, 2026-11-28).
+  --decisions name=results_dir:work_dir   per-period decisions <scenario>_p<k>.json (src/loop_rules_v2.py, the
+  loop agent): {"choice", "repair", "reforecast", ...}; repaired radar found in work_dir/<scenario>_p<k>/ as in
+  src/score.py. Cases are then <cases-dir>/<scenario>_p<k>/ (src/make_loop_cases_v2.py).
+
+Extra columns: reforecast, reforecast_radar_clean (the radar used for the re-run equals the clean radar over periods
+1..k-1; None if the re-run used the model).
+
+  python src/sar_loop_v2.py --cases-dir runs/cases_loop --agent-runs loop_rep1 loop_rep2 \\
+      --baseline-work runs/work/_replay_baseline_loop --out runs/results/loop_v2_repro
+"""
+import argparse
+import importlib.util
+import json
+import sys
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import xarray as xr
+
+REPO = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("sar_loop", REPO / "src" / "sar_loop.py")
+sl = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(sl)
+se, de, sc = sl.se, sl.de, sl.sc
+
+
+def old_policy(policy, cases, cases_dir, decisions):
+    """decide(k) for a sar_loop.py policy: (radar or None, choice, reforecast=False)."""
+    def decide(k):
+        radar, choice = sl.policy_radar(policy, cases[k], cases_dir, decisions)
+        return radar, choice, False
+    return decide
+
+
+def new_policy(results_dir, work_dir, sid, cases_dir):
+    """decide(k) from per-period decision files <sid>_p<k>.json."""
+    def decide(k):
+        case = f"{sid}_p{k}"
+        p = Path(results_dir) / f"{case}.json"
+        if not p.exists():
+            return None, "missing", False
+        dec = json.loads(p.read_text(encoding="utf-8"))
+        ch, refc = dec.get("choice"), bool(dec.get("reforecast"))
+        if ch in sc.RADAR_CHOICES:
+            r = sc.radar_used(dec, case, work_dir, Path(cases_dir))
+            return (Path(r) if r else None), (ch if r else "repair_file_missing"), refc
+        return None, ch, refc
+    return decide
+
+
+def release(track, t0):
+    """The 500 starting particles (same as sar_loop.run_scenario)."""
+    lons = np.full(sl.PARTICLES, track.loc[t0, "lon"])
+    lats = np.full(sl.PARTICLES, track.loc[t0, "lat"])
+    rng = np.random.default_rng(0)
+    lons = lons + rng.normal(0, 0.1, sl.PARTICLES) / (111.195 * np.cos(np.radians(lats[0]))) / 2
+    lats = lats + rng.normal(0, 0.1, sl.PARTICLES) / 111.195 / 2
+    return lons, lats
+
+
+def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, clean):
+    t0, ph = pd.Timestamp(scen["t0"]), int(scen["period_h"])
+    lon0, lat0 = release(track, t0)
+    lons, lats = lon0, lat0
+    w = np.ones(sl.PARTICLES) / sl.PARTICLES
+    miss_all, rows, plans = 1.0, [], []
+    for k in range(1, int(scen["periods"]) + 1):
+        ta, tb = t0 + pd.Timedelta(hours=ph * (k - 1)), t0 + pd.Timedelta(hours=ph * k)
+        radar, choice, refc = decide(k)
+        readers = forcing.readers(radar, sid)
+        refc_clean = None
+        if refc and k > 1:                      # re-run periods 1..k-1 with this period's forcing, same searches
+            lons, lats = lon0, lat0
+            w = np.ones(sl.PARTICLES) / sl.PARTICLES
+            for j in range(1, k):
+                tj = t0 + pd.Timedelta(hours=ph * (j - 1))
+                plon, plat = sl.run_from(readers, lons, lats, tj, ph, sl.K)
+                lons, lats = plon[:, -1], plat[:, -1]
+                w, _ = se.bayes_update(w, plans[j - 1], lons, lats)
+            if radar is not None:
+                refc_clean = sl.faithful(radar, clean, t0, ta)
+        delivered_ok = sl.faithful(Path(cases_dir) / case_of(k) / "radar.nc", clean, ta, tb)
+        used_ok = sl.faithful(radar, clean, ta, tb) if radar is not None else None
+        plon, plat = sl.run_from(readers, lons, lats, ta, ph, sl.K)
+        lons, lats = plon[:, -1], plat[:, -1]
+        truth = track.loc[tb]
+        plan = se.plan(lons, lats, w, effort=se.effort_km2(assets=sl.ASSETS), planner="greedy")
+        plans.append(plan)
+        pod_truth = float(se.pod_at(plan, truth["lon"], truth["lat"])[0])
+        p_found_now = miss_all * pod_truth
+        miss_all *= 1 - pod_truth
+        g = plan["grid"]
+        rows.append({"scenario": sid, "policy": policy, "period": k, "case": case_of(k), "t_end": str(tb),
+                     "choice": choice, "radar_used": radar is not None, "delivered_clean": delivered_ok,
+                     "silent_error": radar is not None and not used_ok,
+                     "false_alarm": radar is None and delivered_ok and policy not in ("model_only",),
+                     "escalated": choice == "escalate", "pod_truth": pod_truth, "p_found_this_period": p_found_now,
+                     "p_found_cum": 1 - miss_all, "pos_pred": plan["pos_predicted"],
+                     "datum_to_truth_km": float(de.haversine_km(g.lon0, g.lat0, truth["lon"], truth["lat"])),
+                     "reforecast": bool(refc and k > 1), "reforecast_radar_clean": refc_clean})
+        w, _ = se.bayes_update(w, plan, lons, lats)
+    return rows
+
+
+def main(argv=None):
+    import logging
+    logging.getLogger("opendrift").setLevel(logging.ERROR)
+    warnings.filterwarnings("ignore")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--cases-dir", required=True)
+    ap.add_argument("--baseline", help="scripted (src/baseline.py) decisions on Lab 4-style shuffled cases")
+    ap.add_argument("--baseline-work")
+    ap.add_argument("--agent-runs", nargs="*", default=[], help="Lab 4-style cleaning-agent runs (shuffled cases)")
+    ap.add_argument("--decisions", action="append", default=[], help="name=results_dir:work_dir (per-period files)")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--work", default=str(REPO / "runs" / "work" / "loop"))
+    a = ap.parse_args(argv)
+    out = Path(a.out)
+    if (out / "summary.json").exists():
+        sys.exit(f"{out}/summary.json already exists; not overwriting")
+    cases_dir = Path(a.cases_dir)
+    mp = json.loads((cases_dir / "mapping.json").read_text(encoding="utf-8"))
+    by_scen = {}
+    for case, info in mp["cases"].items():
+        by_scen.setdefault(info["scenario"], {})[info["period"]] = case
+    old = {}
+    if a.baseline:
+        old["scripted"] = (a.baseline, a.baseline_work)
+    for run in a.agent_runs:
+        old[f"agent_{run}"] = (REPO / "runs" / "results" / "agent" / run, REPO / "runs" / "work" / "agent" / run)
+    new = {}
+    for spec in a.decisions:
+        name, _, dirs = spec.partition("=")
+        res, _, work = dirs.partition(":")
+        new[name] = (REPO / res, REPO / work if work else None)
+    policies = ["no_qc", "model_only", *old, *new, "perfect"]
+    track = de.drifter_track(sl.fe.DEF_DRIFTERS, de.DEF_ID, pd.Timestamp("2021-10-18"),
+                             pd.Timestamp("2021-10-28 23:00"))
+    clean = xr.open_dataset(sl.CLEAN).load()
+    forcing = sl.Forcing(a.work)
+    rows = []
+    for sid in sorted(by_scen):
+        cases = by_scen[sid]
+        for pol in policies:
+            if pol in new:
+                decide = new_policy(*new[pol], sid, cases_dir)
+            else:
+                decide = old_policy(pol, cases, cases_dir, old)
+            rows += run_scenario(sid, mp["scenarios"][sid], pol, decide, cases.__getitem__, cases_dir, forcing,
+                                 track, clean)
+        print(f"  {sid} done")
+    df = pd.DataFrame(rows)
+    bad = df[df["choice"].isin(["repair_file_missing", "missing"])]
+    if len(bad):
+        sys.exit(f"{len(bad)} decisions or repaired files are missing ({sorted(set(bad['policy']))}); nothing written")
+    out.mkdir(parents=True, exist_ok=True)
+    df.to_csv(out / "periods.csv", index=False)
+    last = df[df["period"] == df.groupby("scenario")["period"].transform("max")]
+    summ = (df.groupby("policy", sort=False)
+              .agg(radar_periods=("radar_used", "sum"), silent_errors=("silent_error", "sum"),
+                   false_alarms=("false_alarm", "sum"), escalations=("escalated", "sum"),
+                   reforecasts=("reforecast", "sum"),
+                   reforecasts_unclean=("reforecast_radar_clean", lambda x: int((x == False).sum())),  # noqa: E712
+                   mean_datum_to_truth_km=("datum_to_truth_km", "mean"))
+              .join(last.groupby("policy", sort=False)["p_found_cum"].mean().rename("mean_p_found_24h"))
+              .reset_index())
+    per_scen = last.pivot(index="scenario", columns="policy", values="p_found_cum")[policies]
+    summary = {"cases_dir": str(cases_dir), "K": sl.K, "planner": "greedy", "assets_per_period": sl.ASSETS,
+               "particles": sl.PARTICLES, "policies": json.loads(summ.round(4).to_json(orient="records")),
+               "p_found_24h_by_scenario": json.loads(per_scen.round(4).to_json(orient="index"))}
+    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(summ.round(3).to_string(index=False))
+    print("\nP(found) by 24 h, per scenario\n" + per_scen.round(3).to_string())
+    print(f"\nwrote {out}/periods.csv, summary.json")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
