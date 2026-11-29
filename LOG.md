@@ -577,3 +577,27 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
 - src/run_final_demo.py now covers both loop sets: 22/22 checks pass.
 - The agent's reasons in L3 and M4 cite "the clean value of about 1.1", a number no tool gave; the decision did
   not depend on it.
+
+## 2026-11-29 (final project, spread: constant vs disagreement-dependent, branch claude/final)
+
+**Done**
+- Checked first, on the 19 October tuning windows only: the gap between the radar+model and model-only forecasts
+  barely predicts the miss (rank correlation 0.15, p = 0.53). Owners chose to test both spreads anyway.
+- src/spread_v2.py (committed before it was run; tests: test_spread_v2.py, 5): October 24 h windows every 6 h, split
+  as everywhere (19 tune, 18 test); hard_switch and model-only forecasts at K = 10; linear spread sigma = c (constant)
+  or a + b * g (g = radar-model gap as a speed), fitted on tune by 50% / 90% containment at 24 h.
+- src/sar_loop_v2.py --spread constant | disagreement (default K = 1600 unchanged; L2, L4 reproduce loop_v2).
+- Runs: runs/results/spread_v2 (fit, containment, one search at 12 / 24 h on the test windows);
+  runs/results/v2/loop_v2_spread_const and loop_v3_spread_const (14 scenarios, 10 seeds, agent repeat 1 only).
+
+**Found**
+- The disagreement term was fitted to b = 0 even on the tuning windows, so the two spreads are identical:
+  sigma = 0.22 m/s (Lab 4's fit on other drifters: 0.12).
+- On the test windows 0.22 m/s is too wide (50% / 90% areas held the drifter 83% / 100% at 6, 12 and 24 h): the
+  drifter's later track was easier to forecast than its early one.
+- One search (3 assets): at 12 h the wider spread finds more (0.49-0.50 vs 0.32-0.38 with K = 3200); at 24 h less
+  (0.17-0.22 vs 0.24-0.25), and greedy loses more to IAMSAR (0.170 vs 0.224). The README goal (greedy beats IAMSAR
+  at 24 h) is not met.
+- In the loop (search every 6 h) every policy finds the drifter more often with 0.22 m/s than with K = 1600:
+  +0.034 to +0.043 (SE about 0.007, 14 scenarios x 10 seeds), same policy order; 13 of 14 scenarios gain, L4 loses
+  0.34. Not made the default: one drifter, and containment says the spread is too wide.

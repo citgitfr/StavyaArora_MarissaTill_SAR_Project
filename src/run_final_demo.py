@@ -309,7 +309,7 @@ def report(demo, commit, seeds_run, all_dir):
           "M4), against its own rule; the decisions did not depend on it.",
           "- **Not tested:** more than one drifter (all 14 scenarios share 4.5 days of October radar, and the seed "
           "standard error covers forecast noise only), and the v2 skill on different data.", "",
-          "Commands: docs/pipeline.md (F1-F17). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`."]
+          "Commands: docs/pipeline.md (F1-F18). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`."]
     (OUT / "final_demo.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 

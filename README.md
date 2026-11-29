@@ -51,7 +51,7 @@ planner, comparing an IAMSAR-style plan with a highest-probability plan.
 ### Current project state: final project (in progress)
 All v1 files stay frozen (`forcing_tools.py`, `thresholds.yaml`, `baseline.py`, the forcing-tools skill,
 `sar_loop.py`); everything below is new policies and new files, tested on cases generated after the code was
-committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final project" (F1-F17). Details: [LOG.md](LOG.md),
+committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final project" (F1-F18). Details: [LOG.md](LOG.md),
 2026-11-28 and 2026-11-29.
 
 **Core 4: v2 skill and rule table.**
@@ -116,6 +116,17 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
   covers forecast noise only). The blend recipe inside the loop was dropped: in Lab 4, recipes tuned on the
   drifter's past made the loop worse (0.846 and 0.840 vs 0.867), so the plain blend stays the default.
 
+**Spread: does it help to make the forecast wider where radar and model disagree?** (runs/results/spread_v2)
+- **No, on this drifter.** Fitted on the 19 October tuning windows (pre-registered, before any test window was
+  looked at), the disagreement term came out as zero, so the "situation-dependent" spread equals a constant one,
+  0.22 m/s per particle (Lab 4's fit on other drifters: 0.12 m/s).
+- **That constant spread is too wide on the later test windows** (its 50% / 90% areas held the drifter 83% / 100% of
+  the time) and makes a single 24 h search worse (3 assets: 0.17-0.22 vs 0.24-0.25 with Lab 4's spread); the
+  highest-odds plan still loses to the IAMSAR square at 24 h (0.170 vs 0.224). At 12 h it helps (0.49 vs 0.38).
+- **In the search loop it helps every policy** (+0.03 to +0.04 chance of finding the drifter, SE about 0.007,
+  14 scenarios x 10 seeds; 13 of 14 scenarios gain, L4 loses 0.34) without changing which policy is best. Not made
+  the default: one drifter, and its containment says it is too wide.
+
 ### Current project state: Lab 4
 - **In the search loop the agent keeps the search as good as perfect radar.** 6 scenarios × 4 periods, radar faults
   starting mid-stream; mean chance the real drifter was found by 24 h: agent 0.867 (two runs, identical), perfect
@@ -146,7 +157,7 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
 |---|---|---|
 | Core 1 | Agent judgement inside the loop: per period, trust the radar now or not, re-forecast or only update, choose or re-check the blend recipe with the newest data, escalate on contradictory evidence | built and run on 14 scenarios (2026-11-28/29); re-forecasting tested after radar outages (did not help on this drifter); blend recipe dropped (see above) |
 | Core 4 | v2 of the skill and rule table: fix the time-shift (lag) bias and add the escalation criteria in [docs/escalation.md](docs/escalation.md), tested on fresh cases, including ones that need escalation | built and run (2026-11-28); the lag is routed to a person instead of corrected (see above) |
-| Spread | A spread that depends on the situation (e.g. larger where radar and model disagree), checked on the searched drifter, so the highest-odds plan beats the IAMSAR square at 24 h too | not started |
+| Spread | A spread that depends on the situation (e.g. larger where radar and model disagree), checked on the searched drifter, so the highest-odds plan beats the IAMSAR square at 24 h too | tested (2026-11-29): the disagreement term fitted to zero; a constant 0.22 m/s helps the loop, not the single 24 h search (see above) |
 | Breadth | Radar for more periods once NOAA's server is back (more fault cases, several fault seeds, confidence intervals); objects that feel wind (undrogued drifters) | partly: 8 more loop scenarios on the October radar and 30 forecast seeds with standard errors (2026-11-29); other periods and wind objects not started |
 
 Done in Lab 4: the blend recipe inside the loop (core 2) and a calibrated spread (core 3), both reported above.
