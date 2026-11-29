@@ -182,9 +182,10 @@ Frozen v1 pieces are unchanged; v2 lives in new files. Findings: LOG.md, 2026-11
 | F11 | The loop with re-forecasting, all policies (~5 min) | `python src/sar_loop_v2.py --cases-dir runs/cases_loop_v2 --baseline runs/results/v2/baseline_loop_v2 --baseline-work runs/work/v2/baseline_loop_v2 --decisions loop_rules_v2=runs/results/v2/loop_rules_v2:runs/work/v2/loop_rules_v2 --decisions agent_loopv2_rep1=runs/results/agent/loopv2_rep1:runs/work/agent/loopv2_rep1 --decisions agent_loopv2_rep2=runs/results/agent/loopv2_rep2:runs/work/agent/loopv2_rep2 --out runs/results/v2/loop_v2` | `runs/results/v2/loop_v2/` |
 | F12 | Check: sar_loop_v2 reproduces Lab 4's loop (needs the replayed repairs, as L15) | `python src/sar_loop_v2.py --cases-dir runs/cases_loop --baseline runs/results/baseline_loop --baseline-work runs/work/_replay_baseline_loop --agent-runs loop_rep1 loop_rep2 --out <new folder>` | equal to `runs/results/loop_rep12/periods.csv` |
 | F13 | The loop over 30 forecast seeds (~35 min): mean P(found) and paired differences vs perfect and the agent | `python src/sar_loop_v2.py --cases-dir runs/cases_loop_v2 --baseline runs/results/v2/baseline_loop_v2 --baseline-work runs/work/v2/baseline_loop_v2 --decisions loop_rules_v2=runs/results/v2/loop_rules_v2:runs/work/v2/loop_rules_v2 --decisions agent_loopv2_rep1=runs/results/agent/loopv2_rep1:runs/work/agent/loopv2_rep1 --decisions agent_loopv2_rep2=runs/results/agent/loopv2_rep2:runs/work/agent/loopv2_rep2 --seeds 30 --refs perfect agent_loopv2_rep1 --out runs/results/v2/loop_v2_seeds30` | `runs/results/v2/loop_v2_seeds30/` |
+| F14 | The whole final project in one command (~8 min; `--seeds 30` ~40 min): regenerate cases, rerun rule tables, rebuild the agents' repaired files from their repair logs, rescore, rerun the loop and check each step against the committed results; figures | `python src/run_final_demo.py` | `demo_results/final_demo.md`, `final_figures/`, `final_loop/`, `final_run_log.txt` |
 
-The agents' repaired radar files are gitignored, as in Lab 4: rebuild them before F7 and F11 on a new machine
-(F6/F10 runs write them; replaying from the decisions is not built yet for v2).
+The agents' repaired radar files are gitignored, as in Lab 4: F14 rebuilds them from each run's repairs.json with the
+frozen tool (run it before F7 and F11 on a new machine).
 
 ## Rules that keep the evaluation honest
 - **Keys stay outside the repo** (`~/sar_heldout/`). The agent cannot read them; `run_demo` and the workspace builder

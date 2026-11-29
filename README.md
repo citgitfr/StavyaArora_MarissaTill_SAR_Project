@@ -7,7 +7,7 @@ AM/ME/CE 295 (Agentic AI in Scientific Discovery), Caltech, Fall 2026 · Stavya 
 with escalation criteria) and core 1 (agent judgement inside the search loop) are built, run on freshly generated
 cases and scored; see "Current project state: final project" below. Lab 4 (2026-11-26) put the cleaning agent inside
 a multi-period search loop and checked forecasts against 24 real drifters with ERA5 wind and Leeway. Lab 3 results: [demo_results/lab3_demo.md](demo_results/lab3_demo.md) ·
-Lab 4 results: [demo_results/lab4_demo.md](demo_results/lab4_demo.md) · Commands: [docs/pipeline.md](docs/pipeline.md) ·
+Lab 4 results: [demo_results/lab4_demo.md](demo_results/lab4_demo.md) · Final project results: [demo_results/final_demo.md](demo_results/final_demo.md) · Commands: [docs/pipeline.md](docs/pipeline.md) ·
 Work log: [LOG.md](LOG.md)
 
 ## Quick start
@@ -17,6 +17,7 @@ uv pip install -r requirements.txt
 python -m unittest discover tests                             # all unit tests, ~1 min
 python src/run_demo.py --replay                               # ~13 min, then open demo_results/lab3_demo.md
 python src/run_lab4_demo.py                                   # ~10 min, then open demo_results/lab4_demo.md
+python src/run_final_demo.py                                  # ~8 min, then open demo_results/final_demo.md
 ```
 The Lab 4 demo runs the search loop (6 scenarios x 4 periods, radar faults starting mid-stream) and compares the
 cleaning agent with the rule table delivery by delivery, including the agent's best case and where it still fails.
@@ -73,8 +74,8 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
   silent-error counts. Every policy that repaired the 4 single shifts got them exactly 1 h off, and none caught a model
   shifted by 3 h.
   Ignoring the radar also scores 18/24 here (it is acceptable on every case without a broken model), so what v2 adds
-  is usable radar: the v2 rule table and the v2-skill agent each used radar correctly on 9 of the 18 cases where it
-  was usable (always model only: 0). Cost $22.81.
+  is usable radar: the v2 rule table used radar correctly on 9 of the 18 cases where it was usable and the v2-skill
+  agent on 9 and 10 (two repeats; always model only: 0). Cost $22.81.
 
 **Core 1: agent judgement inside the loop.**
 - **The loop agent remembers what it used before.** Each period it gets the new 72 h radar delivery plus its own
@@ -99,8 +100,11 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
   varies by 0.02-0.12 across forecast seeds), so we average 30 seeds. Then the agent's whole gap to perfect radar comes
   from the one scenario it escalated, and the v2 rules beat perfect radar only because a faulty field happened to land
   closer to this drifter. Silent errors remain the measure of decision quality.
-- **Not done:** a scenario where re-forecasting can help (the agent never had a reason to), a replay command that
-  rebuilds the v2 agents' repaired files on a new machine, a final demo command and figures, and uncertainty from
+- **One command:** `python src/run_final_demo.py` regenerates the cases, reruns the rule tables, rebuilds the
+  agents' repaired files from their logs (no Claude calls), rescores, reruns the loop for 3 seeds and checks every
+  step against the committed results (16/16 checks pass), then writes
+  [demo_results/final_demo.md](demo_results/final_demo.md) with the figures.
+- **Not done:** a scenario where re-forecasting can help (the agent never had a reason to), and uncertainty from
   having only 6 scenarios on one drifter.
 
 ### Current project state: Lab 4
@@ -294,6 +298,7 @@ StavyaArora_MarissaTill_SAR_Project/
 │   ├── plot_style.py             shared names and colours for every figure
 │   ├── run_demo.py               one command: reruns and checks everything, writes demo_results/
 │   ├── run_lab4_demo.py          one command for Lab 4: search loop, agent vs rule table, demo_results/lab4_demo.md
+│   ├── run_final_demo.py  final_viz.py   one command for the final project (core 4 + core 1) and its figures
 │   ├── lab4_viz.py               Lab 4 figures: search maps + GIFs, planners, spread, wind, Lab 3 vs Lab 4
 │   ├── forecast_eval.py          Lab 4 forecasts: wind, Stokes, Leeway, spread; tuned on early windows, tested on late
 │   ├── blend.py  blend_tools.py  blend menu (radar + model in one file) and the blend agent's tool
@@ -354,7 +359,8 @@ StavyaArora_MarissaTill_SAR_Project/
 │   ├── escalation.md             when the agent escalated, and proposed always-escalate criteria
 │   ├── dev_notes.md              the original build spec for the tools
 │   └── figures/                  every figure and animation
-├── demo_results/                 written by the demos: lab3_demo.md + lab3_figures/; lab4_demo.md + lab4_figures/ + lab4_loop/
+├── demo_results/                 written by the demos: lab3_demo.md + lab3_figures/; lab4_demo.md + lab4_figures/ + lab4_loop/;
+│                                 final_demo.md + final_figures/ + final_loop/
 ├── data/                         raw downloads (not in git)
 └── heldout/                      must stay empty; answer keys live outside the repository
 ```
