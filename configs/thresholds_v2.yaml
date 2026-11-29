@@ -1,0 +1,7 @@
+# v2 additions only (final project, core 4). configs/thresholds.yaml stays frozen and is still used for every
+# v1 test. Frozen 2026-11-28 before any v2 case was generated. Set from the clean model files only.
+date: 2026-11-28
+
+model:
+  min_step_ocean_fraction: 0.99   # share of ocean cells with data at every model time step; clean HYCOM is 1.0 at
+                                  # every step in both fixtures (hycom_20211018.nc, hycom_uv_slice.nc)
