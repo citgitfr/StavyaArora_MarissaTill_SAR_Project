@@ -246,3 +246,9 @@ runs/work/loop/
 
 # macOS folder metadata
 .DS_Store
+
+# Kept outside the repository: lab report draft, slides and their generator, personal handoff notes
+docs/lab4_report.md
+docs/lab4_slides.pptx
+scripts/make_lab4_slides.py
+HANDOFF*.md

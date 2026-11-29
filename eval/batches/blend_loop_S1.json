@@ -1,0 +1,28 @@
+{
+  "run_id": "blend_loop_S1",
+  "workspace": "/Users/marissatill/sar_eval/blend_loop_S1",
+  "blend_case": "runs/blend_cases/loop_S1",
+  "started_utc": "2026-11-27T06:19:51.516479+00:00",
+  "finished_utc": "2026-11-27T06:22:20.132782+00:00",
+  "seconds": 148.6,
+  "prompt": "Evaluation run. Use the blend-tools skill to choose the forcing setup for runs/blend_cases/loop_S1. Use the run folder runs/results/blend/agent and write your decision to runs/results/blend/agent/decision.json. The run folder already exists. Do not edit memory. Do not commit.",
+  "flags": [
+    "--permission-mode",
+    "dontAsk",
+    "--settings",
+    ".claude/settings.json",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--disallowedTools",
+    "Edit(memory/**)"
+  ],
+  "exit_code": 0,
+  "turns": 12,
+  "cost_usd": 0.441169,
+  "decision_written": true,
+  "evaluations_used": 5,
+  "denials": [],
+  "critical_denials": 0,
+  "stderr_tail": "Ignoring 14 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/blend_loop_S1\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+}

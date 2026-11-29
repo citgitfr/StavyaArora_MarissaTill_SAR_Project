@@ -1,0 +1,104 @@
+{
+  "drift_model": "OceanDrift",
+  "K": 10.0,
+  "spread_sigma_m_s": 0.12,
+  "blend_decisions": null,
+  "blend_recipes": null,
+  "assets_per_period": 3,
+  "effort_km2_per_period": 333.6,
+  "particles": 500,
+  "policies": [
+    {
+      "policy": "no_qc",
+      "radar_periods": 24,
+      "silent_errors": 13,
+      "false_alarms": 0,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 13.5784,
+      "mean_p_found_24h": 0.8132
+    },
+    {
+      "policy": "model_only",
+      "radar_periods": 0,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 11.7282,
+      "mean_p_found_24h": 0.7421
+    },
+    {
+      "policy": "scripted",
+      "radar_periods": 21,
+      "silent_errors": 1,
+      "false_alarms": 1,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 10.2282,
+      "mean_p_found_24h": 0.7658
+    },
+    {
+      "policy": "agent_loop_rep1",
+      "radar_periods": 23,
+      "silent_errors": 1,
+      "false_alarms": 1,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 9.887,
+      "mean_p_found_24h": 0.7786
+    },
+    {
+      "policy": "perfect",
+      "radar_periods": 24,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 9.5063,
+      "mean_p_found_24h": 0.8345
+    }
+  ],
+  "p_found_24h_by_scenario": {
+    "S1": {
+      "no_qc": 0.9897,
+      "model_only": 0.582,
+      "scripted": 0.6546,
+      "agent_loop_rep1": 0.6546,
+      "perfect": 0.9897
+    },
+    "S2": {
+      "no_qc": 0.9542,
+      "model_only": 0.9904,
+      "scripted": 0.988,
+      "agent_loop_rep1": 0.988,
+      "perfect": 0.988
+    },
+    "S3": {
+      "no_qc": 0.9819,
+      "model_only": 0.9706,
+      "scripted": 0.9859,
+      "agent_loop_rep1": 0.9859,
+      "perfect": 0.9859
+    },
+    "S4": {
+      "no_qc": 0.9849,
+      "model_only": 0.963,
+      "scripted": 0.9876,
+      "agent_loop_rep1": 0.9876,
+      "perfect": 0.9876
+    },
+    "S5": {
+      "no_qc": 0.9687,
+      "model_only": 0.9468,
+      "scripted": 0.9785,
+      "agent_loop_rep1": 0.9785,
+      "perfect": 0.9791
+    },
+    "S6": {
+      "no_qc": 0.0,
+      "model_only": 0.0,
+      "scripted": 0.0,
+      "agent_loop_rep1": 0.0768,
+      "perfect": 0.0768
+    }
+  },
+  "agent_cost_usd": {
+    "agent_loop_rep1": 5.2116
+  }
+}

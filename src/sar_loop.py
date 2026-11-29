@@ -7,7 +7,7 @@ drifter's real position (equal weights). For each period k = 1..4 (6 h each):
                model (src/blend.py; radar where it has data, model in holes); no approved radar -> model only
   3. forecast: particles move from t_{k-1} to t_k with that forcing (OpenDrift OceanDrift, no wind, K = 1600 m2/s,
                the model-only spread calibrated on the tuning windows; the same K for every policy)
-  4. search:   at t_k, a plan (src/search.py, greedy, ASSETS assets) on the weighted particles
+  4. search:   at t_k, a plan (src/search.py, greedy or --planner iamsar, ASSETS assets) on the weighted particles
   5. score:    POD at the drifter's TRUE position at t_k; P(found by t_k) = 1 - prod(1 - POD_j)
   6. update:   Bayes update of the particle weights (the search found nothing) and continue
 Simplifications (stated): hindcast forcing (the delivery covers the period being forecast); every policy re-forecasts
@@ -23,6 +23,12 @@ Judged without an answer key, by comparing radar with the clean fixture over the
 
   python src/sar_loop.py --agent-runs loop_rep1
   python src/sar_loop.py --agent-runs loop_rep1 loop_rep2 --leeway --out runs/results/loop_leeway
+  python src/sar_loop.py --agent-runs loop_rep1 --spread-sigma 0.12 --out runs/results/loop_linear
+  python src/sar_loop.py --agent-runs loop_rep1 --out runs/results/loop_blend_agent \
+      --blend-decisions 'runs/results/blend/agent/blend_loop_{scenario}/decision.json'
+--blend-decisions applies each scenario's blend recipe (src/blend_tools.py decision, tuned on the drifter's track before
+that scenario) to whatever radar the cleaning policy approved; "model_only" there means no radar for any policy.
+--spread-sigma replaces K = 1600 by the linear spread calibrated on other drifters (src/spread_calibration.py).
 With --leeway the object is a person in the water (Leeway PIW-1 with ERA5 wind; Leeway sets its own spread, so K is
 not used). It is still scored at the drifter's position: a buoy, not a person, so this shows how the forecast and
 search change for a real SAR object, not how accurate they are.
@@ -57,6 +63,7 @@ sc = _load("score", "src/score.py")
 de = fe.de
 
 K = 1600.0
+K_LINEAR = 10.0          # with --spread-sigma the spread comes from the velocity offsets, not diffusion
 ASSETS = 3
 PARTICLES = 500
 CLEAN = REPO / "fixtures" / "hfr_20211018.nc"
@@ -64,11 +71,11 @@ MODEL = REPO / "fixtures" / "hycom_20211018.nc"
 
 
 def run_from(readers, lons, lats, start, hours, k, object_type=None):
-    """Advance particles that start at (lons, lats) for `hours`; returns their final positions (order kept).
-    object_type: forecast a Leeway SAR object (forecast_eval.run) instead of an OceanDrift current follower."""
-    plon, plat = fe.run([str(p) for p in readers], np.asarray(lons), np.asarray(lats), start, hours, k, 0.0, False,
-                        number=len(lons), radius=0, object_type=object_type)
-    return plon[:, -1], plat[:, -1]
+    """Advance particles that start at (lons, lats) for `hours`; returns their hourly positions, arrays
+    (particles, hours + 1), order kept. object_type: forecast a Leeway SAR object (forecast_eval.run) instead of an
+    OceanDrift current follower."""
+    return fe.run([str(p) for p in readers], np.asarray(lons), np.asarray(lats), start, hours, k, 0.0, False,
+                  number=len(lons), radius=0, object_type=object_type)
 
 
 def faithful(radar_path, clean, t0, t1, tol=1e-3):
@@ -91,20 +98,35 @@ def faithful(radar_path, clean, t0, t1, tol=1e-3):
 
 
 class Forcing:
-    """Blend files cached by the content hash of the radar file they came from."""
+    """Blend files cached by the content hash of the radar file and the blend spec.
+    recipes: optional {scenario: "model_only" or blend spec} from a blend decision (--blend-decisions);
+    without it every scenario uses a hard_switch blend."""
 
-    def __init__(self, work, model=MODEL):
-        self.work, self.model = Path(work), Path(model)
+    def __init__(self, work, model=MODEL, recipes=None):
+        self.work, self.model, self.recipes = Path(work), Path(model), recipes
         self.work.mkdir(parents=True, exist_ok=True)
 
-    def readers(self, radar):
-        if radar is None:
+    def readers(self, radar, scenario=None):
+        spec = self.recipes[scenario] if self.recipes else {"method": "hard_switch"}
+        if radar is None or spec == "model_only":
             return [self.model]
-        h = hashlib.sha256(Path(radar).read_bytes()).hexdigest()[:16]
-        out = self.work / f"blend_{h}.nc"
+        key = Path(radar).read_bytes() + json.dumps(spec, sort_keys=True).encode()
+        out = self.work / f"blend_{hashlib.sha256(key).hexdigest()[:16]}.nc"
         if not out.exists():
-            bl.blend(radar, self.model, out, {"method": "hard_switch"}, require_check=False)
+            bl.blend(radar, self.model, out, spec, require_check=False)
         return [out, self.model]
+
+
+def load_recipes(pattern, scenarios):
+    """{scenario: "model_only" or spec} from blend decision files; pattern contains {scenario}.
+    Windage and Stokes are not wired into the loop; refuse a decision that asks for them."""
+    rec = {}
+    for sid in scenarios:
+        d = json.loads(Path(pattern.format(scenario=sid)).read_text(encoding="utf-8"))
+        if d.get("windage", 0) or d.get("stokes") in (True, "on"):
+            sys.exit(f"{sid}: blend decision asks for windage/Stokes, which the loop does not apply")
+        rec[sid] = "model_only" if d["currents"] == "model_only" else d["currents"]["spec"]
+    return rec
 
 
 def policy_radar(policy, case, cases_dir, decisions):
@@ -127,7 +149,10 @@ def policy_radar(policy, case, cases_dir, decisions):
     return None, ch
 
 
-def run_scenario(sid, scen, cases, policy, cases_dir, decisions, forcing, track, clean, object_type=None, wind=None):
+def run_scenario(sid, scen, cases, policy, cases_dir, decisions, forcing, track, clean, object_type=None, wind=None,
+                 sigma=None, planner="greedy", frames=None):
+    """frames: optional list; each period appends {period, t_end, lons, lats, weights, plan, truth, hourly particle
+    positions, weights at the period start, ...} (for figures)."""
     t0 = pd.Timestamp(scen["t0"])
     ph = int(scen["period_h"])
     lons = np.full(PARTICLES, track.loc[t0, "lon"])
@@ -136,6 +161,8 @@ def run_scenario(sid, scen, cases, policy, cases_dir, decisions, forcing, track,
     lons = lons + rng.normal(0, 0.1, PARTICLES) / (111.195 * np.cos(np.radians(lats[0]))) / 2
     lats = lats + rng.normal(0, 0.1, PARTICLES) / 111.195 / 2
     w = np.ones(PARTICLES) / PARTICLES
+    vx, vy = rng.normal(0, sigma or 0, (2, PARTICLES))   # linear spread: one constant velocity per particle (m/s)
+    k_run = K_LINEAR if sigma else K
     miss_all, rows = 1.0, []
     for k in range(1, int(scen["periods"]) + 1):
         case = cases[k]
@@ -143,10 +170,15 @@ def run_scenario(sid, scen, cases, policy, cases_dir, decisions, forcing, track,
         radar, choice = policy_radar(policy, case, cases_dir, decisions)
         delivered_ok = faithful(Path(cases_dir) / case / "radar.nc", clean, ta, tb)
         used_ok = faithful(radar, clean, ta, tb) if radar is not None else None
-        readers = forcing.readers(radar) + ([wind] if object_type else [])
-        lons, lats = run_from(readers, lons, lats, ta, ph, K, object_type)
+        readers = forcing.readers(radar, sid) + ([wind] if object_type else [])
+        w_start = w
+        plon, plat = run_from(readers, lons, lats, ta, ph, k_run, object_type)
+        if sigma:
+            t = np.arange(plon.shape[1]) * 3600.0
+            plon, plat = fe.offset(plon, plat, vx[:, None] * t, vy[:, None] * t)
+        lons, lats = plon[:, -1], plat[:, -1]
         truth = track.loc[tb]
-        plan = se.plan(lons, lats, w, effort=se.effort_km2(assets=ASSETS), planner="greedy")
+        plan = se.plan(lons, lats, w, effort=se.effort_km2(assets=ASSETS), planner=planner)
         pod_truth = float(se.pod_at(plan, truth["lon"], truth["lat"])[0])
         p_found_now = miss_all * pod_truth
         miss_all *= 1 - pod_truth
@@ -158,6 +190,11 @@ def run_scenario(sid, scen, cases, policy, cases_dir, decisions, forcing, track,
                      "escalated": choice == "escalate", "pod_truth": pod_truth, "p_found_this_period": p_found_now,
                      "p_found_cum": 1 - miss_all, "pos_pred": plan["pos_predicted"],
                      "datum_to_truth_km": float(de.haversine_km(g.lon0, g.lat0, truth["lon"], truth["lat"]))})
+        if frames is not None:
+            frames.append({"period": k, "t_end": tb, "lons": lons, "lats": lats, "weights": w, "plan": plan,
+                           "hourly": (plon, plat), "w_start": w_start,
+                           "truth": (float(truth["lon"]), float(truth["lat"])), "choice": choice,
+                           "pod_truth": pod_truth, "p_found_cum": 1 - miss_all})
         w, _ = se.bayes_update(w, plan, lons, lats)
     return rows
 
@@ -178,6 +215,11 @@ def main(argv=None):
     ap.add_argument("--leeway", action="store_true",
                     help="forecast a person in the water (OpenDrift Leeway, PIW-1, ERA5 wind) instead of a current follower")
     ap.add_argument("--wind", default=str(fe.DEF_WIND), help="ERA5 wind file, used with --leeway")
+    ap.add_argument("--blend-decisions", help="blend decision per scenario, e.g. "
+                    "runs/results/blend/agent/blend_loop_{scenario}/decision.json (default: hard_switch everywhere)")
+    ap.add_argument("--planner", default="greedy", choices=("greedy", "iamsar"))
+    ap.add_argument("--spread-sigma", type=float, help="linear spread sigma in m/s (runs/results/spread/summary.json); "
+                    f"particles move with K = {K_LINEAR:g} plus a constant random velocity each, instead of K = {K:g}")
     a = ap.parse_args(argv)
     out = Path(a.out)
     if (out / "summary.json").exists():
@@ -192,12 +234,14 @@ def main(argv=None):
     policies = ["no_qc", "model_only", "scripted", *[f"agent_{r}" for r in a.agent_runs], "perfect"]
     track = de.drifter_track(a.drifters, a.id, pd.Timestamp("2021-10-18"), pd.Timestamp("2021-10-28 23:00"))
     clean = xr.open_dataset(CLEAN).load()
-    forcing = Forcing(a.work)
+    if a.leeway and a.spread_sigma:
+        sys.exit("--spread-sigma applies to OceanDrift only; Leeway sets its own spread")
+    forcing = Forcing(a.work, recipes=load_recipes(a.blend_decisions, by_scen) if a.blend_decisions else None)
     rows = []
     for sid in sorted(by_scen):
         for pol in policies:
             rows += run_scenario(sid, mp["scenarios"][sid], by_scen[sid], pol, a.cases_dir, decisions, forcing,
-                                 track, clean, fe.LEEWAY_PIW if a.leeway else None, a.wind)
+                                 track, clean, fe.LEEWAY_PIW if a.leeway else None, a.wind, a.spread_sigma, a.planner)
         print(f"  {sid} done")
     df = pd.DataFrame(rows)
     missing = df[df["choice"] == "repair_file_missing"]
@@ -219,7 +263,10 @@ def main(argv=None):
         b = REPO / "eval" / "batches" / f"{run}.json"
         if b.exists():
             cost[f"agent_{run}"] = json.loads(b.read_text(encoding="utf-8")).get("total_cost_usd")
-    summary = {"drift_model": "Leeway PIW-1" if a.leeway else "OceanDrift", "K": None if a.leeway else K,
+    summary = {"drift_model": "Leeway PIW-1" if a.leeway else "OceanDrift",
+               "K": None if a.leeway else (K_LINEAR if a.spread_sigma else K), "spread_sigma_m_s": a.spread_sigma,
+               "planner": a.planner,
+               "blend_decisions": a.blend_decisions, "blend_recipes": forcing.recipes,
                "assets_per_period": ASSETS, "effort_km2_per_period": se.effort_km2(assets=ASSETS),
                "particles": PARTICLES, "policies": json.loads(summ.round(4).to_json(orient="records")),
                "p_found_24h_by_scenario": json.loads(per_scen.round(4).to_json(orient="index")), "agent_cost_usd": cost}

@@ -1,0 +1,46 @@
+{
+  "case_id": "loop_S2",
+  "policy": "agent",
+  "currents": "model_only",
+  "windage": 0.0,
+  "stokes": "off",
+  "evaluations_used": 4,
+  "hypotheses": [
+    {
+      "hypothesis": "The hard_switch blend is worse than model_only because of radar hours that disagree strongly with the model; dropping those hours (trust_max_rms 0.3) should lower the on-radar miss.",
+      "test": "e_ba96fda776 vs e_e7873f9fd8",
+      "result": "supported",
+      "evidence": [
+        "build hs_rms03.hours_dropped = 67",
+        "e_ba96fda776.mean_sep_km_24h_windows_mostly_on_radar = 26.85",
+        "e_e7873f9fd8.mean_sep_km_24h_windows_mostly_on_radar = 21.4",
+        "e_ba96fda776.mean_sep_km_24h = 24.13",
+        "e_e7873f9fd8.mean_sep_km_24h = 21.86",
+        "e_d3d25a9531.mean_sep_km_24h = 20.77"
+      ]
+    },
+    {
+      "hypothesis": "Radar carries useful signal (it wins in the last tuning windows) but full trust adds error, so a 50/50 weighted mix should beat model_only.",
+      "test": "e_f8cb9282d9 vs e_d3d25a9531",
+      "result": "not supported",
+      "evidence": [
+        "e_f8cb9282d9.mean_sep_km_24h = 22.69",
+        "e_d3d25a9531.mean_sep_km_24h = 20.77",
+        "e_f8cb9282d9.mean_sep_km_24h_windows_mostly_on_radar = 23.9"
+      ]
+    }
+  ],
+  "evidence": [
+    "e_d3d25a9531 (model_only).mean_sep_km_24h = 20.77",
+    "e_ba96fda776 (hard_switch).mean_sep_km_24h = 24.13",
+    "e_e7873f9fd8 (hard_switch, trust_max_rms 0.3).mean_sep_km_24h = 21.86",
+    "e_f8cb9282d9 (weighted 0.5).mean_sep_km_24h = 22.69",
+    "e_ba96fda776.mean_sep_km_24h_windows_mostly_on_radar = 26.85",
+    "e_ba96fda776.mean_sep_km_24h_windows_mostly_off_radar = 19.71",
+    "build hs_rms02.hours_dropped = 263",
+    "diagnose e_d3d25a9531 window 2021-10-18 06:00 miss24_along_wind_km = -20.82 at mean_wind_m_s = 8.638",
+    "diagnose e_d3d25a9531 window 2021-10-18 12:00 miss24_along_wind_km = -22.27 at mean_wind_m_s = 8.595"
+  ],
+  "reason": "model_only had the lowest mean 24 h separation (20.77 km); every radar blend tested was worse (21.86 to 24.13 km), with the extra error mostly in on-radar windows. Dropping high-disagreement radar hours helped but did not beat model_only, and radar disagrees with the model by more than 0.2 m/s RMS in nearly every hour. Windage and Stokes were not added because in the strong-wind tuning windows the drifter ended upwind of the model_only forecast, so extra downwind drift would increase those misses.",
+  "menu_gap": "Radar beat the model only in some periods (e.g. the last two tuning windows), so a time-varying radar trust based on agreement with recent drifter positions, rather than radar-model RMS, is something the menu lacks."
+}

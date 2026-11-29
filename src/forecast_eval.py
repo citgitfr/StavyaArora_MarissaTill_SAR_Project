@@ -157,6 +157,19 @@ def score_window(plon, plat, obs, hours):
     return row
 
 
+def offset(lon, lat, dx_m, dy_m):
+    """Move positions by dx_m east and dy_m north (metres; arrays broadcast). Ignores the coastline."""
+    return lon + dx_m / (111195.0 * np.cos(np.radians(lat))), lat + dy_m / 111195.0
+
+
+def linear_spread(plon, plat, sigma, seed=0):
+    """Linear spread (src/spread_calibration.py): give each particle of a run (particles, hours + 1) a constant random
+    velocity, sd sigma m/s per axis, so the cloud's spread grows as sigma * t. Ignores the coastline."""
+    vx, vy = np.random.default_rng(seed).normal(0, sigma, (2, plon.shape[0], 1))
+    t = np.arange(plon.shape[1]) * de.OUTPUT_STEP_S
+    return offset(plon, plat, vx * t, vy * t)
+
+
 # ---- OpenDrift run ------------------------------------------------------------------------------
 def run(readers, lon, lat, start, hours, k, windage, stokes, number=None, radius=None, object_type=None):
     """Like drifter_eval.run, plus wind/Stokes readers and a wind drift factor. Same seed. `number` particles

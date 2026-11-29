@@ -1,0 +1,77 @@
+run_lab4_demo at commit 9d7d411; agent runs ['loop_rep1', 'loop_rep2']
+
+=== 1. Decide: rule table rerun, agent replayed ===
+
+$ python src/baseline.py --cases-dir runs/cases_loop --results runs/results/_replay_baseline_loop --work runs/work/_replay_baseline_loop
+case01: fused
+case02: repair {"action": "rescale", "param": 0.01}
+case03: repair {"action": "shift_time", "param": -3.0}
+case04: fused
+case05: repair {"action": "rescale", "param": 0.01}
+case06: repair [{"action": "rescale", "param": 0.01}, {"action": "shift_time", "param": -3.0}]
+case07: repair {"action": "shift_time", "param": -3.0}
+case08: fused
+case09: repair {"action": "flip_sign", "param": "v"}
+case10: repair {"action": "rescale", "param": 0.01}
+case11: fused
+case12: model_only [{"action": "flip_sign", "param": "u"}, {"action": "flip_sign", "param": "u"}]
+case13: model_only [{"action": "flip_sign", "param": "u"}, {"action": "flip_sign", "param": "u"}]
+case14: fused
+case15: fused
+case16: fused
+case17: repair [{"action": "rescale", "param": 0.01}, {"action": "shift_time", "param": -4.0}]
+case18: repair {"action": "flip_sign", "param": "v"}
+case19: fused
+case20: fused
+case21: model_only
+case22: fused
+case23: repair {"action": "swap_components", "param": null}
+case24: repair {"action": "shift_time", "param": -3.0}
+  (65 s)
+  CHECK PASS: loop: rerun baseline equals runs/results/baseline_loop - 24/24 identical
+  agent loop_rep1: 24 saved decisions replayed (no Claude call); repaired files rebuilt 0, re-checked 15
+  CHECK PASS: loop: agent loop_rep1 repaired files reproduce with the frozen tool - 15/15 identical in value
+  agent loop_rep2: 24 saved decisions replayed (no Claude call); repaired files rebuilt 0, re-checked 15
+  CHECK PASS: loop: agent loop_rep2 repaired files reproduce with the frozen tool - 15/15 identical in value
+  CHECK PASS: agent repeat agreement loop_rep1 vs loop_rep2 - 24/24 identical
+
+=== 2-4. Forcing, forecast, search, update (src/sar_loop.py) ===
+
+$ python src/sar_loop.py --agent-runs loop_rep1 loop_rep2 --baseline runs/results/_replay_baseline_loop --baseline-work runs/work/_replay_baseline_loop --out demo_results/lab4_loop
+  S1 done
+  S2 done
+  S3 done
+  S4 done
+  S5 done
+  S6 done
+
+per policy (6 scenarios x 4 periods)
+policy                P(found) 24h  radar periods  silent err  false alarm  escalated  datum-truth km
+no_qc                        0.824             24          13            0          0            11.5
+model_only                   0.806              0           0            0          0             9.1
+scripted                     0.852             21           1            1          0             8.9
+agent_loop_rep1              0.867             23           1            1          0             8.8
+agent_loop_rep2              0.867             23           1            1          0             8.8
+perfect                      0.866             24           0            0          0             8.7
+
+P(found) by 24 h, per scenario
+policy    no_qc  model_only  scripted  agent_loop_rep1  agent_loop_rep2  perfect
+scenario                                                                        
+S1        0.908       0.859     0.892            0.892            0.892    0.908
+S2        0.646       0.907     0.859            0.859            0.859    0.859
+S3        0.778       0.875     0.859            0.859            0.859    0.845
+S4        0.892       0.841     0.908            0.908            0.908    0.908
+S5        0.927       0.844     0.922            0.922            0.922    0.916
+S6        0.793       0.511     0.674            0.761            0.761    0.761
+
+wrote /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/lab4_loop/periods.csv, summary.json
+  (43 s)
+  CHECK PASS: loop reproduces runs/results/loop_rep12/summary.json - no_qc 0.8241, model_only 0.8062, scripted 0.8522, agent_loop_rep1 0.8668, agent_loop_rep2 0.8668, perfect 0.8662
+
+$ python src/lab4_viz.py --out demo_results/lab4_figures --scenario S6 --policies scripted agent_loop_rep1 --baseline runs/results/_replay_baseline_loop --baseline-work runs/work/_replay_baseline_loop
+  scripted: found by 24 h 0.6736 (loop figure run)
+  agent_loop_rep1: found by 24 h 0.7608 (loop figure run)
+wrote /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/lab4_figures/lab4_lab3_vs_lab4.png, /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/lab4_figures/lab4_spread.png, /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/lab4_figures/lab4_wind.png, /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/lab4_figures/lab4_search_S6.png, /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/lab4_figures/lab4_search_S6.gif, /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/lab4_figures/lab4_search_S6_hourly.gif, /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/lab4_figures/lab4_planners_S6.png
+  (22 s)
+
+wrote demo_results/lab4_demo.md; checks 5/5 pass

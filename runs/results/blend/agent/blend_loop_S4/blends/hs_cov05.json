@@ -1,0 +1,21 @@
+{
+  "out": "runs/results/blend/agent/blends/hs_cov05.nc",
+  "spec": {
+    "method": "hard_switch",
+    "taper_km": null,
+    "radar_weight": null,
+    "gap_fill_hours": 0,
+    "trust_min_coverage": 0.5,
+    "trust_max_rms": null
+  },
+  "check": "pass",
+  "ocean_cells": 7837,
+  "hours": 264,
+  "share_radar": 0.0057,
+  "share_mixed": 0.0,
+  "share_model": 0.9943,
+  "share_neither": 0.0,
+  "mean_radar_weight": 0.0057,
+  "cells_gap_filled": 0,
+  "hours_dropped": 261
+}

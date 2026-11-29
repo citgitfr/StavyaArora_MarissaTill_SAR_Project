@@ -3,6 +3,42 @@ Team: Stavya Arora, Marissa Till | REPO: https://github.com/citgitfr/StavyaArora
 
 Add a dated entry every work session. Include failures.
 
+## 2026-11-26 (Lab 4, core 2 and 3, branch claude/lab4)
+
+**Done**
+- Core 2: 6 blend cases (runs/blend_cases/loop_S1..S6), each cut at its loop scenario's start (loop_S1 identical to
+  oct21). No-AI grid (50 evaluations each) and the blend agent (blend_loop_S1..S6, $3.82, run after the owners
+  committed). sar_loop.py --blend-decisions applies each scenario's recipe to the radar the cleaning policy approved.
+- Core 3: src/spread_calibration.py (linear spread vs random walk, fitted on jan20 + nov21, tested on apr22 + aug22,
+  oct21 held out; reuses drifter_windows/windows.csv, no new OpenDrift runs). forecast_eval.linear_spread/offset;
+  --spread-sigma in sar_loop.py and search_eval.py; --planner iamsar in sar_loop.py. tests/test_spread.py (91 tests pass).
+- Runs: runs/results/{spread, search_linear, loop_linear, loop_blend_agent, loop_blend_baseline, loop_iamsar,
+  loop_linear_iamsar}. The old forecasts in search_linear equal runs/results/search (432/432 rows).
+- 2026-11-28: src/run_lab4_demo.py, one command for the Lab 4 loop (no Claude calls): reruns the rule table, replays
+  both agent runs, runs the loop and writes demo_results/lab4_demo.md; 5/5 reproduction checks pass (decisions 24/24,
+  repaired files 15/15 per run, loop summary equal to runs/results/loop_rep12). Agent and rule table differ on 2 of 24
+  deliveries (both swaps in S6, +0.087). Marker tests added to docs/pipeline.md as L25-L26.
+- 2026-11-28: src/lab4_viz.py, the first Lab 4 figures (docs/figures/lab4_*; also drawn by the demo): search maps per
+  period for S6 (rule table vs agent) and a GIF, greedy vs IAMSAR on one period, spread calibration, wind vs miss,
+  and Lab 3 vs Lab 4 per policy. sar_loop.run_scenario takes an optional frames list (results unchanged; the figure
+  run reproduces S6 0.6736 / 0.7608). In the planner figure the IAMSAR square happens to cover the drifter slightly
+  better (0.31 vs 0.28) on that one period; over the loop greedy wins. Slides script adds two figure slides.
+- 2026-11-28: lab4_search_S6_hourly.gif, the 24 h search hour by hour, rule table vs agent side by side (particles
+  fade where a search found nothing). sar_loop.run_from now returns hourly positions; the demo's loop check still
+  reproduces runs/results/loop_rep12 (5/5 checks).
+
+**Found**
+- Blend recipes: both chose model only for S1-S5; S6 Claude hard switch with hourly trust (RMS <= 0.3 m/s), grid 50/50
+  weighted. Loop chance found by 24 h (agent cleaning): 0.846 (Claude recipes), 0.840 (grid), 0.867 (hard switch).
+- Spread: sigma 0.12 m/s; 2022 drifters 50% / 89% inside the 50% / 90% areas at 24 h; K = 1600 gave 85% / 99%. October
+  drifter only 8% / 68% (its misses are 20 km). Loop with the linear spread: agent 0.779; with the IAMSAR square:
+  agent 0.810 (K = 1600) and 0.779 (linear). With the square, perfect radar (0.806) < model only (0.821).
+
+**Failures / problems**
+- First loop runs of the new variants stopped (nothing written): `--baseline-work runs/work/_replay_baseline_loop` was
+  left out; the missing-file guard caught it.
+- The blend-agent runs refused to start until src/forecast_eval.py was committed (as designed).
+
 ## 2026-11-26 (Lab 4, second half, branch claude/lab4)
 
 **Done**
@@ -16,7 +52,7 @@ Add a dated entry every work session. Include failures.
 - src/drifter_windows_eval.py: 2,431 24 h forecasts along 24 drifters in 5 periods (windage 0-3%, Leeway, no
   motion, radar in October). src/error_split.py: drifter-minus-model velocity fitted against wind. tests/test_error_split.py.
 - Lab 3 wording corrected in README and run_demo (OpenDrift stretches radar into gaps). README status for Lab 4,
-  docs/lab4_report.md (C1, C2, E), slides.
+  lab report text (C1, C2, E) and slides (kept outside the repository).
 
 **Found**
 - Loop with both agent runs: agent 0.867 (both), perfect radar 0.866, rule table 0.852, no QC 0.824, model only 0.806.

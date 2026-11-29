@@ -107,6 +107,11 @@ python src/decision_reality.py --cases-dir runs/cases_compound --baseline runs/r
 person, with no automatic forecast.
 
 ## Lab 4 (branch claude/lab4; October 2021 window, one drifter)
+**One command:** `python src/run_lab4_demo.py` (~10 min, no Claude calls) reruns the rule table on the loop deliveries
+(L10), replays the saved agent runs (L11, L14) with the frozen tool, runs the loop (L15) and checks it reproduces
+`runs/results/loop_rep12/summary.json`, draws the figures (L27) into `demo_results/lab4_figures/`, then writes `demo_results/lab4_demo.md` (agent vs rule
+table per delivery, best case with search maps, failures). The steps below are the full study.
+
 Findings and what is left: the 2026-11-18 and 2026-11-25 entries in `LOG.md`. Not in git (rebuild or copy into
 `data/`): `era5_wind_20211018.nc` and `era5_stokes_20211018.nc` (step L1), and the drifter search
 `drifters/gdp_hourly_2018-01-01_2025-01-01.csv` (`scripts/find_drifters.py`, command above).
@@ -140,6 +145,21 @@ with `run_demo.replay_agent` (the loop refuses to run when a repaired file is mi
 | L16 | Agent vs rule table, repeat agreement, escalation classes | `python src/agent_value.py --loop runs/results/loop_rep12` | `runs/results/agent_value/`; write-up in `docs/escalation.md` |
 | L17 | 24 h forecasts along every drifter in 5 periods: windage 0-3%, no motion, Leeway, radar (October) (~1 h) | `python src/drifter_windows_eval.py --leeway --jobs 6` | `runs/results/drifter_windows/` |
 | L18 | Current vs wind error: residual velocity fitted against wind | `python src/error_split.py` | `runs/results/error_split/` |
+
+### Lab 4, core 2 and 3 (2026-11-26): blend recipe in the loop, calibrated spread, IAMSAR vs greedy in the loop; marker tests (2026-11-25)
+All loop commands below also take `--agent-runs loop_rep1 --baseline-work runs/work/_replay_baseline_loop`.
+
+| # | Step | Command | Writes |
+|---|---|---|---|
+| L19 | One blend case per loop scenario, tuned on the drifter's track before that scenario starts | `python src/make_blend_case.py --out runs/blend_cases/loop_S1 --case-id loop_S1 --split "2021-10-23 12:00"` (S2..S6: split at each scenario's `t0` in `runs/cases_loop/mapping.json`; other arguments default, as in L3) | `runs/blend_cases/loop_S<n>/` |
+| L20 | Blend recipe per scenario: no-AI grid and Claude (~$0.65 per agent run) | `python src/blend_baseline.py --case runs/blend_cases/loop_S1 --out runs/results/blend/baseline_loop_S1 --run-dir runs/work/blend/baseline_loop_S1` and `python scripts/run_blend_agent.py --run-id blend_loop_S1 --blend-case runs/blend_cases/loop_S1` (each scenario written out; zsh does not split variables) | `runs/results/blend/{baseline_loop_S<n>, agent/blend_loop_S<n>}/decision.json` |
+| L21 | Loop with each scenario's blend recipe | `python src/sar_loop.py ... --blend-decisions 'runs/results/blend/agent/blend_loop_{scenario}/decision.json' --out runs/results/loop_blend_agent` (baseline: `.../blend/baseline_loop_{scenario}/...`, `--out runs/results/loop_blend_baseline`) | `summary.json`, `periods.csv` |
+| L22 | Linear spread fitted on 2020 + Nov 2021 drifters, tested on 2022 (seconds; reads L17) | `python src/spread_calibration.py` | `runs/results/spread/` |
+| L23 | Search study with the linear spread added | `python src/search_eval.py --spread-sigma 0.12 --out runs/results/search_linear` | `runs/results/search_linear/` |
+| L24 | Loop with the linear spread, and with the IAMSAR planner | `python src/sar_loop.py ... --spread-sigma 0.12 --out runs/results/loop_linear`; `--planner iamsar --out runs/results/loop_iamsar`; both: `--out runs/results/loop_linear_iamsar` | `summary.json`, `periods.csv` |
+| L25 | Marker test, best case: the drifter's own first 3 / 6 h correct its forecast (uses the answer; ~15 min) | `python src/marker_eval.py` | `runs/results/marker/` |
+| L26 | Marker test, honest: a different nearby drifter is the marker (Nov-Dec 2021 pairs; needs L13's Nov files) | `python src/pair_marker_eval.py` | `runs/results/pair_marker/` |
+| L27 | Lab 4 figures: search maps and two GIFs (per period; hour by hour) for one loop scenario, greedy vs IAMSAR, spread, wind, Lab 3 vs Lab 4 (~20 s; needs the replayed loop decisions from `run_lab4_demo.py`) | `python src/lab4_viz.py` (`--scenario S6`, `--out <folder>`) | `docs/figures/lab4_*.png`, `lab4_search_S6.gif`, `lab4_search_S6_hourly.gif` |
 
 One blend by hand: `python src/blend.py --radar $R --model $M --out runs/work/blend/x.nc --spec '{"method": "edge_taper", "taper_km": 10}'`.
 Splitting rule: tuning windows end by `--split` (default 2021-10-23 12:00 UTC), test windows start at or after it.

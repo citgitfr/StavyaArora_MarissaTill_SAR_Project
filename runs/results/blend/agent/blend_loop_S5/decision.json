@@ -1,0 +1,51 @@
+{
+  "case_id": "loop_S5",
+  "policy": "agent",
+  "currents": "model_only",
+  "windage": 0.0,
+  "stokes": "off",
+  "evaluations_used": 5,
+  "hypotheses": [
+    {
+      "hypothesis": "The radar is unreliable during some periods (hard_switch misses grow to 30-41 km in the calm 19-20 Oct windows while particles stay on radar, but are 5-7 km in the windy 23 Oct windows), so dropping radar hours that disagree strongly with the model should remove the bad periods and keep the good ones.",
+      "test": "e_9e61864366 vs e_873730ffbe, e_19e8d4dacb",
+      "result": "not supported",
+      "evidence": [
+        "evaluate(e_9e61864366, hs).mean_sep_km_24h = 20.42",
+        "diagnose(e_9e61864366).windows[2021-10-20 06:00:00].sep_km_24h = 41.1",
+        "diagnose(e_9e61864366).windows[2021-10-23 06:00:00].sep_km_24h = 5.578",
+        "build(hs_rms030).hours_dropped = 67",
+        "evaluate(e_873730ffbe, hs_rms030).mean_sep_km_24h = 18.65",
+        "diagnose(e_873730ffbe).windows[2021-10-20 06:00:00].sep_km_24h = 22.48",
+        "diagnose(e_873730ffbe).windows[2021-10-23 06:00:00].sep_km_24h = 8.808",
+        "build(hs_rms025).hours_dropped = 212",
+        "evaluate(e_19e8d4dacb, hs_rms025).mean_sep_km_24h = 18.73",
+        "build(hs_rms020).hours_dropped = 263",
+        "build(hs_rms015).hours_dropped = 264"
+      ]
+    },
+    {
+      "hypothesis": "The remaining miss is a downwind bias (drifter ends downwind of the forecast), so adding 1% windage should cut the along-wind miss and the 24 h separation.",
+      "test": "e_873730ffbe vs e_a6926a470a",
+      "result": "not supported",
+      "evidence": [
+        "evaluate(e_873730ffbe).mean_miss24_along_wind_km = 5.334",
+        "evaluate(e_a6926a470a).mean_miss24_along_wind_km = 1.555",
+        "evaluate(e_a6926a470a).mean_sep_km_24h = 19.12",
+        "diagnose(e_873730ffbe).windows[2021-10-18 06:00:00].miss24_along_wind_km = -20.8 (mean_wind_m_s = 8.638)"
+      ]
+    }
+  ],
+  "evidence": [
+    "evaluate(e_96b7ebc6c8, model_only).mean_sep_km_24h = 19.02",
+    "evaluate(e_96b7ebc6c8, model_only).mean_skill = 0.09063",
+    "evaluate(e_9e61864366, hs).mean_sep_km_24h = 20.42",
+    "evaluate(e_9e61864366, hs).mean_sep_km_24h_windows_mostly_on_radar = 20.72",
+    "evaluate(e_873730ffbe, hs_rms030).mean_sep_km_24h = 18.65",
+    "evaluate(e_873730ffbe, hs_rms030).mean_skill = 0.1428",
+    "evaluate(e_19e8d4dacb, hs_rms025).mean_sep_km_24h = 18.73",
+    "evaluate(e_a6926a470a, hs_rms030 windage 0.01).mean_sep_km_24h = 19.12"
+  ],
+  "reason": "Plain hard_switch radar was worse than the model (20.42 vs 19.02 km), because the radar was very good on some days and very poor on others. The radar-vs-model RMS trust filter removed some poor radar hours but could not keep the good ones apart from them; the best filtered blend (18.65 km) was within 0.5 km of model_only. Windage made things worse, so following the tie rule I chose the simpler setup: model_only, no windage, no Stokes.",
+  "menu_gap": "A trust filter that judges radar by its own quality over time (e.g., consistency with the recent drifter or radar uncertainty) rather than by disagreement with the model, since here the radar was most useful exactly when it disagreed with the model."
+}

@@ -10,11 +10,14 @@ Forecasts (spread calibrated on the TUNING windows earlier, read from those summ
   model only    HYCOM, no wind, K from runs/results/blend/score/summary.json
   hard_switch   blend file (radar where valid, model in holes), no wind, K from the same summary
   ensemble      9 forcings (src/ensemble_eval.py), K from runs/results/ensemble/summary.json
+  linear        (--spread-sigma) model only and hard_switch at K = 10 plus a constant random velocity per particle,
+                sigma fitted on other drifters (src/spread_calibration.py)
 Planners: greedy (optimal for the exponential detection law) and iamsar (uniform square around the datum).
 Effort: 1 and 3 assets with the ASSUMED planning numbers in search.DEFAULTS (1 km sweep width, 27.8 km/h, 4 h).
 The 2x2 headline is (model only vs the best forecast) x (iamsar vs greedy); all combinations are reported.
 
   python src/search_eval.py                      (about 15 min)
+  python src/search_eval.py --spread-sigma 0.12 --out runs/results/search_linear   (adds two linear-spread forecasts)
 Outputs (never overwritten): runs/results/search/{windows.csv, summary.json}.
 """
 import argparse
@@ -45,8 +48,9 @@ PLANNERS = ("iamsar", "greedy")
 ASSETS = (1, 3)
 
 
-def forecasts(files, work, blend_summary, ens_summary):
-    """name -> function(lon, lat, start, hours) returning particle lon, lat arrays (n, hours + 1)."""
+def forecasts(files, work, blend_summary, ens_summary, sigma=None):
+    """name -> function(lon, lat, start, hours) returning particle lon, lat arrays (n, hours + 1).
+    sigma: also the model-only and hard_switch forecasts with the linear spread (K = 10 plus fe.linear_spread)."""
     ks = json.loads(Path(blend_summary).read_text(encoding="utf-8"))["setups"]
     k_ens = json.loads(Path(ens_summary).read_text(encoding="utf-8"))["K_chosen"]
     hard = Path(work) / "ens_hard_switch.nc"
@@ -54,7 +58,13 @@ def forecasts(files, work, blend_summary, ens_summary):
         bl.blend(files["radar"], files["model"], hard, {"method": "hard_switch"}, require_check=True)
     k_model, k_hard = ks["ref: model only"]["K"], ks["ref: hard_switch blend"]["K"]
     mems = ee.members(files, work)
-    return {
+    lin = {} if not sigma else {
+        f"model only (linear {sigma:g} m/s)":
+            lambda lon, lat, s, h: fe.linear_spread(*fe.run([files["model"]], lon, lat, s, h, 10.0, 0.0, False), sigma),
+        f"hard_switch (linear {sigma:g} m/s)":
+            lambda lon, lat, s, h: fe.linear_spread(*fe.run([str(hard), files["model"]], lon, lat, s, h, 10.0, 0.0,
+                                                            False), sigma)}
+    return lin | {
         f"model only (K={k_model:g})":
             lambda lon, lat, s, h: fe.run([files["model"]], lon, lat, s, h, k_model, 0.0, False),
         f"hard_switch (K={k_hard:g})":
@@ -104,6 +114,8 @@ def main(argv=None):
     ap.add_argument("--out", default=str(REPO / "runs" / "results" / "search"))
     ap.add_argument("--work", default=str(REPO / "runs" / "work" / "blend" / "ensemble"))
     ap.add_argument("--quick", action="store_true")
+    ap.add_argument("--spread-sigma", type=float,
+                    help="also forecast with the linear spread, sigma m/s (runs/results/spread/summary.json)")
     a = ap.parse_args(argv)
     out = Path(a.out)
     if (out / "summary.json").exists():
@@ -116,7 +128,7 @@ def main(argv=None):
     _, test = fe.split_windows(de.windows(track, 24, a.every), 24, a.split)
     if a.quick:
         test = test[:2]
-    fcs = forecasts(files, a.work, a.blend_summary, a.ensemble_summary)
+    fcs = forecasts(files, a.work, a.blend_summary, a.ensemble_summary, a.spread_sigma)
     print(f"{len(fcs)} forecasts x {len(PLANNERS)} planners x assets {ASSETS} x horizons {a.horizons}; "
           f"{len(test)} test windows; effort per asset {se.effort_km2():.1f} km2 (assumed)")
     df = evaluate(track, test, fcs, a.horizons)
@@ -127,7 +139,7 @@ def main(argv=None):
                 found_any_share=("found", lambda x: float((x > 0.05).mean())),
                 area_searched_km2=("area_searched_km2", "median"), datum_to_truth_km=("datum_to_truth_km", "median"))
            .reset_index())
-    summary = {"test_windows": len(test), "effort_km2_per_asset": se.effort_km2(), "assumptions": se.DEFAULTS,
+    summary = {"test_windows": len(test), "spread_sigma_m_s": a.spread_sigma, "effort_km2_per_asset": se.effort_km2(), "assumptions": se.DEFAULTS,
                "cell_km": se.CELL_KM, "quick": a.quick, "table": json.loads(g.round(4).to_json(orient="records"))}
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print("\nmean probability the plan would have found the drifter (found) vs what the planner predicted (pos_pred)")

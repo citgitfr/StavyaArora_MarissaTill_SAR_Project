@@ -1,0 +1,105 @@
+{
+  "drift_model": "OceanDrift",
+  "K": 10.0,
+  "spread_sigma_m_s": 0.12,
+  "planner": "iamsar",
+  "blend_decisions": null,
+  "blend_recipes": null,
+  "assets_per_period": 3,
+  "effort_km2_per_period": 333.6,
+  "particles": 500,
+  "policies": [
+    {
+      "policy": "no_qc",
+      "radar_periods": 24,
+      "silent_errors": 13,
+      "false_alarms": 0,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 14.5781,
+      "mean_p_found_24h": 0.8325
+    },
+    {
+      "policy": "model_only",
+      "radar_periods": 0,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 12.4199,
+      "mean_p_found_24h": 0.7758
+    },
+    {
+      "policy": "scripted",
+      "radar_periods": 21,
+      "silent_errors": 1,
+      "false_alarms": 1,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 9.9885,
+      "mean_p_found_24h": 0.7793
+    },
+    {
+      "policy": "agent_loop_rep1",
+      "radar_periods": 23,
+      "silent_errors": 1,
+      "false_alarms": 1,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 9.681,
+      "mean_p_found_24h": 0.7793
+    },
+    {
+      "policy": "perfect",
+      "radar_periods": 24,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "mean_datum_to_truth_km": 9.6325,
+      "mean_p_found_24h": 0.8158
+    }
+  ],
+  "p_found_24h_by_scenario": {
+    "S1": {
+      "no_qc": 0.976,
+      "model_only": 0.7566,
+      "scripted": 0.7566,
+      "agent_loop_rep1": 0.7566,
+      "perfect": 0.976
+    },
+    "S2": {
+      "no_qc": 0.9014,
+      "model_only": 0.976,
+      "scripted": 0.9796,
+      "agent_loop_rep1": 0.9796,
+      "perfect": 0.9796
+    },
+    "S3": {
+      "no_qc": 0.976,
+      "model_only": 0.976,
+      "scripted": 0.976,
+      "agent_loop_rep1": 0.976,
+      "perfect": 0.976
+    },
+    "S4": {
+      "no_qc": 0.976,
+      "model_only": 0.976,
+      "scripted": 0.976,
+      "agent_loop_rep1": 0.976,
+      "perfect": 0.976
+    },
+    "S5": {
+      "no_qc": 0.9776,
+      "model_only": 0.9704,
+      "scripted": 0.9875,
+      "agent_loop_rep1": 0.9875,
+      "perfect": 0.9875
+    },
+    "S6": {
+      "no_qc": 0.1882,
+      "model_only": 0.0,
+      "scripted": 0.0,
+      "agent_loop_rep1": 0.0,
+      "perfect": 0.0
+    }
+  },
+  "agent_cost_usd": {
+    "agent_loop_rep1": 5.2116
+  }
+}

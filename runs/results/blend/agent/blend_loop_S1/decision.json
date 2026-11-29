@@ -1,0 +1,46 @@
+{
+  "case_id": "loop_S1",
+  "policy": "agent",
+  "currents": "model_only",
+  "windage": 0.0,
+  "stokes": "off",
+  "evaluations_used": 5,
+  "hypotheses": [
+    {
+      "hypothesis": "The approved radar currents disagree with the drifter's motion, so forecasts that rely on radar miss more; giving radar less weight should reduce the miss in windows mostly on radar.",
+      "test": "e_9ca109de3b, e_2ea1e6910c",
+      "result": "supported",
+      "evidence": [
+        "evaluate(e_9ca109de3b hs).mean_sep_km_24h_windows_mostly_on_radar = 30.34",
+        "evaluate(e_9ca109de3b hs).mean_sep_km_24h_windows_mostly_off_radar = 19.71",
+        "evaluate(e_2ea1e6910c w05).mean_sep_km_24h_windows_mostly_on_radar = 26.79",
+        "evaluate(e_2ea1e6910c w05).mean_sep_km_24h = 24.09",
+        "evaluate(e_9ca109de3b hs).mean_sep_km_24h = 25.87",
+        "evaluate(e_ea21748bb7 model_only).mean_sep_km_24h = 21.63"
+      ]
+    },
+    {
+      "hypothesis": "Only some radar hours are bad; dropping hours whose radar-model RMS difference is large keeps the useful radar and beats model_only.",
+      "test": "e_91eca0ddbe, e_74d7cd6047",
+      "result": "not supported",
+      "evidence": [
+        "build(hs_rms015).hours_dropped = 264",
+        "evaluate(e_91eca0ddbe hs_rms015).mean_sep_km_24h = 21.61",
+        "build(hs_rms030).hours_dropped = 67",
+        "evaluate(e_74d7cd6047 hs_rms030).mean_sep_km_24h = 23.21",
+        "evaluate(e_74d7cd6047 hs_rms030).mean_sep_km_24h_windows_mostly_on_radar = 25.54"
+      ]
+    }
+  ],
+  "evidence": [
+    "evaluate(e_ea21748bb7 model_only).mean_sep_km_24h = 21.63",
+    "evaluate(e_9ca109de3b hs).mean_sep_km_24h = 25.87",
+    "evaluate(e_2ea1e6910c w05).mean_sep_km_24h = 24.09",
+    "evaluate(e_74d7cd6047 hs_rms030).mean_sep_km_24h = 23.21",
+    "evaluate(e_91eca0ddbe hs_rms015).mean_sep_km_24h = 21.61",
+    "diagnose(e_ea21748bb7).windows[2021-10-18 06:00].miss24_along_wind_km = -20.82 (mean_wind_m_s = 8.638)",
+    "diagnose(e_ea21748bb7).windows[2021-10-18 12:00].miss24_along_wind_km = -22.27 (mean_wind_m_s = 8.595)"
+  ],
+  "reason": "Every radar blend tried was worse than model_only at 24 h, and the miss got smaller as radar weight went down (25.87 -> 24.09 -> 23.21 km vs 21.63 km). The 0.15 m/s trust filter dropped all 264 radar hours and only matched model_only (21.61 km, within 0.5 km), so the simpler model_only is chosen. Windage and Stokes were left off because in the strong-wind windows (7-8.6 m/s) the drifter ended about 21 km upwind of the zero-windage forecast, so added downwind drift would be expected to increase the miss.",
+  "menu_gap": null
+}
