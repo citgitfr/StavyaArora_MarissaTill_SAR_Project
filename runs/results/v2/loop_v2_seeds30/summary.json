@@ -1,0 +1,390 @@
+{
+  "cases_dir": "runs/cases_loop_v2",
+  "K": 1600.0,
+  "planner": "greedy",
+  "assets_per_period": 3,
+  "particles": 500,
+  "seeds": 30,
+  "policies": [
+    {
+      "policy": "no_qc",
+      "radar_periods": 24,
+      "silent_errors": 12,
+      "false_alarms": 0,
+      "escalations": 0,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 12.3788,
+      "mean_p_found_24h": 0.7611
+    },
+    {
+      "policy": "model_only",
+      "radar_periods": 0,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 9.9779,
+      "mean_p_found_24h": 0.7671
+    },
+    {
+      "policy": "scripted",
+      "radar_periods": 23,
+      "silent_errors": 7,
+      "false_alarms": 0,
+      "escalations": 0,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 9.2271,
+      "mean_p_found_24h": 0.8111
+    },
+    {
+      "policy": "loop_rules_v2",
+      "radar_periods": 21,
+      "silent_errors": 5,
+      "false_alarms": 0,
+      "escalations": 2,
+      "reforecasts": 5,
+      "reforecasts_unclean": 5,
+      "mean_datum_to_truth_km": 9.2303,
+      "mean_p_found_24h": 0.8136
+    },
+    {
+      "policy": "agent_loopv2_rep1",
+      "radar_periods": 20,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 2,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 9.3102,
+      "mean_p_found_24h": 0.8097
+    },
+    {
+      "policy": "agent_loopv2_rep2",
+      "radar_periods": 20,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 2,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 9.3102,
+      "mean_p_found_24h": 0.8097
+    },
+    {
+      "policy": "perfect",
+      "radar_periods": 24,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 9.19,
+      "mean_p_found_24h": 0.8081
+    }
+  ],
+  "p_found_24h_by_scenario": {
+    "L1": {
+      "no_qc": 0.8784,
+      "model_only": 0.907,
+      "scripted": 0.8784,
+      "loop_rules_v2": 0.8784,
+      "agent_loopv2_rep1": 0.8784,
+      "agent_loopv2_rep2": 0.8784,
+      "perfect": 0.8784
+    },
+    "L2": {
+      "no_qc": 0.5862,
+      "model_only": 0.9014,
+      "scripted": 0.8747,
+      "loop_rules_v2": 0.8747,
+      "agent_loopv2_rep1": 0.8747,
+      "agent_loopv2_rep2": 0.8747,
+      "perfect": 0.8559
+    },
+    "L3": {
+      "no_qc": 0.9364,
+      "model_only": 0.8194,
+      "scripted": 0.9364,
+      "loop_rules_v2": 0.9275,
+      "agent_loopv2_rep1": 0.8962,
+      "agent_loopv2_rep2": 0.8962,
+      "perfect": 0.9133
+    },
+    "L4": {
+      "no_qc": 0.6825,
+      "model_only": 0.3688,
+      "scripted": 0.6624,
+      "loop_rules_v2": 0.6613,
+      "agent_loopv2_rep1": 0.6657,
+      "agent_loopv2_rep2": 0.6657,
+      "perfect": 0.6657
+    },
+    "L5": {
+      "no_qc": 0.6886,
+      "model_only": 0.8147,
+      "scripted": 0.7505,
+      "loop_rules_v2": 0.7757,
+      "agent_loopv2_rep1": 0.7757,
+      "agent_loopv2_rep2": 0.7757,
+      "perfect": 0.7681
+    },
+    "L6": {
+      "no_qc": 0.7947,
+      "model_only": 0.7913,
+      "scripted": 0.7642,
+      "loop_rules_v2": 0.7642,
+      "agent_loopv2_rep1": 0.7672,
+      "agent_loopv2_rep2": 0.7672,
+      "perfect": 0.7672
+    }
+  },
+  "over_seeds": [
+    {
+      "policy": "no_qc",
+      "mean_p_found_24h": 0.764185401485658,
+      "se_over_seeds": 0.0032139642667496156
+    },
+    {
+      "policy": "model_only",
+      "mean_p_found_24h": 0.7365474993012538,
+      "se_over_seeds": 0.004149645437680306
+    },
+    {
+      "policy": "scripted",
+      "mean_p_found_24h": 0.8084262404043492,
+      "se_over_seeds": 0.0029938376822410025
+    },
+    {
+      "policy": "loop_rules_v2",
+      "mean_p_found_24h": 0.8152434561155185,
+      "se_over_seeds": 0.00311382991119214
+    },
+    {
+      "policy": "agent_loopv2_rep1",
+      "mean_p_found_24h": 0.8043435242852985,
+      "se_over_seeds": 0.0034911476057574715
+    },
+    {
+      "policy": "agent_loopv2_rep2",
+      "mean_p_found_24h": 0.8043435242852985,
+      "se_over_seeds": 0.0034911476057574715
+    },
+    {
+      "policy": "perfect",
+      "mean_p_found_24h": 0.808900017273418,
+      "se_over_seeds": 0.0033726547920637662
+    }
+  ],
+  "paired": [
+    {
+      "policy": "no_qc",
+      "reference": "perfect",
+      "mean_diff": -0.04471461578776003,
+      "se_over_seeds": 0.0019982965527443916,
+      "share_runs_better": 0.4,
+      "share_runs_worse": 0.6
+    },
+    {
+      "policy": "model_only",
+      "reference": "perfect",
+      "mean_diff": -0.07235251797216422,
+      "se_over_seeds": 0.0038250121925910937,
+      "share_runs_better": 0.2777777777777778,
+      "share_runs_worse": 0.7222222222222222
+    },
+    {
+      "policy": "scripted",
+      "reference": "perfect",
+      "mean_diff": -0.00047377686906898325,
+      "se_over_seeds": 0.0014864855465304787,
+      "share_runs_better": 0.49444444444444446,
+      "share_runs_worse": 0.5055555555555555
+    },
+    {
+      "policy": "loop_rules_v2",
+      "reference": "perfect",
+      "mean_diff": 0.006343438842100376,
+      "se_over_seeds": 0.0020386954097655185,
+      "share_runs_better": 0.6111111111111112,
+      "share_runs_worse": 0.3888888888888889
+    },
+    {
+      "policy": "agent_loopv2_rep1",
+      "reference": "perfect",
+      "mean_diff": -0.00455649298811932,
+      "se_over_seeds": 0.000749903584303578,
+      "share_runs_better": 0.5,
+      "share_runs_worse": 0.49444444444444446
+    },
+    {
+      "policy": "agent_loopv2_rep2",
+      "reference": "perfect",
+      "mean_diff": -0.00455649298811932,
+      "se_over_seeds": 0.000749903584303578,
+      "share_runs_better": 0.5,
+      "share_runs_worse": 0.49444444444444446
+    },
+    {
+      "policy": "no_qc",
+      "reference": "agent_loopv2_rep1",
+      "mean_diff": -0.0401581227996407,
+      "se_over_seeds": 0.0020290668399082076,
+      "share_runs_better": 0.3388888888888889,
+      "share_runs_worse": 0.49444444444444446
+    },
+    {
+      "policy": "model_only",
+      "reference": "agent_loopv2_rep1",
+      "mean_diff": -0.06779602498404488,
+      "se_over_seeds": 0.003880292470337647,
+      "share_runs_better": 0.2611111111111111,
+      "share_runs_worse": 0.7388888888888889
+    },
+    {
+      "policy": "scripted",
+      "reference": "agent_loopv2_rep1",
+      "mean_diff": 0.004082716119050337,
+      "se_over_seeds": 0.0015719085202727386,
+      "share_runs_better": 0.3111111111111111,
+      "share_runs_worse": 0.35555555555555557
+    },
+    {
+      "policy": "loop_rules_v2",
+      "reference": "agent_loopv2_rep1",
+      "mean_diff": 0.010899931830219697,
+      "se_over_seeds": 0.002041272507901693,
+      "share_runs_better": 0.3055555555555556,
+      "share_runs_worse": 0.19444444444444445
+    },
+    {
+      "policy": "agent_loopv2_rep2",
+      "reference": "agent_loopv2_rep1",
+      "mean_diff": 0.0,
+      "se_over_seeds": 0.0,
+      "share_runs_better": 0.0,
+      "share_runs_worse": 0.0
+    },
+    {
+      "policy": "perfect",
+      "reference": "agent_loopv2_rep1",
+      "mean_diff": 0.00455649298811932,
+      "se_over_seeds": 0.000749903584303578,
+      "share_runs_better": 0.49444444444444446,
+      "share_runs_worse": 0.5
+    }
+  ],
+  "p_found_24h_by_scenario_mean_over_seeds": {
+    "L1": {
+      "no_qc": 0.8816,
+      "model_only": 0.8729,
+      "scripted": 0.8816,
+      "loop_rules_v2": 0.8816,
+      "agent_loopv2_rep1": 0.8816,
+      "agent_loopv2_rep2": 0.8816,
+      "perfect": 0.8821
+    },
+    "L2": {
+      "no_qc": 0.6448,
+      "model_only": 0.8512,
+      "scripted": 0.883,
+      "loop_rules_v2": 0.883,
+      "agent_loopv2_rep1": 0.883,
+      "agent_loopv2_rep2": 0.883,
+      "perfect": 0.8815
+    },
+    "L3": {
+      "no_qc": 0.9153,
+      "model_only": 0.777,
+      "scripted": 0.9153,
+      "loop_rules_v2": 0.9192,
+      "agent_loopv2_rep1": 0.8751,
+      "agent_loopv2_rep2": 0.8751,
+      "perfect": 0.9095
+    },
+    "L4": {
+      "no_qc": 0.6128,
+      "model_only": 0.362,
+      "scripted": 0.6023,
+      "loop_rules_v2": 0.6315,
+      "agent_loopv2_rep1": 0.6084,
+      "agent_loopv2_rep2": 0.6084,
+      "perfect": 0.6076
+    },
+    "L5": {
+      "no_qc": 0.7218,
+      "model_only": 0.8005,
+      "scripted": 0.7717,
+      "loop_rules_v2": 0.7795,
+      "agent_loopv2_rep1": 0.7795,
+      "agent_loopv2_rep2": 0.7795,
+      "perfect": 0.7749
+    },
+    "L6": {
+      "no_qc": 0.8087,
+      "model_only": 0.7557,
+      "scripted": 0.7966,
+      "loop_rules_v2": 0.7966,
+      "agent_loopv2_rep1": 0.7983,
+      "agent_loopv2_rep2": 0.7983,
+      "perfect": 0.7978
+    }
+  },
+  "p_found_24h_by_scenario_std_over_seeds": {
+    "L1": {
+      "no_qc": 0.0267,
+      "model_only": 0.0366,
+      "scripted": 0.0267,
+      "loop_rules_v2": 0.0267,
+      "agent_loopv2_rep1": 0.0267,
+      "agent_loopv2_rep2": 0.0267,
+      "perfect": 0.0262
+    },
+    "L2": {
+      "no_qc": 0.0274,
+      "model_only": 0.0277,
+      "scripted": 0.0221,
+      "loop_rules_v2": 0.0221,
+      "agent_loopv2_rep1": 0.0221,
+      "agent_loopv2_rep2": 0.0221,
+      "perfect": 0.0229
+    },
+    "L3": {
+      "no_qc": 0.0128,
+      "model_only": 0.0293,
+      "scripted": 0.0128,
+      "loop_rules_v2": 0.0131,
+      "agent_loopv2_rep1": 0.0204,
+      "agent_loopv2_rep2": 0.0204,
+      "perfect": 0.0162
+    },
+    "L4": {
+      "no_qc": 0.0678,
+      "model_only": 0.1213,
+      "scripted": 0.0752,
+      "loop_rules_v2": 0.0708,
+      "agent_loopv2_rep1": 0.0779,
+      "agent_loopv2_rep2": 0.0779,
+      "perfect": 0.0775
+    },
+    "L5": {
+      "no_qc": 0.0231,
+      "model_only": 0.0315,
+      "scripted": 0.0328,
+      "loop_rules_v2": 0.0296,
+      "agent_loopv2_rep1": 0.0296,
+      "agent_loopv2_rep2": 0.0296,
+      "perfect": 0.0311
+    },
+    "L6": {
+      "no_qc": 0.0216,
+      "model_only": 0.0254,
+      "scripted": 0.0244,
+      "loop_rules_v2": 0.0244,
+      "agent_loopv2_rep1": 0.0255,
+      "agent_loopv2_rep2": 0.0255,
+      "perfect": 0.026
+    }
+  }
+}

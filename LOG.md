@@ -527,3 +527,24 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
 - - Further literature review in this field
 - - Explore existing data and limitations
 - - Explore maritime SAR simulations
+
+## 2026-11-29 (final project, core 1: noise in the search score, branch claude/final)
+
+**Done**
+- src/sar_loop_v2.py --seeds N: every scenario and policy run with seeds 0..N-1 (release jitter and OpenDrift's
+  random spread; forecast_eval.run gained rng_seed, default 0). Seed 0 reproduces runs/results/v2/loop_v2 exactly
+  (checked on L2 and L4, 56/56 rows). Summary adds the mean over seeds and paired differences (per seed, mean over
+  scenarios of policy - reference; mean and standard error over seeds). Tests: test_sar_loop_v2.py (4).
+- Run: 30 seeds, all policies, runs/results/v2/loop_v2_seeds30 (~35 min).
+
+**Found**
+- One run is noisy: per scenario, P(found by 24 h) varies across seeds with std 0.01-0.03 (L4: 0.07-0.12). With
+  30 seeds the paired differences have standard errors of 0.0007-0.004, so they can now be read.
+- Mean P(found by 24 h), 30 seeds: v2 loop rules 0.815, perfect 0.809, v1 rule table 0.808, agent 0.804,
+  no QC 0.764, model only 0.737. Paired vs perfect: v2 rules +0.006 (SE 0.002), v1 rules -0.001 (0.002),
+  agent -0.005 (0.001), no QC -0.045, model only -0.072.
+- The agent's whole gap is L3, where it escalated the x1.25 radar (0.875 vs perfect 0.910); elsewhere it equals
+  perfect radar. The v2 rules beat perfect radar because of faulty radar: L3 x1.25 (0.919) and L4 1 h-off shift
+  with re-forecasts (0.632 vs 0.608). Against this one drifter, a slightly wrong current can land closer than the
+  clean one, so P(found) rewards luck, not correct decisions; silent errors remain the measure of decision quality.
+- Not measured: uncertainty from which 6 scenarios (one drifter) were chosen; the seed SE covers forecast noise only.
