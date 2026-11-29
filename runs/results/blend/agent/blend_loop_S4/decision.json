@@ -1,0 +1,57 @@
+{
+  "case_id": "loop_S4",
+  "policy": "agent",
+  "currents": "model_only",
+  "windage": 0.0,
+  "stokes": "off",
+  "evaluations_used": 5,
+  "hypotheses": [
+    {
+      "hypothesis": "The radar is wrong in some hours (the 2021-10-19 to 2021-10-22 windows that stayed on radar missed by far more than model_only); dropping hours where radar disagrees with the model (trust_max_rms 0.3) will remove those misses while keeping the good radar windows of 2021-10-23/24.",
+      "test": "e_cea121176b vs e_d9603656d5 and e_af3caeda8e",
+      "result": "not supported",
+      "evidence": [
+        "build(hs_rms03).hours_dropped = 67",
+        "evaluate(e_d9603656d5 hard_switch).mean_sep_km_24h = 21.24",
+        "evaluate(e_cea121176b hs_rms03).mean_sep_km_24h = 19.29",
+        "evaluate(e_af3caeda8e model_only).mean_sep_km_24h = 19.3",
+        "diagnose(e_d9603656d5).windows[2021-10-20 06:00].sep_km_24h = 41.1",
+        "diagnose(e_cea121176b).windows[2021-10-20 06:00].sep_km_24h = 22.48",
+        "diagnose(e_d9603656d5).windows[2021-10-23 00:00].sep_km_24h = 7.428",
+        "diagnose(e_cea121176b).windows[2021-10-23 00:00].sep_km_24h = 9.916"
+      ]
+    },
+    {
+      "hypothesis": "The bad radar hours are hours with low radar coverage; trust_min_coverage 0.3 will drop them.",
+      "test": "e_a17044e2d6 vs e_d9603656d5",
+      "result": "not supported",
+      "evidence": [
+        "build(hs_cov03).hours_dropped = 78",
+        "evaluate(e_a17044e2d6 hs_cov03).mean_sep_km_24h = 21.27",
+        "evaluate(e_d9603656d5 hard_switch).mean_sep_km_24h = 21.24"
+      ]
+    },
+    {
+      "hypothesis": "Radar carries real signal but has errors in some hours; a fixed 50/50 mix will keep part of the gain and halve the damage, beating both model_only and hard_switch.",
+      "test": "e_6e8ecbd9f0",
+      "result": "not supported",
+      "evidence": [
+        "evaluate(e_6e8ecbd9f0 w05).mean_sep_km_24h = 19.97",
+        "evaluate(e_6e8ecbd9f0 w05).mean_sep_km_24h_windows_mostly_on_radar = 19.34",
+        "evaluate(e_af3caeda8e model_only).mean_sep_km_24h = 19.3"
+      ]
+    }
+  ],
+  "evidence": [
+    "evaluate(e_af3caeda8e model_only).mean_sep_km_24h = 19.3",
+    "evaluate(e_d9603656d5 hard_switch).mean_sep_km_24h = 21.24",
+    "evaluate(e_d9603656d5 hard_switch).mean_sep_km_24h_windows_mostly_on_radar = 21.96",
+    "evaluate(e_cea121176b hs_rms03).mean_sep_km_24h = 19.29",
+    "evaluate(e_a17044e2d6 hs_cov03).mean_sep_km_24h = 21.27",
+    "evaluate(e_6e8ecbd9f0 w05).mean_sep_km_24h = 19.97",
+    "diagnose(e_af3caeda8e).windows[2021-10-18 06:00].miss24_along_wind_km = -20.82 (mean_wind_m_s = 8.638)",
+    "diagnose(e_af3caeda8e).windows[2021-10-23 06:00].miss24_along_wind_km = -9.0 (mean_wind_m_s = 7.328)"
+  ],
+  "reason": "No radar blend beat model_only by more than 0.5 km mean 24 h separation (best was hs_rms03 at 19.29 km vs 19.3 km), so the simpler model_only setup is chosen. Radar helped strongly in the 2021-10-23/24 windows but hurt badly in the 2021-10-19 to 2021-10-22 windows, and neither the rms nor the coverage trust filter separated the two. In the windy windows the drifter ended upwind of the model forecast (negative along-wind miss), so adding windage or Stokes drift is not supported.",
+  "menu_gap": "A per-hour radar trust test that compares radar with the drifter-independent quality of the radar itself (rather than its disagreement with the model) could keep the good 2021-10-23/24 radar while dropping the bad 2021-10-19 to 2021-10-22 radar."
+}

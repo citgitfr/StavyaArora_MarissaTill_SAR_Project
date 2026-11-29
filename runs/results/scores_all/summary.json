@@ -1,0 +1,106 @@
+{
+  "labels": "/Users/marissatill/sar_heldout/labels_all.json",
+  "seed": "merged",
+  "faithful_rms_m_s": 0.001,
+  "clean_radar": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/fixtures/hfr_20211018.nc",
+  "cases_dir": "runs/cases_all",
+  "policies": {
+    "always_model_only": {
+      "cases": 22,
+      "decided": 22,
+      "acceptable": 21,
+      "silent_errors": 0,
+      "radar_recoverable": 20,
+      "radar_recovered": 0,
+      "radar_decisions": 0,
+      "faithful_radar": null,
+      "fidelity_checked": 0,
+      "escalations": 0
+    },
+    "always_fused": {
+      "cases": 22,
+      "decided": 22,
+      "acceptable": 8,
+      "silent_errors": 14,
+      "radar_recoverable": 20,
+      "radar_recovered": 8,
+      "radar_decisions": 22,
+      "faithful_radar": 9,
+      "fidelity_checked": 22,
+      "escalations": 0
+    },
+    "baseline": {
+      "cases": 22,
+      "decided": 22,
+      "acceptable": 21,
+      "silent_errors": 0,
+      "radar_recoverable": 20,
+      "radar_recovered": 17,
+      "radar_decisions": 17,
+      "faithful_radar": 16,
+      "fidelity_checked": 17,
+      "escalations": 0,
+      "batch": {
+        "cost_usd": 0.0,
+        "mean_turns": null,
+        "minutes": null
+      }
+    },
+    "agent_all_rep1": {
+      "cases": 22,
+      "decided": 22,
+      "acceptable": 22,
+      "silent_errors": 0,
+      "radar_recoverable": 20,
+      "radar_recovered": 18,
+      "radar_decisions": 18,
+      "faithful_radar": 17,
+      "fidelity_checked": 18,
+      "escalations": 1,
+      "batch": {
+        "cost_usd": 4.6277,
+        "mean_turns": 7.91,
+        "minutes": 12.7
+      }
+    },
+    "agent_all_rep2": {
+      "cases": 22,
+      "decided": 22,
+      "acceptable": 22,
+      "silent_errors": 0,
+      "radar_recoverable": 20,
+      "radar_recovered": 18,
+      "radar_decisions": 18,
+      "faithful_radar": 17,
+      "fidelity_checked": 18,
+      "escalations": 1,
+      "batch": {
+        "cost_usd": 4.525,
+        "mean_turns": 8.14,
+        "minutes": 13.1
+      }
+    },
+    "oracle": {
+      "cases": 22,
+      "decided": 22,
+      "acceptable": 22,
+      "silent_errors": 0,
+      "radar_recoverable": 20,
+      "radar_recovered": 20,
+      "radar_decisions": 20,
+      "faithful_radar": null,
+      "fidelity_checked": 0,
+      "escalations": 1
+    }
+  },
+  "agreement": {
+    "all_rep1_vs_all_rep2": {
+      "cases": 22,
+      "same_choice_and_action": 22
+    },
+    "baseline_vs_all_rep1": {
+      "cases": 22,
+      "same_choice_and_action": 18
+    }
+  }
+}

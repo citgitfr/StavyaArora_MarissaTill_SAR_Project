@@ -401,7 +401,7 @@ def write_report(demo, commit, ok, aug, mapping, agent_pairs, base_dir):
          "repository (no new Claude calls); everything else is recomputed. Full output: "
          f"[{LOG.name}]({LOG.name}). Commands and file formats: [docs/pipeline.md](../docs/pipeline.md).", "",
          "**The loop:** messy radar data → decision (scripted baseline or Claude agent: use the radar, repair it, use "
-         "the model only, or escalate) → forcing (OpenDrift reader priority: radar where it has data, model elsewhere) "
+         "the model only, or escalate) → forcing (OpenDrift reader priority: radar first, stretched by OpenDrift into nearby gaps, model beyond that) "
          "→ OpenDrift drift → probability-of-containment (POC) map → LLM-free scores against the answer key and against "
          "a real drifter."]
     L += status_section()

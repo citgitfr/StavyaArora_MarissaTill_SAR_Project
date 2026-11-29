@@ -1,0 +1,26 @@
+{
+  "case_id": "case13",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "evidence": [
+    "check.result = fail (original radar)",
+    "check.tests.correlation_sign.pass = false",
+    "check.tests.correlation_sign.corr_u = 0.05752",
+    "check.tests.correlation_sign.corr_v = 0.1136",
+    "check.tests.correlation_sign.corr_swapped = 0.3586",
+    "check.tests.correlation_sign.min = 0.1",
+    "compare.flags = [\"swapped_corr_exceeds_direct\"]",
+    "compare.best_lag_hours = 0",
+    "compare.speed_ratio_median = 1.555",
+    "qc.speed_max = 1.004",
+    "qc.fill_value_hits = 0",
+    "repair.out = runs/work/agent/case13/radar_repaired.nc",
+    "repair.repairs_used = 1",
+    "check.result = pass (repaired radar)",
+    "check.tests.correlation_sign.corr_u = 0.3418 (repaired)",
+    "check.tests.correlation_sign.corr_v = 0.3753 (repaired)",
+    "check.tests.correlation_sign.corr_swapped = 0.08558 (repaired)",
+    "check.tests.lag.best_lag_hours = 1 (repaired)"
+  ],
+  "reason": "Only the correlation_sign test failed, and the swapped correlation (0.3586) was far higher than the direct u/v correlations, which points to u and v being swapped. After swap_components the repaired radar passes every check test, so the repaired file should be used as the radar forcing."
+}

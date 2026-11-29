@@ -1,0 +1,68 @@
+{
+  "case_id": "loop_S6",
+  "policy": "agent",
+  "currents": {"spec": {"method": "hard_switch", "taper_km": null, "radar_weight": null, "gap_fill_hours": 0, "trust_min_coverage": null, "trust_max_rms": 0.3}},
+  "windage": 0.0,
+  "stokes": "off",
+  "evaluations_used": 6,
+  "hypotheses": [
+    {
+      "hypothesis": "The radar is wrong during part of the tuning period (hard_switch windows 2021-10-19 18:00 to 2021-10-20 06:00 stayed on radar yet missed by 31-41 km, against 18-20 km for model_only), and dropping radar hours that disagree strongly with the model (trust_max_rms 0.3) will cut those misses while keeping the radar gains after 2021-10-22 18:00.",
+      "test": "e_af9f7b668b vs e_dbf46dfe0d and e_0d5c55dd84",
+      "result": "supported",
+      "evidence": [
+        "evaluate(hs).mean_sep_km_24h = 19.66",
+        "evaluate(model_only).mean_sep_km_24h = 18.89",
+        "evaluate(hs_rms03).mean_sep_km_24h = 18.22",
+        "build(hs_rms03).hours_dropped = 67",
+        "diagnose(hs).window 2021-10-20 06:00 sep_km_24h = 41.1",
+        "diagnose(hs_rms03).window 2021-10-20 06:00 sep_km_24h = 22.48",
+        "diagnose(hs).window 2021-10-23 06:00 sep_km_24h = 5.578",
+        "diagnose(hs_rms03).window 2021-10-23 06:00 sep_km_24h = 8.808"
+      ]
+    },
+    {
+      "hypothesis": "The forecast ends short of the drifter in the downwind direction (hs_rms03 mean_miss24_along_wind_km = 5.463), so adding 1.5% windage will reduce the 24 h miss.",
+      "test": "e_f99da430f8 vs e_af9f7b668b",
+      "result": "not supported",
+      "evidence": [
+        "evaluate(hs_rms03, windage 0.015).mean_miss24_along_wind_km = -0.285",
+        "evaluate(hs_rms03, windage 0.015).mean_sep_km_24h = 18.75",
+        "evaluate(hs_rms03, windage 0.015).mean_sep_km_24h_windows_mostly_on_radar = 12.34",
+        "evaluate(hs_rms03, windage 0.015).mean_sep_km_24h_windows_mostly_off_radar = 23.28"
+      ]
+    },
+    {
+      "hypothesis": "Since the radar error can't be cleanly gated by time, a fixed 0.5 radar weight will halve the bad-period error while keeping part of the good-period gain.",
+      "test": "e_d49b5593ad",
+      "result": "not supported",
+      "evidence": [
+        "evaluate(w05).mean_sep_km_24h = 18.83",
+        "evaluate(w05).mean_sep_km_24h_windows_mostly_on_radar = 17.82"
+      ]
+    },
+    {
+      "hypothesis": "The bad radar hours are low-coverage hours, so trust_min_coverage 0.3 will remove them.",
+      "test": "e_ded4845f86",
+      "result": "not supported",
+      "evidence": [
+        "build(hs_cov03).hours_dropped = 78",
+        "evaluate(hs_cov03).mean_sep_km_24h = 19.68"
+      ]
+    }
+  ],
+  "evidence": [
+    "evaluate(model_only).mean_sep_km_24h = 18.89",
+    "evaluate(hs).mean_sep_km_24h = 19.66",
+    "evaluate(hs_rms03).mean_sep_km_24h = 18.22",
+    "evaluate(hs_rms03).mean_sep_km_24h_windows_mostly_on_radar = 15.25",
+    "evaluate(hs_rms03).mean_sep_km_24h_windows_mostly_off_radar = 21.41",
+    "evaluate(hs_rms03).mean_skill = 0.1525",
+    "evaluate(model_only).mean_skill = 0.08596",
+    "evaluate(hs_rms03, windage 0.015).mean_sep_km_24h = 18.75",
+    "evaluate(w05).mean_sep_km_24h = 18.83",
+    "evaluate(hs_cov03).mean_sep_km_24h = 19.68"
+  ],
+  "reason": "Plain hard_switch did worse than model_only because the radar is badly wrong in some windows (2021-10-19 to 2021-10-22) and good in others (from 2021-10-22 18:00). Gating radar hours with trust_max_rms 0.3 gave the lowest mean 24 h separation tested (18.22 km). That beats model_only (18.89 km) by more than the 0.5 km simplicity margin. Windage, a 0.5 weighted mix and a coverage gate did not improve on it.",
+  "menu_gap": "The RMS gate is a single threshold for all hours, so it also dropped good radar hours late in the period (window 2021-10-23 06:00 went from 5.578 to 8.808 km); an option to exclude a radar time interval, or to gate on local radar-model disagreement near the drifter, would target the faulty period directly."
+}

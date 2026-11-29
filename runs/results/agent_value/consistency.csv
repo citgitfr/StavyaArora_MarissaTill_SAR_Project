@@ -1,0 +1,4 @@
+run_a,run_b,cases,same_choice,same_choice_and_actions,cost_a_usd,cost_b_usd
+rep1,rep2,14,14,14,2.459,2.4272
+cmp_rep1,cmp_rep2,8,8,8,2.0022,1.8996
+loop_rep1,loop_rep2,24,24,24,5.2116,5.3509

@@ -1,0 +1,30 @@
+{
+  "run_id": "blend_loop_S4",
+  "workspace": "/Users/marissatill/sar_eval/blend_loop_S4",
+  "created_utc": "2026-11-27T06:27:50.725696+00:00",
+  "cases_from": "runs/cases",
+  "commit": "9d7d411926b6a665f360bd8b496419d75ff43553",
+  "dirty_allowed": false,
+  "files": {
+    "CLAUDE.md": "75105fa26d69e9b4b9305d67fd304232db8902fd67b52bfe094d879b0bcd5162",
+    "PERMISSIONS.md": "d666382130088452a7795e4c4a73ce71eddd614b60a28cd40d39746f9fc71668",
+    "memory/MEMORY.md": "5f0a1fe66bbe5031c7b9a59a437b2824a739c7622651bb35b94a41767b96479c",
+    "memory/USER.md": "908ac36811fd7940b2f2457a0b7769060b3f8791ef8e69a68aaa4ab1ced8b808",
+    "configs/thresholds.yaml": "05f72562b37a07459844d17925d70ab6e2a25dbf339d0f76601753390c97a682",
+    ".claude/settings.json": "9bc1575887a6a52842e9ce078693951cd99ec462b68642384cda504bfe232952",
+    ".claude/skills/forcing-tools/SKILL.md": "e62bcb01fd83c59d5a5771e51ce6cf5bce31ecf93ac73e5a2829f5c4a3d14376",
+    ".claude/skills/forcing-tools/forcing_tools.py": "7afe6b2fb8f9862d3d15085fc950a047bd3ceef17186ef47244d648efbdb2b13",
+    ".claude/skills/blend-tools/SKILL.md": "c76953a09ce5ce081e120fe642e575b62f33741fbd63133885684c3389b2dcb9",
+    "src/blend_tools.py": "e6a33c831303ccd2af574c82e838f4e761a01a4074d7b7ee16417d46480f65e6",
+    "src/blend.py": "5f30f51e2ccddbf5cac0d63c21b67c3ba4bb9befdc117d392508f9fc64cdca7d",
+    "src/forecast_eval.py": "c4ec51da132507b90bdc1e81288b0793de0f57d024c445cef5098ca31e4ed47b",
+    "src/drifter_eval.py": "eae288e6c81a433df7b1f46329547c8c3686e17ddf59dfb9e987e1e6f7534d54",
+    "README.md (workspace stand-in)": "494679974c727041fed7d6cbc95e974ccd14c5d7cf7f227537200481eccdc94c",
+    "runs/blend_cases/loop_S4/case.json": "ae50acf88c84db8bd64d907ad6b7b23f9be3df04946781894134ead7eebd2987",
+    "runs/blend_cases/loop_S4/drifter_tune.csv": "3aa052af0b50f684ac1123e1652c73a60e2af6375003da8f9d9a922efaac9ff5",
+    "runs/blend_cases/loop_S4/model.nc": "123bb63058984dc4451ed43035cb834ccadf513233297a62b8a5e4ca3ccaa8a2",
+    "runs/blend_cases/loop_S4/radar.nc": "7c0f7db4744e0fd062759daef2ede282e635617f2cdc0f54f9e38ffb916060db",
+    "runs/blend_cases/loop_S4/stokes.nc": "1f15e6e5802706d1208db849203db5a23167fac8c309482231ac38630cfba3e3",
+    "runs/blend_cases/loop_S4/wind.nc": "a6d400d02ee428f9855a853defa09907723f1d3366be136f0d0183d5ba976609"
+  }
+}

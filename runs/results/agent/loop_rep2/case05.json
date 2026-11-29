@@ -1,0 +1,21 @@
+{
+  "case_id": "case05",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "evidence": [
+    "check.result = fail (original radar)",
+    "check.tests.speed_bound.speed_max = 100.3 (max_m_s = 3.0)",
+    "check.tests.speed_ratio.speed_ratio_median = 176.2 (min 0.5, max 2.0)",
+    "qc.speed_median = 22.02",
+    "qc.speed_p95 = 53.54",
+    "qc.units_normalized = m s-1",
+    "compare.corr_u = 0.2105",
+    "compare.corr_v = 0.2354",
+    "compare.corr_swapped = -0.1194",
+    "repair.out = runs/work/agent/case05/radar_repaired.nc",
+    "check.result = pass (repaired radar)",
+    "check.tests.speed_bound.speed_max = 1.003 (repaired)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.762 (repaired)"
+  ],
+  "reason": "Radar speeds were about 100x the model (speed ratio 176.2, max 100.3) while correlation, lag, time axis and coverage tests passed, consistent with values in cm/s labelled as m s-1. Rescaling u and v by 0.01 made check pass, so the repaired radar file should be used."
+}

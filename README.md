@@ -3,17 +3,22 @@
 AM/ME/CE 295 (Agentic AI in Scientific Discovery), Caltech, Fall 2026 · Stavya Arora & Marissa Till ·
 <https://github.com/citgitfr/StavyaArora_MarissaTill_SAR_Project>
 
-**Status: Lab Report 3 (2026-11-15).** The full loop runs on real data: faulty radar data → decision (Claude agent or
-scripted baseline) → drift forecast → probability map → scores against an answer key and a real drifter.
-Results: [demo_results/lab3_demo.md](demo_results/lab3_demo.md) · Commands: [docs/pipeline.md](docs/pipeline.md)
+**Status: Lab Report 4 (2026-11-26).** The cleaning agent now runs inside a multi-period search loop (new radar every
+6 h, forecast, search plan, probability update), and forecasts are checked against 24 real drifters in 5 periods with
+ERA5 wind and OpenDrift's Leeway model. Lab 3 results: [demo_results/lab3_demo.md](demo_results/lab3_demo.md) ·
+Lab 4 results: [demo_results/lab4_demo.md](demo_results/lab4_demo.md) · Commands: [docs/pipeline.md](docs/pipeline.md) ·
+Work log: [LOG.md](LOG.md)
 
 ## Quick start
 ```bash
 uv venv --python 3.12 .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 uv pip install -r requirements.txt
-python -m unittest tests.test_forcing_tools tests.test_baseline tests.test_score tests.test_drift tests.test_drifter_eval
+python -m unittest discover tests                             # all unit tests, ~1 min
 python src/run_demo.py --replay                               # ~13 min, then open demo_results/lab3_demo.md
+python src/run_lab4_demo.py                                   # ~10 min, then open demo_results/lab4_demo.md
 ```
+The Lab 4 demo runs the search loop (6 scenarios x 4 periods, radar faults starting mid-stream) and compares the
+cleaning agent with the rule table delivery by delivery, including the agent's best case and where it still fails.
 No downloads, no API key, no Claude calls: the data is in `fixtures/` and the agent's decisions are replayed from
 saved runs. The `.venv` is not in git (it is machine-specific); the two lines above build it.
 
@@ -41,6 +46,41 @@ objects), forecast ensembles, harder and mid-stream faults, more drifters, and a
 hypotheses with. Final: the multi-period SAR loop (search, update probabilities, re-forecast, re-plan) with a search
 planner, comparing an IAMSAR-style plan with a highest-probability plan.
 
+### Current project state: Lab 4
+- **In the search loop the agent keeps the search as good as perfect radar.** 6 scenarios × 4 periods, radar faults
+  starting mid-stream; mean chance the real drifter was found by 24 h: agent 0.867 (two runs, identical), perfect
+  radar 0.866, rule table 0.852, no QC 0.824 (13 silent errors), model only 0.806. The agent repaired two swapped
+  deliveries the rule table threw away.
+- **Repeat runs agree.** Same choice and repairs on 14/14, 8/8 and 24/24 cases; the agent escalated once in 70
+  decisions, on the one case that needed it ([docs/escalation.md](docs/escalation.md)).
+- **Wind does not help these drifters; the current is the main error.** On 2,431 24 h forecasts along 24 drifters
+  (2020-2022), every windage above 0 made the miss larger (0%: 13.0 km, 1%: 16.4 km, 3%: 26.0 km; no motion
+  13.7 km), and wind explains at most about 17% of the gap between drifter and model velocity. Most drifters are
+  drogued, so this does not test a person in the water.
+- **A blend recipe tuned on the past does not carry over.** Claude (blend-tools skill) and a no-AI grid each chose a
+  recipe per loop scenario from the drifter's earlier track; both dropped the radar in 5 of 6 scenarios, and the loop
+  fell from 0.867 (radar everywhere) to 0.846 (Claude) and 0.840 (grid).
+- **Calibrated spread on new drifters, not yet on the searched one.** A linear spread (0.12 m/s per particle) fitted on
+  2020 and 2021 drifters put the 2022 drifters inside its 50% / 90% areas 50% / 89% of the time at 24 h (the old
+  spread: 85% / 99%). The October drifter misses by more (20 km), so in the loop it made searches worse (0.779). The
+  highest-odds plan beat the IAMSAR square in the loop (0.867 vs 0.810) and is the only planner where better radar
+  meant more finds.
+- **Figures:** `docs/figures/lab4_*` (search maps, an hour-by-hour GIF of the search, agent vs rule table, greedy vs IAMSAR, spread calibration, wind,
+  Lab 3 vs Lab 4), drawn by `python src/lab4_viz.py` and by the Lab 4 demo.
+
+  ![Lab 3 vs Lab 4](docs/figures/lab4_lab3_vs_lab4.png)
+- **Not done:** see "Next steps (final project)" below.
+
+### Next steps (final project)
+| Step | What |
+|---|---|
+| Core 1 | Agent judgement inside the loop: per period, trust the radar now or not, re-forecast or only update, choose or re-check the blend recipe with the newest data, escalate on contradictory evidence |
+| Core 4 | v2 of the skill and rule table: fix the time-shift (lag) bias and add the escalation criteria in [docs/escalation.md](docs/escalation.md), tested on fresh cases, including ones that need escalation |
+| Spread | A spread that depends on the situation (e.g. larger where radar and model disagree), checked on the searched drifter, so the highest-odds plan beats the IAMSAR square at 24 h too |
+| Breadth | Radar for more periods once NOAA's server is back (more fault cases, several fault seeds, confidence intervals); objects that feel wind (undrogued drifters) |
+
+Done in Lab 4: the blend recipe inside the loop (core 2) and a calibrated spread (core 3), both reported above.
+
 ### Current project state: Lab 3
 - **The loop works end to end on real data:** faulty radar → decision → OpenDrift → POC map → scores against the key
   and a real drifter. Search planners and the 2×2 experiment are not built yet.
@@ -55,11 +95,10 @@ planner, comparing an IAMSAR-style plan with a highest-probability plan.
 ### Project status
 ```
  [1] data pull ──► [2] fault injector ──► [3] decision ─────────────► [5] blend ──► [6] OpenDrift ──► [7] score
-  (NOAA, HYCOM)     (cases + key)          agent [3a] | baseline [3b]   (reader      (24 h, POC map)   vs key [7a]
-                                            using tools [4]               priority)                     vs drifter [7b]
- built: 1-7, 10 (first version)   planned (Lab 4): 8 wind + Leeway, 9 ensembles, 10 mid-stream faults,
-                                  11 blend menu + investigator agent
-                 proposed (final): 12 search planner, 13 multi-period SAR loop
+  (NOAA, HYCOM)     (cases + key)          agent [3a] | baseline [3b]   (blend.py)   (24 h, POC map)   vs key [7a]
+                                            using tools [4]                                             vs drifter [7b]
+ built: 1-13 (first versions; Lab 4 added 8-13)
+ next (final): agent judgement inside the loop, lag-bias fix and escalation criteria (v2), situation-dependent spread
 ```
 | # | Module | Status | Input | Output |
 |---|---|---|---|---|
@@ -68,19 +107,19 @@ planner, comparing an IAMSAR-style plan with a highest-probability plan.
 | 3a | Agent (Claude + `SKILL.md`, `scripts/run_agent_batch.py`) | built | one case | decision JSON (choice, repair, evidence, reason), repaired radar, transcript |
 | 3b | Scripted baseline (`src/baseline.py`) | built | one case | decision JSON, repaired radar |
 | 4 | Forcing tools (`forcing_tools.py`: qc, compare, repair, check) | built, frozen | radar + model files | JSON numbers and pass/fail tests |
-| 5 | Blend (OpenDrift reader priority) | built (simple) | decision + files | radar where it has data, model elsewhere |
+| 5 | Blend (Lab 3: OpenDrift reader priority; Lab 4: `src/blend.py`) | built | decision + files | Lab 3: radar, stretched by OpenDrift into nearby gaps, model only beyond that (see Key terms); Lab 4: one file, radar where it has data, model elsewhere |
 | 6 | Drift (`src/drift.py`, OpenDrift OceanDrift) | built | forcing, release points | particle tracks, POC map |
 | 7a | Score vs key (`src/score.py`) | built | decisions + key | acceptable, silent errors, radar recovered, faithful |
 | 7b | Score vs real drifter (`src/drifter_eval.py`, `src/decision_reality.py`) | built | tracks + drifter | miss (km), skill, 50%/90% containment |
 | – | One command (`src/run_demo.py`) | built | all of the above | `demo_results/lab3_demo.md` |
-| 8 | Wind + Leeway model | planned (Lab 4) | wind data | drift for real SAR objects |
-| 9 | Forecast ensembles | planned (Lab 4) | perturbed forcing | calibrated POC maps |
-| 10 | Harder faults | built: compound (two faults, rotations, faulty model); planned (Lab 4): mid-stream | clean radar + model | harder cases where a rule table can fail |
-| 11 | Blend menu + investigator agent | planned (Lab 4) | drift errors vs drifters | chosen blend (edge taper, hourly trust, ...) |
-| 12 | Search planner | proposed (final) | POC map, search assets | search plan, probability of success |
-| 13 | Multi-period SAR loop | proposed (final) | plan, unsuccessful search, new data | updated map and plan per period |
+| 8 | Wind + Leeway model (`src/forecast_eval.py`, `src/drifter_windows_eval.py`, `src/error_split.py`) | built (Lab 4) | ERA5 wind | windage 0-3% and Leeway forecasts vs 24 drifters; current vs wind error split |
+| 9 | Forecast ensembles (`src/ensemble_eval.py`) and spread calibration (`src/spread_calibration.py`) | built (Lab 4) | perturbed forcing; misses along 24 drifters | POC maps; linear spread calibrated on 2022 drifters, too narrow for the October drifter |
+| 10 | Harder faults | built: compound (two faults, rotations, faulty model); mid-stream (Lab 4, `src/make_loop_cases.py`) | clean radar + model | harder cases where a rule table can fail |
+| 11 | Blend menu + investigator agent (`src/blend.py`, blend-tools skill) | built (Lab 4) | drift errors vs drifters | chosen blend (edge taper, hourly trust, ...), per loop scenario with `sar_loop.py --blend-decisions` |
+| 12 | Search planner (`src/search.py`, `src/search_eval.py`) | built (Lab 4) | POC map, search assets | search plan, probability of success |
+| 13 | Multi-period SAR loop (`src/sar_loop.py`, `src/agent_value.py`) | built (Lab 4) | plan, unsuccessful search, new data | updated map and plan per period |
 
-### Headline results (real October 2021 window; full tables in the demo report)
+### Lab 3 headline results (real October 2021 window; full tables in demo_results/lab3_demo.md)
 **All 22 October cases in one test** (14 single-fault + 8 harder; scored against the answer keys and a real drifter):
 
 | Policy | Acceptable | Silent errors | Radar recovered | Escalations | Mean 24 h miss vs drifter | Worst case vs perfect repair | Cost |
@@ -124,7 +163,7 @@ the forecast's 90% area contained the drifter in at most 5% of forecasts (the ma
 | HYCOM | A global ocean model; currents everywhere, but a model |
 | Forcing | The current field that drives a drift simulation |
 | OpenDrift | Open-source particle drift simulator; we use its OceanDrift model (currents only) |
-| Reader priority | How we combine radar and model: for each particle and hour, use radar where it has data, else the model |
+| Reader priority | Lab 3's way of combining radar and model: OpenDrift reads the radar first and the model only where the radar gives nothing. We described this as "radar where it has data, else the model", but OpenDrift's interpolation fills radar holes from neighbouring radar values, so along the drifter it was 56% radar, 40% radar stretched into holes (up to 30 km from real data) and 3% model (found 2026-11-18). Lab 4's `src/blend.py` builds one file with radar where it has data and the model elsewhere |
 | POC map | Probability-of-containment map: where the object is likely to be, from many simulated particles |
 | Case | One radar file plus the model file; 14 per benchmark (4 clean, 10 with a planted fault) |
 | Answer key | The hidden list of which fault is in which case and which choices are acceptable; kept outside the repository so the agent can never read it |
@@ -163,7 +202,8 @@ StavyaArora_MarissaTill_SAR_Project/
 │   ├── settings.json             enforced permissions (allow / ask / deny), pinned model
 │   ├── skills/forcing-tools/
 │   │   ├── SKILL.md              the agent's playbook: commands, repair menu, decision rules
-│   │   └── forcing_tools.py      the agent's only tool: qc, compare, repair, check (frozen)
+│   │   └── forcing_tools.py      the cleaning tool: qc, compare, repair, check (frozen)
+│   ├── skills/blend-tools/SKILL.md   the blend agent's playbook (tool: src/blend_tools.py)
 │   └── commands/litreview.md     /litreview command from the Lab 1 literature review
 ├── memory/
 │   ├── MEMORY.md                 facts and decisions the agent writes for future agents
@@ -189,21 +229,35 @@ StavyaArora_MarissaTill_SAR_Project/
 │   ├── decision_viz.py           No QC vs baseline vs agent figures and animations
 │   ├── plot_style.py             shared names and colours for every figure
 │   ├── run_demo.py               one command: reruns and checks everything, writes demo_results/
+│   ├── run_lab4_demo.py          one command for Lab 4: search loop, agent vs rule table, demo_results/lab4_demo.md
+│   ├── lab4_viz.py               Lab 4 figures: search maps + GIFs, planners, spread, wind, Lab 3 vs Lab 4
+│   ├── forecast_eval.py          Lab 4 forecasts: wind, Stokes, Leeway, spread; tuned on early windows, tested on late
+│   ├── blend.py  blend_tools.py  blend menu (radar + model in one file) and the blend agent's tool
+│   ├── make_blend_case.py  blend_baseline.py  blend_score.py   blend cases, try-everything baseline, scoring
+│   ├── ensemble_eval.py          forcing ensembles
+│   ├── search.py  search_eval.py probability grid, greedy and IAMSAR planners; one-search study
+│   ├── make_loop_cases.py  sar_loop.py   mid-stream fault deliveries; the multi-period search loop
+│   ├── agent_value.py            agent vs rule table, repeat agreement, escalation classes
+│   ├── drifter_windows_eval.py  error_split.py  spread_calibration.py   24 drifters: wind, current vs wind error, spread
+│   ├── marker_eval.py  pair_marker_eval.py   marker-buoy tests
 │   └── data/
 │       ├── pull_hfr_ncei.py      downloads HF radar (people run it)
 │       ├── pull_fixtures.py      downloads HYCOM (people run it)
+│       ├── pull_era5.py          downloads ERA5 wind and Stokes drift (people run it; CDS key)
 │       └── look.py               first look at the August data
 ├── scripts/                      ── helpers
 │   ├── run_agent_batch.py        runs the agent on every case (one call = one repeat)
+│   ├── run_blend_agent.py        runs the blend agent on one blend case
 │   ├── make_eval_workspace.py    builds the isolated folder the agent runs in
 │   ├── find_drifters.py          finds drifter tracks on NOAA's server (people run it)
 │   ├── drifter_coverage.py       checks radar coverage along a drifter track (offline)
 │   ├── list_ncei.py              lists one month of the HF-radar archive (people run it)
 │   └── cov_check.py              radar coverage check used when setting thresholds
-├── tests/                        unit tests: forcing_tools, baseline, score, drift, drifter_eval
+├── tests/                        unit tests (python -m unittest discover tests)
 │
 ├── runs/                         ── everything the pipeline produces
 │   ├── cases/  cases_oct/  cases_compound/   generated cases (August, October, harder); regenerated by run_demo
+│   ├── cases_loop/  blend_cases/  Lab 4 radar deliveries for the loop; blend cases (drifter track up to the split only)
 │   ├── cases_all/                one 22-case October set (links + mapping.json), built by run_demo; not in git
 │   ├── results/
 │   │   ├── baseline/  baseline_oct/  baseline_cmp/   baseline decisions
@@ -211,7 +265,10 @@ StavyaArora_MarissaTill_SAR_Project/
 │   │   ├── scores/  scores_oct/  scores_cmp/  scores_all/   scores vs the answer key (scores_all = all 22)
 │   │   ├── drift/  drift_oct/  drift_all/ forecast impact vs a clean-radar run
 │   │   ├── drifter/                       clean forecasts vs the real drifter
-│   │   └── reality_oct/  reality_cmp/  reality_all/   every decision vs the real drifter
+│   │   ├── reality_oct/  reality_cmp/  reality_all/   every decision vs the real drifter
+│   │   ├── forecast/  blend/  ensemble/  search/  search_linear/   Lab 4 forecast, blend, ensemble and search studies
+│   │   ├── loop*/  baseline_loop/  agent_value/   Lab 4 search loop variants (loop_rep12 = headline) and agent value
+│   │   └── drifter_windows/  error_split/  spread/  marker/  pair_marker/   Lab 4 studies on 24 drifters
 │   └── work/                     repaired radar files and repair logs per policy and case; drift run cache
 ├── eval/                         ── records of agent runs
 │   ├── batches/                  per-run log: turns, cost, time, denials
@@ -224,9 +281,10 @@ StavyaArora_MarissaTill_SAR_Project/
 │   ├── data_sources.md           where every dataset came from, with access dates
 │   ├── SAR_context.md            how a real SAR case runs (IAMSAR stages)
 │   ├── related_work.md  papers/  lit_notes/   literature review
+│   ├── escalation.md             when the agent escalated, and proposed always-escalate criteria
 │   ├── dev_notes.md              the original build spec for the tools
 │   └── figures/                  every figure and animation
-├── demo_results/                 written by run_demo: lab3_demo.md (results report), lab3_figures/, lab3_run_log.txt
+├── demo_results/                 written by the demos: lab3_demo.md + lab3_figures/; lab4_demo.md + lab4_figures/ + lab4_loop/
 ├── data/                         raw downloads (not in git)
 └── heldout/                      must stay empty; answer keys live outside the repository
 ```

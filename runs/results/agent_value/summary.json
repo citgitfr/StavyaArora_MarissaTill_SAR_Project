@@ -1,0 +1,264 @@
+{
+  "policies": [
+    {
+      "set": "harder",
+      "policy": "agent_cmp_rep1",
+      "decisions": 8,
+      "acceptable": 8,
+      "radar_recovered": 6,
+      "silent_errors": 0,
+      "false_alarms": 0
+    },
+    {
+      "set": "harder",
+      "policy": "agent_cmp_rep2",
+      "decisions": 8,
+      "acceptable": 8,
+      "radar_recovered": 6,
+      "silent_errors": 0,
+      "false_alarms": 0
+    },
+    {
+      "set": "harder",
+      "policy": "rule_table",
+      "decisions": 8,
+      "acceptable": 7,
+      "radar_recovered": 5,
+      "silent_errors": 0,
+      "false_alarms": 0
+    },
+    {
+      "set": "loop",
+      "policy": "agent_loop_rep1",
+      "decisions": 24,
+      "acceptable": 22,
+      "radar_recovered": 22,
+      "silent_errors": 1,
+      "false_alarms": 1
+    },
+    {
+      "set": "loop",
+      "policy": "agent_loop_rep2",
+      "decisions": 24,
+      "acceptable": 22,
+      "radar_recovered": 22,
+      "silent_errors": 1,
+      "false_alarms": 1
+    },
+    {
+      "set": "loop",
+      "policy": "rule_table",
+      "decisions": 24,
+      "acceptable": 22,
+      "radar_recovered": 20,
+      "silent_errors": 1,
+      "false_alarms": 1
+    },
+    {
+      "set": "single_fault",
+      "policy": "agent_oct_rep1",
+      "decisions": 14,
+      "acceptable": 14,
+      "radar_recovered": 12,
+      "silent_errors": 0,
+      "false_alarms": 0
+    },
+    {
+      "set": "single_fault",
+      "policy": "rule_table",
+      "decisions": 14,
+      "acceptable": 14,
+      "radar_recovered": 12,
+      "silent_errors": 0,
+      "false_alarms": 0
+    }
+  ],
+  "escalation": [
+    {
+      "policy": "agent_cmp_rep1",
+      "escalation_class": "needed_escalated",
+      "n": 1
+    },
+    {
+      "policy": "agent_cmp_rep1",
+      "escalation_class": "ok",
+      "n": 7
+    },
+    {
+      "policy": "agent_cmp_rep2",
+      "escalation_class": "needed_escalated",
+      "n": 1
+    },
+    {
+      "policy": "agent_cmp_rep2",
+      "escalation_class": "ok",
+      "n": 7
+    },
+    {
+      "policy": "agent_loop_rep1",
+      "escalation_class": "false_alarm",
+      "n": 1
+    },
+    {
+      "policy": "agent_loop_rep1",
+      "escalation_class": "ok",
+      "n": 22
+    },
+    {
+      "policy": "agent_loop_rep1",
+      "escalation_class": "silent_error",
+      "n": 1
+    },
+    {
+      "policy": "agent_loop_rep2",
+      "escalation_class": "false_alarm",
+      "n": 1
+    },
+    {
+      "policy": "agent_loop_rep2",
+      "escalation_class": "ok",
+      "n": 22
+    },
+    {
+      "policy": "agent_loop_rep2",
+      "escalation_class": "silent_error",
+      "n": 1
+    },
+    {
+      "policy": "agent_oct_rep1",
+      "escalation_class": "ok",
+      "n": 14
+    },
+    {
+      "policy": "rule_table",
+      "escalation_class": "false_alarm",
+      "n": 1
+    },
+    {
+      "policy": "rule_table",
+      "escalation_class": "needed_missed",
+      "n": 1
+    },
+    {
+      "policy": "rule_table",
+      "escalation_class": "ok",
+      "n": 43
+    },
+    {
+      "policy": "rule_table",
+      "escalation_class": "silent_error",
+      "n": 1
+    }
+  ],
+  "agent_vs_rule_table_differences": [
+    {
+      "set": "harder",
+      "case": "case07",
+      "fault_type": "model_x100",
+      "agent_run": "agent_cmp_rep1",
+      "agent": "escalate",
+      "agent_ok": true,
+      "rule_table": "model_only",
+      "rule_table_ok": false
+    },
+    {
+      "set": "harder",
+      "case": "case08",
+      "fault_type": "radar_rotated_180",
+      "agent_run": "agent_cmp_rep1",
+      "agent": "repair",
+      "agent_ok": true,
+      "rule_table": "model_only",
+      "rule_table_ok": true
+    },
+    {
+      "set": "harder",
+      "case": "case07",
+      "fault_type": "model_x100",
+      "agent_run": "agent_cmp_rep2",
+      "agent": "escalate",
+      "agent_ok": true,
+      "rule_table": "model_only",
+      "rule_table_ok": false
+    },
+    {
+      "set": "harder",
+      "case": "case08",
+      "fault_type": "radar_rotated_180",
+      "agent_run": "agent_cmp_rep2",
+      "agent": "repair",
+      "agent_ok": true,
+      "rule_table": "model_only",
+      "rule_table_ok": true
+    },
+    {
+      "set": "loop",
+      "case": "case12",
+      "fault_type": "swap",
+      "agent_run": "agent_loop_rep1",
+      "agent": "repair",
+      "agent_ok": true,
+      "rule_table": "model_only",
+      "rule_table_ok": true
+    },
+    {
+      "set": "loop",
+      "case": "case13",
+      "fault_type": "swap",
+      "agent_run": "agent_loop_rep1",
+      "agent": "repair",
+      "agent_ok": true,
+      "rule_table": "model_only",
+      "rule_table_ok": true
+    },
+    {
+      "set": "loop",
+      "case": "case12",
+      "fault_type": "swap",
+      "agent_run": "agent_loop_rep2",
+      "agent": "repair",
+      "agent_ok": true,
+      "rule_table": "model_only",
+      "rule_table_ok": true
+    },
+    {
+      "set": "loop",
+      "case": "case13",
+      "fault_type": "swap",
+      "agent_run": "agent_loop_rep2",
+      "agent": "repair",
+      "agent_ok": true,
+      "rule_table": "model_only",
+      "rule_table_ok": true
+    }
+  ],
+  "consistency": [
+    {
+      "run_a": "rep1",
+      "run_b": "rep2",
+      "cases": 14,
+      "same_choice": 14,
+      "same_choice_and_actions": 14,
+      "cost_a_usd": 2.459,
+      "cost_b_usd": 2.4272
+    },
+    {
+      "run_a": "cmp_rep1",
+      "run_b": "cmp_rep2",
+      "cases": 8,
+      "same_choice": 8,
+      "same_choice_and_actions": 8,
+      "cost_a_usd": 2.0022,
+      "cost_b_usd": 1.8996
+    },
+    {
+      "run_a": "loop_rep1",
+      "run_b": "loop_rep2",
+      "cases": 24,
+      "same_choice": 24,
+      "same_choice_and_actions": 24,
+      "cost_a_usd": 5.2116,
+      "cost_b_usd": 5.3509
+    }
+  ]
+}

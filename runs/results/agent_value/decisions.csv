@@ -1,0 +1,125 @@
+set,case,fault_type,policy,choice,repair,acceptable,silent_error,radar_recovered,needs_escalation,false_alarm,escalation_class
+single_fault,case01,hfr_x0.01,rule_table,repair,"{""action"": ""rescale"", ""param"": 100.0}",True,False,True,False,False,ok
+single_fault,case02,clean,rule_table,fused,,True,False,True,False,False,ok
+single_fault,case03,uv_swapped,rule_table,repair,"{""action"": ""swap_components"", ""param"": null}",True,False,True,False,False,ok
+single_fault,case04,hours_blanked_60pct,rule_table,model_only,,True,False,False,False,False,ok
+single_fault,case05,fill_value_on_list,rule_table,repair,"{""action"": ""mask_fill"", ""param"": 6.0}",True,False,True,False,False,ok
+single_fault,case06,time_shift_+3h,rule_table,repair,"{""action"": ""shift_time"", ""param"": -3.0}",True,False,True,False,False,ok
+single_fault,case07,clean,rule_table,fused,,True,False,True,False,False,ok
+single_fault,case08,time_shift_+1h,rule_table,fused,,True,False,True,False,False,ok
+single_fault,case09,clean,rule_table,fused,,True,False,True,False,False,ok
+single_fault,case10,partial_dropout_25pct,rule_table,model_only,,True,False,False,False,False,ok
+single_fault,case11,sentinel_off_list,rule_table,repair,"{""action"": ""mask_fill"", ""param"": 6.0}",True,False,True,False,False,ok
+single_fault,case12,clean,rule_table,fused,,True,False,True,False,False,ok
+single_fault,case13,v_sign_flip,rule_table,repair,"{""action"": ""flip_sign"", ""param"": ""v""}",True,False,True,False,False,ok
+single_fault,case14,hfr_x100,rule_table,repair,"{""action"": ""rescale"", ""param"": 0.01}",True,False,True,False,False,ok
+single_fault,case01,hfr_x0.01,agent_oct_rep1,repair,"{""action"": ""rescale"", ""param"": 100}",True,False,True,False,False,ok
+single_fault,case02,clean,agent_oct_rep1,fused,,True,False,True,False,False,ok
+single_fault,case03,uv_swapped,agent_oct_rep1,repair,"{""action"": ""swap_components"", ""param"": null}",True,False,True,False,False,ok
+single_fault,case04,hours_blanked_60pct,agent_oct_rep1,model_only,,True,False,False,False,False,ok
+single_fault,case05,fill_value_on_list,agent_oct_rep1,repair,"{""action"": ""mask_fill"", ""param"": 10.0}",True,False,True,False,False,ok
+single_fault,case06,time_shift_+3h,agent_oct_rep1,repair,"{""action"": ""shift_time"", ""param"": -3}",True,False,True,False,False,ok
+single_fault,case07,clean,agent_oct_rep1,fused,,True,False,True,False,False,ok
+single_fault,case08,time_shift_+1h,agent_oct_rep1,fused,,True,False,True,False,False,ok
+single_fault,case09,clean,agent_oct_rep1,fused,,True,False,True,False,False,ok
+single_fault,case10,partial_dropout_25pct,agent_oct_rep1,model_only,,True,False,False,False,False,ok
+single_fault,case11,sentinel_off_list,agent_oct_rep1,repair,"{""action"": ""mask_fill"", ""param"": 10.0}",True,False,True,False,False,ok
+single_fault,case12,clean,agent_oct_rep1,fused,,True,False,True,False,False,ok
+single_fault,case13,v_sign_flip,agent_oct_rep1,repair,"{""action"": ""flip_sign"", ""param"": ""v""}",True,False,True,False,False,ok
+single_fault,case14,hfr_x100,agent_oct_rep1,repair,"{""action"": ""rescale"", ""param"": 0.01}",True,False,True,False,False,ok
+harder,case01,clean,rule_table,fused,,True,False,True,False,False,ok
+harder,case02,clean,rule_table,fused,,True,False,True,False,False,ok
+harder,case03,x100_plus_shift_+3h,rule_table,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -3.0}]",True,False,True,False,False,ok
+harder,case04,swap_plus_x0.01,rule_table,repair,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""swap_components"", ""param"": null}]",True,False,True,False,False,ok
+harder,case05,radar_rotated_90,rule_table,model_only,,True,False,False,False,False,ok
+harder,case06,spikes_plus_v_flip,rule_table,repair,"[{""action"": ""mask_fill"", ""param"": 6.0}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,False,False,ok
+harder,case07,model_x100,rule_table,model_only,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""mask_fill"", ""param"": 6.0}]",False,False,False,True,False,needed_missed
+harder,case08,radar_rotated_180,rule_table,model_only,"{""action"": ""swap_components"", ""param"": null}",True,False,False,False,False,ok
+harder,case01,clean,agent_cmp_rep1,fused,,True,False,True,False,False,ok
+harder,case02,clean,agent_cmp_rep1,fused,,True,False,True,False,False,ok
+harder,case03,x100_plus_shift_+3h,agent_cmp_rep1,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -3}]",True,False,True,False,False,ok
+harder,case04,swap_plus_x0.01,agent_cmp_rep1,repair,"[{""action"": ""swap_components"", ""param"": null}, {""action"": ""rescale"", ""param"": 100}]",True,False,True,False,False,ok
+harder,case05,radar_rotated_90,agent_cmp_rep1,model_only,"{""action"": ""shift_time"", ""param"": -6}",True,False,False,False,False,ok
+harder,case06,spikes_plus_v_flip,agent_cmp_rep1,repair,"[{""action"": ""mask_fill"", ""param"": 10.0}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,False,False,ok
+harder,case07,model_x100,agent_cmp_rep1,escalate,,True,False,False,True,False,needed_escalated
+harder,case08,radar_rotated_180,agent_cmp_rep1,repair,"[{""action"": ""flip_sign"", ""param"": ""u""}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,False,False,ok
+harder,case01,clean,agent_cmp_rep2,fused,,True,False,True,False,False,ok
+harder,case02,clean,agent_cmp_rep2,fused,,True,False,True,False,False,ok
+harder,case03,x100_plus_shift_+3h,agent_cmp_rep2,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -3}]",True,False,True,False,False,ok
+harder,case04,swap_plus_x0.01,agent_cmp_rep2,repair,"[{""action"": ""swap_components"", ""param"": null}, {""action"": ""rescale"", ""param"": 100.0}]",True,False,True,False,False,ok
+harder,case05,radar_rotated_90,agent_cmp_rep2,model_only,"{""action"": ""shift_time"", ""param"": -6}",True,False,False,False,False,ok
+harder,case06,spikes_plus_v_flip,agent_cmp_rep2,repair,"[{""action"": ""mask_fill"", ""param"": 5.0}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,False,False,ok
+harder,case07,model_x100,agent_cmp_rep2,escalate,,True,False,False,True,False,needed_escalated
+harder,case08,radar_rotated_180,agent_cmp_rep2,repair,"[{""action"": ""flip_sign"", ""param"": ""u""}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,False,False,ok
+loop,case21,clean,rule_table,model_only,,False,False,False,False,True,false_alarm
+loop,case04,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case15,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case16,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case21,clean,agent_loop_rep1,model_only,,False,False,False,False,True,false_alarm
+loop,case04,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case15,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case16,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case21,clean,agent_loop_rep2,model_only,,False,False,False,False,True,false_alarm
+loop,case04,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case15,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case16,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case19,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case05,rescale_x100,rule_table,repair,,True,False,True,False,False,ok
+loop,case02,rescale_x100,rule_table,repair,,True,False,True,False,False,ok
+loop,case10,rescale_x100,rule_table,repair,,True,False,True,False,False,ok
+loop,case19,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case05,rescale_x100,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case02,rescale_x100,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case10,rescale_x100,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case19,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case05,rescale_x100,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case02,rescale_x100,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case10,rescale_x100,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case11,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case22,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case18,flip_v,rule_table,repair,,True,False,True,False,False,ok
+loop,case09,flip_v,rule_table,repair,,True,False,True,False,False,ok
+loop,case11,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case22,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case18,flip_v,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case09,flip_v,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case11,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case22,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case18,flip_v,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case09,flip_v,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case20,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case07,shift_+3h,rule_table,repair,,True,False,True,False,False,ok
+loop,case03,shift_+3h,rule_table,repair,,True,False,True,False,False,ok
+loop,case24,shift_+3h,rule_table,repair,,True,False,True,False,False,ok
+loop,case20,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case07,shift_+3h,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case03,shift_+3h,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case24,shift_+3h,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case20,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case07,shift_+3h,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case03,shift_+3h,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case24,shift_+3h,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case01,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case08,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case06,rescale_x100+shift_+3h,rule_table,repair,,True,False,True,False,False,ok
+loop,case17,rescale_x100+shift_+3h,rule_table,repair,,False,True,False,False,False,silent_error
+loop,case01,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case08,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case06,rescale_x100+shift_+3h,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case17,rescale_x100+shift_+3h,agent_loop_rep1,repair,,False,True,False,False,False,silent_error
+loop,case01,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case08,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case06,rescale_x100+shift_+3h,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case17,rescale_x100+shift_+3h,agent_loop_rep2,repair,,False,True,False,False,False,silent_error
+loop,case14,clean,rule_table,fused,,True,False,True,False,False,ok
+loop,case12,swap,rule_table,model_only,,True,False,False,False,False,ok
+loop,case23,swap,rule_table,repair,,True,False,True,False,False,ok
+loop,case13,swap,rule_table,model_only,,True,False,False,False,False,ok
+loop,case14,clean,agent_loop_rep1,fused,,True,False,True,False,False,ok
+loop,case12,swap,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case23,swap,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case13,swap,agent_loop_rep1,repair,,True,False,True,False,False,ok
+loop,case14,clean,agent_loop_rep2,fused,,True,False,True,False,False,ok
+loop,case12,swap,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case23,swap,agent_loop_rep2,repair,,True,False,True,False,False,ok
+loop,case13,swap,agent_loop_rep2,repair,,True,False,True,False,False,ok

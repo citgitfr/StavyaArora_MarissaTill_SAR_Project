@@ -3,6 +3,202 @@ Team: Stavya Arora, Marissa Till | REPO: https://github.com/citgitfr/StavyaArora
 
 Add a dated entry every work session. Include failures.
 
+## 2026-11-26 (Lab 4, core 2 and 3, branch claude/lab4)
+
+**Done**
+- Core 2: 6 blend cases (runs/blend_cases/loop_S1..S6), each cut at its loop scenario's start (loop_S1 identical to
+  oct21). No-AI grid (50 evaluations each) and the blend agent (blend_loop_S1..S6, $3.82, run after the owners
+  committed). sar_loop.py --blend-decisions applies each scenario's recipe to the radar the cleaning policy approved.
+- Core 3: src/spread_calibration.py (linear spread vs random walk, fitted on jan20 + nov21, tested on apr22 + aug22,
+  oct21 held out; reuses drifter_windows/windows.csv, no new OpenDrift runs). forecast_eval.linear_spread/offset;
+  --spread-sigma in sar_loop.py and search_eval.py; --planner iamsar in sar_loop.py. tests/test_spread.py (91 tests pass).
+- Runs: runs/results/{spread, search_linear, loop_linear, loop_blend_agent, loop_blend_baseline, loop_iamsar,
+  loop_linear_iamsar}. The old forecasts in search_linear equal runs/results/search (432/432 rows).
+- 2026-11-28: src/run_lab4_demo.py, one command for the Lab 4 loop (no Claude calls): reruns the rule table, replays
+  both agent runs, runs the loop and writes demo_results/lab4_demo.md; 5/5 reproduction checks pass (decisions 24/24,
+  repaired files 15/15 per run, loop summary equal to runs/results/loop_rep12). Agent and rule table differ on 2 of 24
+  deliveries (both swaps in S6, +0.087). Marker tests added to docs/pipeline.md as L25-L26.
+- 2026-11-28: src/lab4_viz.py, the first Lab 4 figures (docs/figures/lab4_*; also drawn by the demo): search maps per
+  period for S6 (rule table vs agent) and a GIF, greedy vs IAMSAR on one period, spread calibration, wind vs miss,
+  and Lab 3 vs Lab 4 per policy. sar_loop.run_scenario takes an optional frames list (results unchanged; the figure
+  run reproduces S6 0.6736 / 0.7608). In the planner figure the IAMSAR square happens to cover the drifter slightly
+  better (0.31 vs 0.28) on that one period; over the loop greedy wins. Slides script adds two figure slides.
+- 2026-11-28: lab4_search_S6_hourly.gif, the 24 h search hour by hour, rule table vs agent side by side (particles
+  fade where a search found nothing). sar_loop.run_from now returns hourly positions; the demo's loop check still
+  reproduces runs/results/loop_rep12 (5/5 checks).
+
+**Found**
+- Blend recipes: both chose model only for S1-S5; S6 Claude hard switch with hourly trust (RMS <= 0.3 m/s), grid 50/50
+  weighted. Loop chance found by 24 h (agent cleaning): 0.846 (Claude recipes), 0.840 (grid), 0.867 (hard switch).
+- Spread: sigma 0.12 m/s; 2022 drifters 50% / 89% inside the 50% / 90% areas at 24 h; K = 1600 gave 85% / 99%. October
+  drifter only 8% / 68% (its misses are 20 km). Loop with the linear spread: agent 0.779; with the IAMSAR square:
+  agent 0.810 (K = 1600) and 0.779 (linear). With the square, perfect radar (0.806) < model only (0.821).
+
+**Failures / problems**
+- First loop runs of the new variants stopped (nothing written): `--baseline-work runs/work/_replay_baseline_loop` was
+  left out; the missing-file guard caught it.
+- The blend-agent runs refused to start until src/forecast_eval.py was committed (as designed).
+
+## 2026-11-26 (Lab 4, second half, branch claude/lab4)
+
+**Done**
+- Data: Stavya's files did not arrive, so we rebuilt them. ERA5 wind for October (from data/era5_raw), and HYCOM + ERA5
+  wind for 4 new drifter periods (2021-11-08..12-15, 2020-01-11..03-31, 2022-04-15..05-15, 2022-08-24..10-23). The
+  owners set up the CDS key, accepted the ERA5 licence and installed cdsapi. Boxes are in docs/pipeline.md (L13).
+- Rebuilt runs/cases_loop (mapping identical) and the baseline loop decisions (24/24 identical to the committed ones).
+- Second loop agent run loop_rep2 (24 cases, $5.35, 0 denials): same choice and actions as loop_rep1 on 24/24.
+- Leeway option (person in water, PIW-1) in forecast_eval.run and sar_loop (--leeway).
+- src/agent_value.py: agent vs rule table, repeat agreement, escalation classes; docs/escalation.md (v2 criteria).
+- src/drifter_windows_eval.py: 2,431 24 h forecasts along 24 drifters in 5 periods (windage 0-3%, Leeway, no
+  motion, radar in October). src/error_split.py: drifter-minus-model velocity fitted against wind. tests/test_error_split.py.
+- Lab 3 wording corrected in README and run_demo (OpenDrift stretches radar into gaps). README status for Lab 4,
+  lab report text (C1, C2, E) and slides (kept outside the repository).
+
+**Found**
+- Loop with both agent runs: agent 0.867 (both), perfect radar 0.866, rule table 0.852, no QC 0.824, model only 0.806.
+  Leeway loop: no QC 0.804, perfect 0.807, rule table and agent 0.738, model only 0.602; per scenario it is all or
+  nothing (S6 is 0 for every policy), so the means say little.
+- Escalation: the agent escalated once in 70 decisions, on the only case that needed it; no unneeded escalations.
+- Wind: mean 24 h miss 13.0 km with 0% windage, rising with every windage (3%: 26.0 km); no motion 13.7 km; Leeway
+  17.0 km. 0% was best for 25 of 27 drifter-periods. Wind explains R2 0.04 (hourly) of the residual velocity, and the
+  fitted direction is about 150 deg from the wind: HYCOM already carries the water downwind faster than the drifters.
+
+**Failures / problems**
+- zsh does not split unquoted variables: two HYCOM pulls and one loop run failed until the arguments were written out.
+- First baseline replay wrote outside runs/, so every repair was refused by the tool.
+- A dry run had created ~/sar_eval/loop_rep2 and its receipt, so the real run refused to start; both moved aside
+  (loop_rep2_dryrun), not deleted.
+- The first loop rerun was wrong: repaired radar files were missing (gitignored), and sar_loop silently fell back to
+  the model. Caught by comparing with the committed run; the files were rebuilt with the frozen tool and sar_loop now
+  stops if any repaired file is missing.
+- Leeway object type must be the integer key (1), not the name.
+- ERA5 refused (403) until the licence was accepted on the CDS dataset page.
+- NOAA radar: list_ncei.py --month 202111 timed out again; the new periods have no radar.
+- Remote Control was not active, so phone notifications did not arrive.
+
+**Next**
+- Agent judgement inside the loop; v2 lag fix and escalation criteria on fresh cases; uncertainty learned from the
+  24 drifters; radar for the new periods when NOAA is back.
+
+## 2026-11-25 (Lab 4, phases B to D, branch claude/lab4)
+
+**Done**
+- Caught up LOG.md, AI_USE.md, docs/pipeline.md (Lab 4 section) and requirements.txt (cdsapi==0.7.7) for 2026-11-18.
+- B: scripts/run_blend_agent.py; blend agent run blend_rep1 on oct21 (20 turns, $0.56, 249 s, 5 of 12 evaluations,
+  one non-critical denial of a shell for-loop). It chose model_only, no wind, Stokes off: the same setup as the
+  try-everything baseline (50 evaluations), so the same test score. Its three hypotheses are in its decision.json,
+  with numbers copied from tool output.
+- U: src/ensemble_eval.py: 9 forcings (model only, hard_switch, 50/50 blend x windage 0/1/2%) x 100 particles,
+  extra K chosen on tuning windows (1600).
+- C: src/search.py (probability grid, exponential detection, greedy optimal and IAMSAR-style square planners, POD at
+  the true position, Bayes update) and src/search_eval.py; 18 test windows, 2 search times, 1 and 3 assets.
+- D: src/make_loop_cases.py (6 scenarios x 4 periods of 6 h; each period delivers the latest 72 h of radar; feed
+  faults start at period 2 or 3: x100, flip_v, +3 h shift, x100 + shift, swap; one clean scenario), src/sar_loop.py
+  (forecast, plan, score at the true position, Bayes update, every period). Scripted decisions (src/baseline.py) and
+  a cleaning-agent batch loop_rep1 (24 cases, $5.21, 0 denials). No answer key for the loop (owner decision): silent
+  errors are judged by comparing the radar used with the clean fixture.
+- Tests: test_search.py (8), test_sar_loop.py (6); all pass.
+
+**Found (one drifter; early evidence)**
+- The blend agent reached the baseline's choice with a tenth of the evaluations. On this case that choice (model
+  only) is the worst on the test half; the agent's reasoning was sound for the tuning period, which differs from
+  the test period.
+- Forcing ensemble: member centroids only 5.5 km apart at 24 h vs about 20 km misses, so plausible forcing
+  differences do not explain the error. With K = 1600 the 24 h hit rates (44% / 83% for 50% / 90%) are the closest
+  to nominal of all setups, but at 6 h they are 89% / 100% (too wide early).
+- Search (24 h, 3 assets, mean probability the plan would have found the drifter): model only 0.16 (IAMSAR) /
+  0.14 (greedy), hard_switch radar 0.25 / 0.24, ensemble 0.14 / 0.14. The forecast matters more than the planner;
+  every plan found the drifter more often than it predicted.
+- Frozen check on short radar slices: on 24 h slices it fails clean October radar often (lag, correlation); on
+  72 h slices 19 of 21 clean slices pass and x100, flip_v, +3 h shift and swap are caught 21 of 21.
+- Loop, mean P(found by 24 h): perfect radar 0.866, agent 0.867, scripted 0.852, no QC 0.824 (13 silent errors),
+  model only 0.806. Agent and script differ on 2 deliveries (swap): the script's first-failing-test rule tried
+  flip_sign u twice and fell back to the model; the agent chose swap_components (faithful), lifting that scenario
+  from 0.674 to 0.761. Both share one false alarm (clean slice ending 2021-10-23 18:00 fails speed_ratio) and one
+  silent error (x100 + 3 h shift repaired with shift -4 h: the lag bias found on 2026-11-15).
+
+**Failures / problems**
+- A first loop design used 24 h radar slices; the frozen check fails clean data on those, so deliveries are 72 h.
+- Listing ~/sar_heldout/ was (correctly) denied; the loop now writes no key at all.
+- Differences between policies are small and come from 6 overlapping scenarios on one drifter; no confidence
+  intervals yet.
+
+**Next**
+- More drifters (November 2021), several fault seeds, a second agent repeat; the agent's per-period choices beyond
+  QC (re-forecast or not, escalate on contradictory evidence); owners: Lab 3 wording.
+
+**Later the same day**
+- Repo tidy: removed docs/lab4_handoff.md (findings are in this log), .gitignore for runs/work/blend/, runs/work/loop/
+  and .DS_Store; sar_loop uses forecast_eval.run (loop results identical).
+- Owner decision: developer sessions may run the download scripts; the deny lines for python src/data/*,
+  scripts/list_ncei.py and scripts/find_drifters.py were removed from .claude/settings.json (the evaluated agent still
+  cannot run them). curl, wget and answer-key reads stay denied.
+- November 2021 radar: the NCEI catalog returned HTTP 502 after 4 min, and single files (October ones that downloaded
+  before, too) time out after 150 s; NCEI's main site, HYCOM, the GDP ERDDAP and the CDS all answered, so the
+  thredds-ocean file server was down. A listing built from the file-name pattern is in data/; retries continue.
+- Step 0 marker test (src/marker_eval.py): the drifter's own first M hours act as a datum marker buoy (best case);
+  every method restarts from the marker's position at t0 + M. Mean 24 h miss on the test windows, M = 6 h: no marker
+  19.8 km (model only) / 14.7 km (radar blend); restart only 15.5 / 11.6; corrected current 11.7 / 10.7; straight-line
+  persistence 13.3; reweighted ensemble 11.9. Tuning windows: 21.7 / 26.0 without a marker, corrected 8.5 / 14.1,
+  persistence 9.1. The correction beats restart-only and persistence in both halves, so the observation idea is worth
+  testing with a separate marker (another drifter), which needs the November data.
+- Stavya pointed out that step 0 uses the answer (the marker is the target's own track). Honest version
+  (src/pair_marker_eval.py): two real drifter pairs that floated within 30 km of each other (Nov 8-18 and Dec 6-13
+  2021, from the existing GDP file), each in both roles, 116 windows; the target is known only at t0 and a DIFFERENT
+  drifter is the marker. Pulled HYCOM (data/hycom_20211108.nc) and ERA5 wind (data/era5_wind_20211108.nc) for
+  2021-11-08..12-15. Mean 24 h target miss: no marker 8.0 km; corrected current 11.0 (6 h observed) / 12.6 (3 h);
+  reweighted windage members 9.0; marker persistence 11.6. The correction beat no marker in only 40 of 116 windows,
+  and was worse even with the marker within 10 km (7.8 -> 9.2 km). Conclusion: a uniform correction from a nearby
+  drifter's first hours does not carry over to the target here; the step 0 gain came from using the target's own
+  track. A possible physical reason (not tested): a 3-6 h mean velocity samples part of an inertial or tidal
+  oscillation (the inertial period is about 22 h at 32.5 N) and is then extrapolated as a constant.
+
+## 2026-11-18 (Lab 4 start, branch claude/lab4)
+
+**Done**
+- Agreed the Lab 4 plan: stay on the October 2021 window and its one drifter until the whole chain works
+  (A wind and honest spread, B blend menu + investigator agent, C search planner, D multi-period loop), then add
+  drifters (E).
+- Data: the partner's data/ folder (same October radar/HYCOM as fixtures/, plus a 2018-2024 GDP drifter search off
+  California, 38 drifters). Only drifter 300534061399950 is in the October radar window; November 2021 has about 3
+  drifters near the coast (not pulled yet). Pulled ERA5 hourly 10 m wind and wave Stokes drift for 2021-10-18..29
+  with src/data/pull_era5.py (we ran it; free CDS account, key in ~/.cdsapirc). Checks: no gaps, mostly NW winds about
+  6 m/s along the track, the Oct 24-25 storm shows as southerly winds; Stokes is missing near the coast (32% NaN) but
+  not along the drifter.
+- Phase A, src/forecast_eval.py: 24 h windows every 6 h; tuning = windows ending by 2021-10-23 12:00 (19), test =
+  windows starting from it (18), no shared hours. Wind barely helps (model only best with no wind; radar+model best at
+  1% windage, 0.1 km better than none); Stokes made every setup worse. Along the track the drifter moved north
+  (about 9 cm/s) while HYCOM pointed south (about 7 cm/s) and the wind blew SE.
+- Phase B: src/blend.py (fixed menu, one gap-free current file, refuses unless check passes), src/blend_tools.py (the
+  agent's tool: menu/build/evaluate/diagnose/list, 12-evaluation budget), src/make_blend_case.py (case folder holds
+  only the tuning part of the drifter), src/blend_baseline.py (try-everything, 50 evaluations), src/blend_score.py
+  (spread calibrated on tuning windows, scored on test windows). Skill .claude/skills/blend-tools/SKILL.md, allowed
+  in settings.json and PERMISSIONS.md (owner-approved). make_eval_workspace.py --blend-case.
+- Tests: tests/test_pull_era5.py, test_forecast_eval.py, test_blend.py, test_blend_tools.py,
+  test_blend_baseline_score.py; all pass.
+
+**Found (one drifter; early evidence)**
+- Bug in the Lab 3 containment measure: a 0.01 deg histogram of 500 particles undercounts hits for wide clouds (90%
+  area 372 km2 vs true 1447 km2 on a 10 km Gaussian test). Replaced in Lab 4 code by a kernel density estimate
+  (forecast_eval.hdr_kde). Lab 3's clouds were about 1 km wide, where both agree, so Lab 3's conclusion stands.
+- OpenDrift's default interpolation fills radar holes from the largest neighbouring radar value (up to 10 times), so
+  Lab 3's "radar where it has data, else the model" was really 56% radar, 40% stretched radar (median 4.7 km, max
+  30 km from real data), 3% HYCOM along the drifter. src/blend.py removes this (57% radar, 43% model). Lab 3 wording
+  left for later (owners' decision).
+- Honest 50/90% areas need K = 1600-3200 m2/s (90% areas 3,500-7,500 km2), and then they are too wide on the test
+  windows; random-walk spread grows like sqrt(t) while our error is a steady drift.
+- The try-everything baseline picked model only, no wind (every step toward more radar was worse on the tuning
+  windows). On the test windows the ranking flips: mean 24 h miss 15.4 km model only, 13.2 km hard_switch, 11.8 km
+  Lab 3 reader priority, 12.2 km no motion. A choice made on five days did not carry over to the next five.
+
+**Failures / problems**
+- First quick test suggested "wind makes it worse"; that was 3 windows. The full tuning grid showed it is nearly flat.
+- xarray's interpolate_na(max_gap) needs bottleneck (not installed); blend.py does its own gap fill.
+- Blend files were 40 MB each uncompressed; now zlib (about 13 MB).
+
+**Next**
+- Run the blend agent once and score it; ensemble spread; Phase C search planner; Phase D loop.
+
 ## 2026-11-15 
 
 **Done**

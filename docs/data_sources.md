@@ -43,6 +43,32 @@
 - HYCOM: same GLBy0.08 expt_93.0 2021 dataset, surface, 3-hourly, box 33-36.5 N, 123-119 W (larger than the radar
   box) -> data/hycom_20211018.nc. Both accessed 2026-11-15, not committed (rebuild with the commands in docs/pipeline.md).
 
+### ERA5 wind and Stokes drift for the drifter window (2021-10-18..29)
+- Source: ECMWF ERA5 hourly data on single levels (`reanalysis-era5-single-levels`), Copernicus Climate Change
+  Service (C3S) Climate Data Store: https://cds.climate.copernicus.eu . Hersbach et al. (2020), Q. J. R. Meteorol.
+  Soc. 146, 1999–2049, https://doi.org/10.1002/qj.3803 . Licence: Licence to use Copernicus Products (accepted by
+  the owners on the CDS).
+- Pulled with `python src/data/pull_era5.py --stokes` (the owners ran it; the agent has no network).
+- Used: 2021-10-18 00:00 to 2021-10-29 00:00 UTC (265 hours); box 32.5-37.0 N, 123.5-118.5 W (HYCOM box plus
+  0.5 deg). Wind: 10 m u/v (u10, v10) on a 0.25 deg grid -> data/era5_wind_20211018.nc (x_wind, y_wind). Stokes
+  drift: u/v Stokes drift (ust, vst) from the wave model, on a 0.5 deg grid, missing over land and near the coast
+  (32% of grid values are NaN) -> data/era5_stokes_20211018.nc (x_stokes, y_stokes). Raw CDS files in
+  data/era5_raw/. Not committed.
+- Accessed: 2026-11-18.
+
+### Four more drifter periods (Lab 4, no radar)
+- Drifters: GDP hourly file data/drifters/gdp_hourly_2018-01-01_2025-01-01.csv (same ERDDAP dataset as above).
+  2021-11-08..12-15: 300534061296900, 300534061299930, 300534061390270, 300534061390300, 300534061390370,
+  300534061391260, 300534061399930, 300534061399950, 300534061650110. 2020-01-11..03-31: 300234068246260,
+  300234068246270, 300234068246590, 300234068248230. 2022-04-15..05-15: 300534061390300, 300534061391930,
+  300534061393260, 300534061393360, 300534061394990, 300534061395260. 2022-08-24..10-23: 300534061393360,
+  300534061650870, 300534061650920, 300534061651010, 300534061651160, 300534061651520, 300534061651550.
+- HYCOM: same GLBy0.08 expt_93.0 uv3z dataset (year of the start date), surface, 3-hourly ->
+  data/hycom_20211108.nc, data/hycom_20200111.nc, data/hycom_20220415.nc, data/hycom_20220824.nc.
+- ERA5: 10 m wind (u10, v10), same CDS dataset and licence as above -> data/era5_wind_<date>.nc.
+- Boxes and exact commands: docs/pipeline.md, step L13. Accessed 2026-11-26. Not committed.
+- HF radar: not available; the NCEI archive timed out on 2026-11-25 and 2026-11-26.
+
 ### Access problems found
 - hfrnet-tds.ucsd.edu timed out from the WorkSpace (port 443), and NOAA's ERDDAP mirror returned
   403 (IP blacklisted); the NCEI archive worked. See LOG.md.
