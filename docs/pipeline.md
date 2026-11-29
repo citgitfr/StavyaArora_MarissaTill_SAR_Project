@@ -164,6 +164,27 @@ All loop commands below also take `--agent-runs loop_rep1 --baseline-work runs/w
 One blend by hand: `python src/blend.py --radar $R --model $M --out runs/work/blend/x.nc --spec '{"method": "edge_taper", "taper_km": 10}'`.
 Splitting rule: tuning windows end by `--split` (default 2021-10-23 12:00 UTC), test windows start at or after it.
 
+## Final project (branch claude/final): v2 skill and rule table (core 4), agent judgement inside the loop (core 1)
+Frozen v1 pieces are unchanged; v2 lives in new files. Findings: LOG.md, 2026-11-28 entries.
+
+| # | Step | Command | Writes |
+|---|---|---|---|
+| F1 | Clean radar's own best lag per 72 h window (clean data only) | `python scripts/clean_lag_windows.py` | `runs/results/v2/clean_lag_windows.csv` |
+| F2 | Forecast cost of a leftover time offset, -2..+2 h (~10 min) | `python scripts/shift_cost.py` | `runs/results/v2/shift_cost/` |
+| F3 | Frozen check on clean 72 h windows (chooses where v2 cases may sit) | `python scripts/clean_check_windows.py` | `runs/results/v2/clean_check_windows.csv` |
+| F4 | Fresh v2 cases (24, seed 1208; key outside the repo) | `python src/make_cases_v2.py` | `runs/cases_v2/`, `~/sar_heldout/labels_v2.json` |
+| F5 | Rule tables v1 and v2 on them | `python src/baseline.py --cases-dir runs/cases_v2 --results runs/results/v2/baseline_v1 --work runs/work/v2/baseline_v1` and `python src/baseline_v2.py --cases-dir runs/cases_v2 --results runs/results/v2/baseline_v2 --work runs/work/v2/baseline_v2` | decisions |
+| F6 | Agent with the v1 and the v2 skill (~$5.70 each) | `python scripts/run_agent_batch.py --run-id v2c_skill1_rep1 --cases-dir runs/cases_v2` (v2 skill: add `--v2`, run id `v2c_skill2_rep1`; repeats `_rep2`) | `runs/results/agent/<run>/` |
+| F7 | Score all of them | `python src/score_v2.py --policy baseline_v1=runs/results/v2/baseline_v1:runs/work/v2/baseline_v1 --policy baseline_v2=runs/results/v2/baseline_v2:runs/work/v2/baseline_v2 --agent-runs v2c_skill1_rep1 v2c_skill1_rep2 v2c_skill2_rep1 v2c_skill2_rep2` | `runs/results/v2/scores/` |
+| F8 | Fresh loop deliveries (6 scenarios x 4 periods, seed 1209) | `python src/make_loop_cases_v2.py` | `runs/cases_loop_v2/` |
+| F9 | Loop rule tables: v1 (names listed: baseline.py globs `case*`) and the v2 loop policy | `python src/baseline.py --cases-dir runs/cases_loop_v2 --results runs/results/v2/baseline_loop_v2 --work runs/work/v2/baseline_loop_v2 --cases L1_p1 L1_p2 ... L6_p4` and `python src/loop_rules_v2.py --cases-dir runs/cases_loop_v2 --results runs/results/v2/loop_rules_v2 --work runs/work/v2/loop_rules_v2` | decisions |
+| F10 | Loop agent, period by period (~$6.40 per run) | `python scripts/run_loop_agent.py --run-id loopv2_rep1` (and `loopv2_rep2`) | `runs/results/agent/loopv2_rep<n>/` |
+| F11 | The loop with re-forecasting, all policies (~5 min) | `python src/sar_loop_v2.py --cases-dir runs/cases_loop_v2 --baseline runs/results/v2/baseline_loop_v2 --baseline-work runs/work/v2/baseline_loop_v2 --decisions loop_rules_v2=runs/results/v2/loop_rules_v2:runs/work/v2/loop_rules_v2 --decisions agent_loopv2_rep1=runs/results/agent/loopv2_rep1:runs/work/agent/loopv2_rep1 --decisions agent_loopv2_rep2=runs/results/agent/loopv2_rep2:runs/work/agent/loopv2_rep2 --out runs/results/v2/loop_v2` | `runs/results/v2/loop_v2/` |
+| F12 | Check: sar_loop_v2 reproduces Lab 4's loop (needs the replayed repairs, as L15) | `python src/sar_loop_v2.py --cases-dir runs/cases_loop --baseline runs/results/baseline_loop --baseline-work runs/work/_replay_baseline_loop --agent-runs loop_rep1 loop_rep2 --out <new folder>` | equal to `runs/results/loop_rep12/periods.csv` |
+
+The agents' repaired radar files are gitignored, as in Lab 4: rebuild them before F7 and F11 on a new machine
+(F6/F10 runs write them; replaying from the decisions is not built yet for v2).
+
 ## Rules that keep the evaluation honest
 - **Keys stay outside the repo** (`~/sar_heldout/`). The agent cannot read them; `run_demo` and the workspace builder
   refuse to run if `heldout/` holds anything.

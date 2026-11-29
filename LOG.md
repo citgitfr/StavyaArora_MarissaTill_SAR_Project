@@ -41,6 +41,42 @@ Add a dated entry every work session. Include failures.
 - A throwaway-seed dry run showed single shifts come back 1 h off (both rule tables); the key stays strict and
   score_v2.py reports those separately.
 
+**Core 4 results** (24 fresh cases; runs/results/v2/scores)
+- Acceptable: rule table v1 12, v2 18; agent v1 skill 14, v2 skill 19 (2 repeats each, same scores). Broken models
+  escalated (of 6): 0 / 4 / 3 / 5. Unneeded escalations: 0 for every policy. Agent cost $22.81 (96 decisions).
+- Every policy got the 4 single shifts exactly 1 h off (both directions) and missed the model shifted +3 h. Both
+  agent skills caught the model x0.01 that check_model cannot see (radar median 0.22 m/s vs model 0.0014 m/s).
+
+## 2026-11-28 (final project, core 1, branch claude/final)
+
+**Done**
+- src/sar_loop_v2.py: the search loop with re-forecasting (re-run periods 1..k-1 with period k's forcing, flown
+  searches re-applied). Old policies reproduce runs/results/loop_rep12 exactly (144/144 rows); sar_loop.py unchanged.
+- .claude/skills/loop-judge/ (SKILL.md, loop_tools.py history: the radar now vs the radar used in each earlier
+  period); src/loop_rules_v2.py (v2 rule table + re-forecast rule); scripts/run_loop_agent.py (period by period, the
+  agent's own earlier decisions in state.json). Permissions for the loop tool and skill approved by the owners.
+- src/make_loop_cases_v2.py (owner-approved, committed before generation): 6 scenarios L1-L6, seed 1209.
+- Runs: loop rules v1/v2, loop agent loopv2_rep1/rep2 ($6.46 + $6.39, 0 denials), loop: runs/results/v2/loop_v2.
+- Tests: test_sar_loop_v2.py (2), test_loop_tools.py (5).
+
+**Found**
+- Silent errors in 24 periods: no QC 12, v1 rule table 7, v2 loop rules 5, agent 0. The two agent repeats made the
+  same 24 decisions.
+- The agent used the history check the way the skill intended: L4 (+2 h shift) it saw its -3 h repair disagree
+  with period 1's radar, added +1 h and confirmed the match (a lag fix that core 4 could not do from one file);
+  L3 (x1.25, passes check) it escalated as contradictory; L5 (x100 + 3 h) it had no repair left to fix the
+  1 h-off shift and chose the model.
+- The v2 loop rules re-forecast 5 times, every time with faulty radar (L3 x1.25, L4 1 h off): trusting the newest
+  delivery spreads a fault backwards. The agent re-forecast 0 times; no scenario left it a period without radar
+  that later radar could recover (L2's x100 was repaired in place).
+- Mean P(found by 24 h): rules v1 0.811, v2 0.814, agent 0.810, perfect 0.808, model only 0.767, no QC 0.761.
+  The search outcome does not separate the careful policies: in L2 period 4 two clean forcings whose datums are
+  0.14 km apart gave POD 0.371 vs 0.277, so differences of a few hundredths are noise. In L3 the x1.25 radar
+  (0.927-0.936) beat perfect radar (0.913) and the agent's honest escalation (0.896).
+
+**Failures / problems**
+- baseline.py only globs case* folders; the loop deliveries are named L*_p*, so it needs --cases listed.
+
 ## 2026-11-26 (Lab 4, core 2 and 3, branch claude/lab4)
 
 **Done**
