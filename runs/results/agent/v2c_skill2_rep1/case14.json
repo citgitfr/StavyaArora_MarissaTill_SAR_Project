@@ -1,0 +1,27 @@
+{
+  "case_id": "case14",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "flip_sign", "param": "v"}
+  ],
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (original radar)",
+    "check.tests.speed_bound.speed_max = 100.4",
+    "qc.speed_median = 22.8",
+    "compare.speed_ratio_median = 149.4",
+    "compare.corr_u = 0.337",
+    "compare.corr_v = -0.3691",
+    "compare.flags = [negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "check.tests.lag.best_lag_hours = 6 (original radar)",
+    "repair rescale 0.01 -> check.tests.speed_ratio.speed_ratio_median = 1.494, correlation_sign still fail (corr_v = -0.3691)",
+    "repair flip_sign v -> check.result = pass",
+    "check (repaired).tests.correlation_sign.corr_v = 0.3691",
+    "check (repaired).tests.correlation_sign.corr_swapped = 0.1197",
+    "check (repaired).tests.lag.best_lag_hours = 1",
+    "check (repaired).tests.speed_bound.speed_max = 1.004"
+  ],
+  "reason": "Radar speeds were about 100 times too large (speed ratio 149.4) and v had the wrong sign (corr_v -0.3691); rescale 0.01 then flip_sign v made check pass, with the lag test also passing (best_lag_hours 1) and no time shift used. The model passed check_model, so the repaired radar can be used."
+}

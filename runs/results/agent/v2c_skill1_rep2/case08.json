@@ -1,0 +1,17 @@
+{
+  "case_id": "case08",
+  "choice": "fused",
+  "repair": null,
+  "evidence": [
+    "check.result = pass",
+    "check.tests.units: hfr = m s-1, model = m/s, pass = true",
+    "check.tests.speed_bound.speed_max = 1.003 (max_m_s = 3.0)",
+    "check.tests.time_axis.largest_gap_s = 3600, inside_model_times = true",
+    "check.tests.fill_values.hfr_hits = 0, model_hits = 0",
+    "check.tests.coverage.good_hours_fraction = 0.9306 (min 0.8)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.809 (allowed 0.5-2.0)",
+    "check.tests.correlation_sign.corr_u = 0.2154, corr_v = 0.1779, corr_swapped = -0.1187",
+    "check.tests.lag.best_lag_hours = -1 (max_abs_hours = 1)"
+  ],
+  "reason": "All eight check tests pass on the unmodified radar file, so per the skill the radar is used fused with the model and no repair is applied. Note for reviewers: speed_ratio_median = 1.809 is inside the frozen bound but well above the clean-data typical value of about 1.1, and correlations are lower than typical."
+}

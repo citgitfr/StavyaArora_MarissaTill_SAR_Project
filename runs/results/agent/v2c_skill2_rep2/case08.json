@@ -1,0 +1,21 @@
+{
+  "case_id": "case08",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 0.6697",
+    "check_model.tests.time_axis.largest_gap_s = 10800",
+    "check_model.tests.ocean_coverage.step_fraction_min = 1.0",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.809",
+    "check.tests.correlation_sign.corr_u = 0.2154",
+    "check.tests.correlation_sign.corr_v = 0.1779",
+    "check.tests.correlation_sign.corr_swapped = -0.1187",
+    "check.tests.lag.best_lag_hours = -1",
+    "check.tests.coverage.good_hours_fraction = 0.9306",
+    "check.tests.fill_values.hfr_hits = 0"
+  ],
+  "reason": "check_model passed and check on the radar against the model passed every test, so the radar can be fused without repair. The speed ratio (1.809) and correlations (0.2154, 0.1779) are within the frozen thresholds but further from clean-data typical values than usual, which an owner may wish to note."
+}

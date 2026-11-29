@@ -1,0 +1,16 @@
+{
+  "case_id": "case13",
+  "choice": "repair",
+  "repair": {"action": "flip_sign", "param": "v"},
+  "evidence": [
+    "check.result = fail (original radar)",
+    "check.correlation_sign.pass = false; corr_u = 0.3527, corr_v = -0.3664, corr_swapped = 0.0239",
+    "check.lag.pass = false; best_lag_hours = 6",
+    "compare.flags = [negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "compare.corr_by_lag values all between -0.01468 and 0.02312",
+    "qc.fill_value_hits = 0; qc.speed_max = 1.004; qc.time_step_s = 3600",
+    "repair flip_sign v: repairs_used = 1",
+    "check (repaired).result = pass; corr_u = 0.3527, corr_v = 0.3664, corr_swapped = 0.127, best_lag_hours = 1, speed_ratio_median = 1.452"
+  ],
+  "reason": "The radar v component was anti-correlated with the model (corr_v = -0.3664) while u was positive, matching a sign flip on v; the lag failure came from near-zero lag correlations distorted by that flip. After flip_sign v, all check tests pass, so the repaired file runs/work/agent/case13/radar_repaired.nc is used as the radar."
+}

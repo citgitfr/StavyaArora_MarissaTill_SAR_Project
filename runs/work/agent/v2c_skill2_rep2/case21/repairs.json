@@ -1,0 +1,8 @@
+[
+  {
+    "action": "rescale",
+    "param": 0.01,
+    "file": "runs/cases/case21/radar.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill2_rep2/runs/work/agent/case21/radar_rescaled.nc"
+  }
+]

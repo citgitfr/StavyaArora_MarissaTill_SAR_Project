@@ -1,0 +1,23 @@
+{
+  "case_id": "case21",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "evidence": [
+    "check.result = fail",
+    "check.tests.speed_bound.speed_max = 100.3",
+    "check.tests.speed_ratio.speed_ratio_median = 186.4",
+    "qc.speed_median = 21.93",
+    "qc.speed_p95 = 53.45",
+    "qc.fill_value_hits = 0",
+    "compare.corr_u = 0.2144",
+    "compare.corr_v = 0.1553",
+    "compare.corr_swapped = -0.12",
+    "check.tests.lag.best_lag_hours = -1 (lag test pass)",
+    "repair.repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).tests.speed_bound.speed_max = 1.003",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.864"
+  ],
+  "repaired_file": "runs/work/agent/case21/radar_repaired.nc",
+  "reason": "Radar speeds were uniformly about 100 times too large (speed_max 100.3, ratio 186.4) while units label, correlation, lag, coverage and fill tests passed, consistent with cm/s values labelled m/s. Rescaling u and v by 0.01 made every check test pass, so the repaired radar is used."
+}

@@ -1,0 +1,10 @@
+{"case_id": "case22",
+ "choice": "escalate",
+ "repair": null,
+ "criterion": "model_fails",
+ "evidence": ["check_model.result = fail",
+              "check_model.tests.ocean_coverage.pass = false",
+              "check_model.tests.ocean_coverage.step_fraction_min = 0.0",
+              "check_model.tests.ocean_coverage.worst_step = 2021-10-26T06:00",
+              "check_model.tests.ocean_coverage.min_step_ocean_fraction = 0.99"],
+ "reason": "check_model failed its ocean_coverage test: at least one model time step (worst 2021-10-26T06:00) has an ocean-cell fraction of 0.0 against a required 0.99. Every other choice relies on the model, so a person must review this case."}

@@ -1,0 +1,20 @@
+{
+  "case_id": "case05",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": -5},
+  "evidence": [
+    "check.result = fail (original)",
+    "check.tests.lag.pass = false (original)",
+    "check.tests.lag.best_lag_hours = 5 (original), max_abs_hours = 1",
+    "compare.best_lag_hours = 5",
+    "compare.corr_by_lag[0] = 0.2158",
+    "compare.corr_by_lag[5] = 0.3558",
+    "all other original check tests pass: units, speed_bound, time_axis, fill_values, coverage, speed_ratio (speed_ratio_median = 1.468), correlation_sign (corr_u = 0.1862, corr_v = 0.2455)",
+    "repair.action = shift_time, repair.param = -5.0, repairs_used = 1",
+    "check.result = pass (repaired)",
+    "check.tests.lag.best_lag_hours = 0 (repaired)",
+    "check.tests.correlation_sign.corr_u = 0.3445, corr_v = 0.3671, corr_swapped = 0.1082 (repaired)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.561 (repaired)"
+  ],
+  "reason": "Only the lag test failed: the radar best matched the model at a 5-hour lag (compare.best_lag_hours = 5), indicating a radar time offset. Shifting the radar time by -5 h made every check test pass (best_lag_hours = 0), so the repaired radar can be used."
+}

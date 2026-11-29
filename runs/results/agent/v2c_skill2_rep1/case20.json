@@ -1,0 +1,27 @@
+{
+  "case_id": "case20",
+  "choice": "escalate",
+  "repair": [
+    {"action": "shift_time", "param": 4},
+    {"action": "rescale", "param": 100}
+  ],
+  "criterion": "shift_plus_repair",
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.tests.speed_ratio.speed_ratio_median = 0.01721",
+    "check.tests.lag.best_lag_hours = -4",
+    "check.tests.correlation_sign.corr_u = 0.1918",
+    "check.tests.correlation_sign.corr_v = 0.2143",
+    "check.tests.correlation_sign.corr_swapped = -0.04352",
+    "qc.speed_median = 0.002184",
+    "qc.speed_max = 0.01004",
+    "compare.best_lag_hours = -4",
+    "check (after shift_time 4).tests.lag.best_lag_hours = 0",
+    "check (after shift_time 4).tests.speed_ratio.speed_ratio_median = 0.01663",
+    "check (after shift_time 4 + rescale 100).result = pass",
+    "check (after shift_time 4 + rescale 100).tests.speed_ratio.speed_ratio_median = 1.663",
+    "check (after shift_time 4 + rescale 100).tests.speed_bound.speed_max = 1.004"
+  ],
+  "reason": "The model passed check_model, and the radar passed check only after a 4 h time shift plus a x100 rescale (speeds were about 100 times too small). Rule 4 sends a shift_time combined with another repair to a person, because a leftover offset of about 1 h could pass check unseen."
+}

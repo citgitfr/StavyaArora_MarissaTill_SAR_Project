@@ -1,0 +1,26 @@
+{
+  "case_id": "case20",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 100},
+    {"action": "shift_time", "param": 4}
+  ],
+  "repaired_file": "runs/work/agent/case20/radar_repaired.nc",
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).speed_ratio.speed_ratio_median = 0.01721",
+    "check(original).lag.best_lag_hours = -4",
+    "qc(radar).speed_median = 0.002184",
+    "qc(model).speed_median = 0.1434",
+    "compare.best_lag_hours = -4",
+    "compare.corr_by_lag.-4 = 0.2478",
+    "check(after rescale 100).speed_ratio.speed_ratio_median = 1.721",
+    "check(after rescale 100).lag.best_lag_hours = -4",
+    "check(after rescale 100, shift_time 4).result = pass",
+    "check(after rescale 100, shift_time 4).speed_ratio.speed_ratio_median = 1.663",
+    "check(after rescale 100, shift_time 4).correlation_sign.corr_u = 0.2581",
+    "check(after rescale 100, shift_time 4).correlation_sign.corr_v = 0.2374",
+    "check(after rescale 100, shift_time 4).lag.best_lag_hours = 0"
+  ],
+  "reason": "The radar had two faults: speeds about 100 times too small (speed_ratio_median 0.01721) and a time offset (best_lag_hours -4). After rescale by 100 and shift_time by +4, check passes, so the repaired radar file can be used."
+}

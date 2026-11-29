@@ -1,0 +1,22 @@
+{
+  "case_id": "case19",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 0.006697",
+    "qc(model).speed_median = 0.001434",
+    "qc(model).speed_p95 = 0.003342",
+    "qc(hfr).speed_median = 0.2154",
+    "qc(hfr).speed_max = 1.004",
+    "check.result = fail",
+    "check.tests.speed_ratio.speed_ratio_median = 161.4",
+    "check.tests.correlation_sign.corr_u = 0.2473",
+    "check.tests.correlation_sign.corr_v = 0.2476",
+    "check.tests.correlation_sign.corr_swapped = 0.01287",
+    "check.tests.lag.best_lag_hours = -1",
+    "compare.speed_ratio_median = 161.4"
+  ],
+  "reason": "check_model passes, but the model's speeds (median 0.001434 m/s, max 0.006697 m/s) are far weaker than the plausible radar speeds (median 0.2154 m/s), so the speed_ratio failure (161.4) looks like a fault in the model, not the radar, and rescaling the radar would force it to match a model that seems broken. Since model_only also depends on that model, the evidence contradicts itself and a person should review the model file."
+}

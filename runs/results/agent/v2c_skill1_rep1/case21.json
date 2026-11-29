@@ -1,0 +1,22 @@
+{
+  "case_id": "case21",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "evidence": [
+    "check.result = fail",
+    "check.tests.speed_bound.speed_max = 100.3",
+    "check.tests.speed_ratio.speed_ratio_median = 186.4",
+    "check.tests.correlation_sign.corr_u = 0.2144",
+    "check.tests.correlation_sign.corr_v = 0.1553",
+    "check.tests.correlation_sign.corr_swapped = -0.12",
+    "check.tests.lag.best_lag_hours = -1",
+    "qc.speed_median = 21.93",
+    "qc.speed_p95 = 53.45",
+    "qc.fill_value_hits = 0",
+    "repair.out = runs/work/agent/case21/radar_repaired.nc",
+    "check(repaired).result = pass",
+    "check(repaired).tests.speed_bound.speed_max = 1.003",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.864"
+  ],
+  "reason": "The whole radar speed distribution was about 100 times too large (median 21.93 m/s, speed ratio 186.4) while sign, correlation and lag tests passed, which matches a cm/s-labelled-as-m/s scale error rather than isolated spikes. After rescaling u and v by 0.01, check passes on all tests, so the repaired radar file should be used."
+}

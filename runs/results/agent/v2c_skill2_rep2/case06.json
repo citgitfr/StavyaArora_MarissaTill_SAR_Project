@@ -1,0 +1,9 @@
+{"case_id": "case06",
+ "choice": "escalate",
+ "repair": null,
+ "criterion": "model_fails",
+ "evidence": ["check_model.result = fail",
+              "check_model.tests.speed_bound.pass = false",
+              "check_model.tests.speed_bound.speed_max = 66.97",
+              "check_model.tests.speed_bound.max_m_s = 3.0"],
+ "reason": "The model file fails its own check: its maximum speed (66.97 m/s) is above the 3.0 m/s bound. Every other choice relies on the model, so this goes to a person."}

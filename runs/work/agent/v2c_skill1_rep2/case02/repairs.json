@@ -1,0 +1,14 @@
+[
+  {
+    "action": "flip_sign",
+    "param": "v",
+    "file": "runs/cases/case02/radar.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill1_rep2/runs/work/agent/case02/radar_repaired.nc"
+  },
+  {
+    "action": "shift_time",
+    "param": -3.0,
+    "file": "runs/work/agent/case02/radar_repaired.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill1_rep2/runs/work/agent/case02/radar_repaired2.nc"
+  }
+]

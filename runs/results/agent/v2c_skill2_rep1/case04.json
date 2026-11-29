@@ -1,0 +1,24 @@
+{
+  "case_id": "case04",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (correlation_sign, lag)",
+    "check.correlation_sign.corr_u = 0.01587",
+    "check.correlation_sign.corr_v = 0.1221",
+    "check.correlation_sign.corr_swapped = 0.3527",
+    "check.lag.best_lag_hours = 2",
+    "compare.flags = [swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "compare.corr_by_lag max = 0.07221 (flat, weak across -6..6 h)",
+    "repair.swap_components -> runs/work/agent/case04/radar_swap.nc, repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).correlation_sign.corr_u = 0.3417",
+    "check(repaired).correlation_sign.corr_v = 0.3637",
+    "check(repaired).correlation_sign.corr_swapped = 0.06898",
+    "check(repaired).lag.best_lag_hours = 1",
+    "check(repaired).speed_ratio.speed_ratio_median = 1.502"
+  ],
+  "reason": "The model passed its own check, and the radar's swapped correlation (0.3527) far exceeded its direct correlations, pointing to swapped u/v; the weak, flat lag curve came from the swap rather than a time offset. After one swap_components repair every check test passed (lag 1 h, within the 1 h limit), so the repaired radar is used."
+}

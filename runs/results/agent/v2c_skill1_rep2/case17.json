@@ -1,0 +1,29 @@
+{
+  "case_id": "case17",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 100},
+    {"action": "swap_components", "param": null}
+  ],
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).speed_bound.speed_max = 0.01003",
+    "check(original).speed_ratio.speed_ratio_median = 0.01769",
+    "check(original).correlation_sign.corr_u = -0.1602",
+    "check(original).correlation_sign.corr_v = -0.07282",
+    "check(original).correlation_sign.corr_swapped = 0.211",
+    "check(original).lag.best_lag_hours = -6",
+    "qc(radar).speed_median = 0.0022",
+    "compare.flags = [negative_corr_u, negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "compare.corr_by_lag: all values from -6 to 6 h negative (-0.09405 to -0.1185)",
+    "check(after rescale 100).speed_ratio.speed_ratio_median = 1.769",
+    "check(after rescale 100).correlation_sign.corr_swapped = 0.211",
+    "check(after rescale 100 + swap_components).result = pass",
+    "check(after rescale 100 + swap_components).correlation_sign.corr_u = 0.2113",
+    "check(after rescale 100 + swap_components).correlation_sign.corr_v = 0.2107",
+    "check(after rescale 100 + swap_components).correlation_sign.corr_swapped = -0.1165",
+    "check(after rescale 100 + swap_components).lag.best_lag_hours = -1"
+  ],
+  "repaired_file": "runs/work/agent/case17/radar_repaired.nc",
+  "reason": "Radar speeds were about 100 times too small and u and v were swapped (direct correlations negative, swapped correlation positive); rescale by 100 then swap_components made every check test pass, including the lag test. Use the repaired file as the radar forcing, but note the speed ratio (1.769) and correlations (about 0.21) are weaker than typical clean data."
+}

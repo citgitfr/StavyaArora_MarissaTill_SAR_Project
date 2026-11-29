@@ -1,0 +1,23 @@
+{
+  "case_id": "case09",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": -3},
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (only lag failed)",
+    "check.tests.lag.best_lag_hours = 3",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = 3",
+    "compare.corr_by_lag.0 = 0.3014",
+    "compare.corr_by_lag.3 = 0.3585",
+    "qc.fill_value_hits = 0",
+    "repair.action = shift_time, repair.param = -3.0",
+    "check(repaired).result = pass",
+    "check(repaired).tests.lag.best_lag_hours = 0",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.524",
+    "check(repaired).tests.correlation_sign.corr_u = 0.3467",
+    "check(repaired).tests.correlation_sign.corr_v = 0.3702"
+  ],
+  "reason": "The model passed check_model, and the radar failed only the lag test with best_lag_hours = 3. A single shift_time of -3 h made check pass (best_lag_hours = 0), and the skill accepts a single shift_time repair."
+}

@@ -1,0 +1,18 @@
+{"case_id": "case07",
+ "choice": "fused",
+ "repair": null,
+ "evidence": [
+  "check.result = pass",
+  "check.tests.units.hfr = m s-1",
+  "check.tests.units.model = m/s",
+  "check.tests.speed_bound.speed_max = 1.004",
+  "check.tests.time_axis.largest_gap_s = 3600",
+  "check.tests.fill_values.hfr_hits = 0",
+  "check.tests.coverage.good_hours_fraction = 0.9722",
+  "check.tests.speed_ratio.speed_ratio_median = 1.484",
+  "check.tests.correlation_sign.corr_u = 0.3588",
+  "check.tests.correlation_sign.corr_v = 0.4093",
+  "check.tests.correlation_sign.corr_swapped = 0.1185",
+  "check.tests.lag.best_lag_hours = 1"
+ ],
+ "reason": "check passed every test (units, speed bound, time axis, fill values, coverage, speed ratio, correlation sign, lag) on the original radar file, so no repair is needed and the radar is fused with the model. Speed ratio 1.484 and corr_swapped 0.1185 are within the frozen thresholds but less typical than clean data, which is noted for the owners."}

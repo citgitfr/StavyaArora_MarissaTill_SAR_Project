@@ -1,0 +1,19 @@
+{
+  "case_id": "case23",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 0.6697",
+    "check_model.tests.ocean_coverage.step_fraction_min = 1.0",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.481",
+    "check.tests.correlation_sign.corr_u = 0.3345",
+    "check.tests.correlation_sign.corr_v = 0.3748",
+    "check.tests.correlation_sign.corr_swapped = 0.05469",
+    "check.tests.lag.best_lag_hours = 1",
+    "check.tests.coverage.good_hours_fraction = 1.0"
+  ],
+  "reason": "check_model passed on the model alone, and check passed every test for radar against model with no repair. Per the v2 rules the radar is used as-is in a fused forcing."
+}

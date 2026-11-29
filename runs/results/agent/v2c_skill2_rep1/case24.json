@@ -1,0 +1,24 @@
+{
+  "case_id": "case24",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": 4},
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (original radar)",
+    "check.tests.lag.best_lag_hours = -4",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = -4",
+    "compare.corr_by_lag.-4 = 0.2191",
+    "compare.corr_by_lag.0 = 0.1824",
+    "qc.time_step_s = 3600",
+    "qc.fill_value_hits = 0",
+    "repair.action = shift_time, repair.param = 4.0, repairs_used = 1",
+    "check.result = pass (repaired radar)",
+    "check.tests.lag.best_lag_hours = 0 (repaired radar)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.769 (repaired radar)",
+    "check.tests.correlation_sign.corr_u = 0.2141 (repaired radar)",
+    "check.tests.correlation_sign.corr_v = 0.2241 (repaired radar)"
+  ],
+  "reason": "The model passed check_model and the radar failed only the lag test (best_lag_hours = -4), so a single shift_time of +4 h was applied and the repaired radar passes every check. A single shift_time repair is accepted under the v2 rules; the repaired file is runs/work/agent/case24/radar_shift.nc."
+}

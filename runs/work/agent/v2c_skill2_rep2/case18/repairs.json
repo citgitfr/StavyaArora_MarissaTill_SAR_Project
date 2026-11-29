@@ -1,0 +1,8 @@
+[
+  {
+    "action": "mask_fill",
+    "param": 100.0,
+    "file": "runs/cases/case18/radar.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill2_rep2/runs/work/agent/case18/radar_repaired.nc"
+  }
+]

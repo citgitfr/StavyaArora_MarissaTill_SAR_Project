@@ -1,0 +1,28 @@
+{
+  "case_id": "case17",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 100},
+    {"action": "swap_components", "param": null}
+  ],
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (original radar)",
+    "check.speed_ratio.speed_ratio_median = 0.01769",
+    "qc.speed_max = 0.01003",
+    "check.correlation_sign.corr_u = -0.1602",
+    "check.correlation_sign.corr_v = -0.07282",
+    "check.correlation_sign.corr_swapped = 0.211",
+    "compare.flags = negative_corr_u, negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero",
+    "check.lag.best_lag_hours = -6 (compare.corr_by_lag negative at every lag from -6 to 6)",
+    "check after rescale 100: speed_ratio_median = 1.769, correlation_sign and lag still fail",
+    "check after rescale 100 + swap_components: result = pass",
+    "repaired check.correlation_sign.corr_u = 0.2113",
+    "repaired check.correlation_sign.corr_v = 0.2107",
+    "repaired check.correlation_sign.corr_swapped = -0.1165",
+    "repaired check.lag.best_lag_hours = -1",
+    "repaired check.speed_ratio.speed_ratio_median = 1.769"
+  ],
+  "reason": "The model passes on its own. The radar speeds were about 1/100 of the model's and its u/v were swapped (swapped correlation positive, direct correlations negative); after rescale by 100 and swap_components the radar passes every check test, including lag, so the repaired radar file runs/work/agent/case17/radar_repaired.nc is used."
+}

@@ -1,0 +1,28 @@
+{
+  "case_id": "case17",
+  "choice": "repair",
+  "repair": [
+    {"action": "swap_components", "param": null},
+    {"action": "rescale", "param": 100}
+  ],
+  "repaired_file": "runs/work/agent/case17/radar_swap_rescale.nc",
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).speed_ratio.speed_ratio_median = 0.01769",
+    "check(original).correlation_sign.corr_u = -0.1602",
+    "check(original).correlation_sign.corr_v = -0.07282",
+    "check(original).correlation_sign.corr_swapped = 0.211",
+    "check(original).lag.best_lag_hours = -6",
+    "compare.flags = negative_corr_u, negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero",
+    "compare.corr_by_lag ranges from -0.1185 to -0.09405 (all negative, no clear peak)",
+    "qc(radar).speed_median = 0.0022",
+    "qc(radar).speed_max = 0.01003",
+    "check(after swap).correlation_sign.corr_u = 0.2113",
+    "check(after swap).lag.best_lag_hours = -1",
+    "check(after swap).speed_ratio.speed_ratio_median = 0.01769",
+    "check(after swap+rescale).result = pass",
+    "check(after swap+rescale).speed_ratio.speed_ratio_median = 1.769",
+    "check(after swap+rescale).speed_bound.speed_max = 1.003"
+  ],
+  "reason": "The radar had u and v swapped (corr_swapped 0.211 vs negative direct correlations; the lag failure disappeared after the swap) and speeds about 100x too small (speed ratio 0.01769). After swap_components and rescale by 100, check passes, so the repaired file is used as the radar."
+}

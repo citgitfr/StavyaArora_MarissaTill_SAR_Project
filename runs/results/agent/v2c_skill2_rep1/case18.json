@@ -1,0 +1,27 @@
+{
+  "case_id": "case18",
+  "choice": "repair",
+  "repair": {"action": "mask_fill", "param": 100},
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (speed_bound, fill_values, correlation_sign, lag failed)",
+    "check.tests.speed_bound.speed_max = 14140.0",
+    "check.tests.fill_values.hfr_hits = 10814",
+    "qc.speed_median = 0.2285",
+    "qc.speed_p95 = 2829.0",
+    "qc.flags = [fill_values_present]",
+    "compare.corr_u = 0.001465",
+    "compare.corr_v = -0.001896",
+    "repair.n_masked = 10814",
+    "check(repaired).result = pass",
+    "check(repaired).tests.speed_bound.speed_max = 1.003",
+    "check(repaired).tests.fill_values.hfr_hits = 0",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.774",
+    "check(repaired).tests.correlation_sign.corr_u = 0.1946",
+    "check(repaired).tests.correlation_sign.corr_v = 0.2621",
+    "check(repaired).tests.correlation_sign.corr_swapped = -0.1042",
+    "check(repaired).tests.lag.best_lag_hours = -1"
+  ],
+  "reason": "The model passes on its own; the radar held 10814 fill values that broke the speed, fill, correlation and lag tests, and masking values of 100 m/s or more removed them so every check test passes. The repaired speed ratio (1.774) and correlations (0.1946, 0.2621) pass but sit away from the clean values (about 1.1, 0.5, 0.4), so a person may want to look at this case."
+}

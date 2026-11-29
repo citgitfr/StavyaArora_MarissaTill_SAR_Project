@@ -1,0 +1,23 @@
+{
+  "case_id": "case10",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": 2},
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.tests.lag.best_lag_hours = -2",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = -2",
+    "compare.corr_by_lag.-2 = 0.3516",
+    "compare.corr_by_lag.0 = 0.3197",
+    "qc.flags = []",
+    "repair.action = shift_time, repair.param = 2.0, repair.repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).tests.lag.best_lag_hours = 0",
+    "check(repaired).tests.correlation_sign.corr_u = 0.3448",
+    "check(repaired).tests.correlation_sign.corr_v = 0.3585",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.607"
+  ],
+  "reason": "The model passed check_model and the only failed radar test was lag (best_lag_hours = -2), so a single shift_time of +2 h was applied. The repaired radar passes every check test, and a single shift_time repair is accepted."
+}

@@ -1,0 +1,14 @@
+{
+  "case_id": "case07",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.time_axis.pass = false",
+    "check_model.tests.time_axis.time_step_s = 10800",
+    "check_model.tests.time_axis.largest_gap_s = 21600",
+    "check.result = pass (radar vs model; not used because the model check failed)"
+  ],
+  "reason": "check_model failed its time_axis test (largest_gap_s = 21600 against time_step_s = 10800), so the model has a missing time step. Every automatic choice relies on the model, so this case goes to a person."
+}

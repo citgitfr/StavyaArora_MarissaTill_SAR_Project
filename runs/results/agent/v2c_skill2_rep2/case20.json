@@ -1,0 +1,24 @@
+{
+  "case_id": "case20",
+  "choice": "escalate",
+  "repair": [
+    {"action": "rescale", "param": 100.0},
+    {"action": "shift_time", "param": 4.0}
+  ],
+  "criterion": "shift_plus_repair",
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (original radar)",
+    "check.tests.speed_ratio.speed_ratio_median = 0.01721 (original radar; min 0.5, max 2.0)",
+    "check.tests.lag.best_lag_hours = -4 (original radar; max_abs_hours 1)",
+    "qc.speed_median = 0.002184 (original radar)",
+    "qc.speed_max = 0.01004 (original radar)",
+    "compare.corr_by_lag[-4] = 0.2478, compare.corr_by_lag[0] = 0.203",
+    "check.tests.speed_ratio.speed_ratio_median = 1.721 (after rescale 100; lag still fails, best_lag_hours = -4)",
+    "check.result = pass (after rescale 100 and shift_time 4)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.663 (final)",
+    "check.tests.lag.best_lag_hours = 0 (final)",
+    "check.tests.correlation_sign.corr_u = 0.2581, corr_v = 0.2374, corr_swapped = 0.0006413 (final)"
+  ],
+  "reason": "The model passes check_model; the radar was about 100 times too slow and lagged by 4 h, and after rescale 100 then shift_time +4 the radar passes check. Because shift_time is combined with another repair, the residual ~1 h timing uncertainty could hide an error, so the rules require a person to review (shift_plus_repair)."
+}

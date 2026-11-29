@@ -1,0 +1,14 @@
+[
+  {
+    "action": "shift_time",
+    "param": -6.0,
+    "file": "runs/cases/case03/radar.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill2_rep2/runs/work/agent/case03/radar_shift.nc"
+  },
+  {
+    "action": "swap_components",
+    "param": null,
+    "file": "runs/work/agent/case03/radar_shift.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill2_rep2/runs/work/agent/case03/radar_shift_swap.nc"
+  }
+]

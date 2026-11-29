@@ -1,0 +1,13 @@
+{"case_id": "case06",
+ "choice": "escalate",
+ "repair": null,
+ "criterion": "model_fails",
+ "evidence": ["check_model.result = fail",
+              "check_model.tests.speed_bound.pass = false",
+              "check_model.tests.speed_bound.speed_max = 66.97",
+              "check_model.tests.speed_bound.max_m_s = 3.0",
+              "check_model.tests.units.pass = true",
+              "check_model.tests.fill_values.model_hits = 0",
+              "check_model.tests.time_axis.pass = true",
+              "check_model.tests.ocean_coverage.pass = true"],
+ "reason": "The model file fails its own speed-bound test (speed_max 66.97 m/s against a 3.0 m/s limit), so every automatic choice that relies on the model is unsafe. Per skill rule 1 this goes to a person; the radar-vs-model check was not used for the decision because it compares against the faulty model."}

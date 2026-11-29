@@ -1,0 +1,22 @@
+{
+  "case_id": "case09",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": -3},
+  "evidence": [
+    "check.result = fail (original radar)",
+    "check.tests.lag.best_lag_hours = 3",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = 3",
+    "compare.corr_by_lag.0 = 0.3014",
+    "compare.corr_by_lag.3 = 0.3585",
+    "qc.time_step_s = 3600",
+    "qc.fill_value_hits = 0",
+    "repair.out = runs/work/agent/case09/radar_shift_time.nc",
+    "check.result = pass (repaired radar)",
+    "check.tests.lag.best_lag_hours = 0 (repaired radar)",
+    "check.tests.correlation_sign.corr_u = 0.3467 (repaired radar)",
+    "check.tests.correlation_sign.corr_v = 0.3702 (repaired radar)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.524 (repaired radar)"
+  ],
+  "reason": "The only failed test on the original radar was lag (best_lag_hours = 3, limit 1), so the radar times are offset by about 3 hours. Shifting the radar time by -3 hours made every check test pass, so the repaired file is used as the radar."
+}

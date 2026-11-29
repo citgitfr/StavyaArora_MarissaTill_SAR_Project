@@ -1,0 +1,17 @@
+{
+  "case_id": "case16",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.speed_bound.pass = false",
+    "check_model.tests.speed_bound.speed_max = 66.97",
+    "check_model.tests.speed_bound.max_m_s = 3.0",
+    "check_model.tests.units.pass = true",
+    "check_model.tests.fill_values.model_hits = 0",
+    "check_model.tests.time_axis.pass = true",
+    "check_model.tests.ocean_coverage.pass = true"
+  ],
+  "reason": "The model file fails its own speed-bound test (speed_max 66.97 against a bound of 3.0 m/s), and every other choice relies on the model, so nothing automatic is safe. A person should review the model forcing before any drift forecast is run."
+}

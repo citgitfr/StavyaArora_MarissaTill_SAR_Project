@@ -1,0 +1,23 @@
+{
+  "case_id": "case03",
+  "choice": "repair",
+  "repair": [
+    {"action": "shift_time", "param": -6},
+    {"action": "swap_components", "param": null}
+  ],
+  "repaired_file": "runs/work/agent/case03/radar_shift_swap.nc",
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).correlation_sign: corr_u = 0.2186, corr_v = -0.04927, corr_swapped = 0.209, pass = false",
+    "check(original).lag: best_lag_hours = 6, max_abs_hours = 1, pass = false",
+    "compare(original).flags = negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero",
+    "qc(radar).speed_max = 1.004, fill_value_hits = 0, flags = []",
+    "check(after shift_time -6).lag: best_lag_hours = 1, pass = true",
+    "check(after shift_time -6).correlation_sign: corr_u = 0.01003, corr_v = 0.2462, corr_swapped = 0.3736, pass = false",
+    "check(after shift_time -6 + swap_components).result = pass",
+    "check(final).correlation_sign: corr_u = 0.3748, corr_v = 0.3724, corr_swapped = 0.1281",
+    "check(final).lag: best_lag_hours = -1",
+    "check(final).speed_ratio: speed_ratio_median = 1.479"
+  ],
+  "reason": "The original radar failed the lag test (best lag 6 h) and the correlation test; shifting time by -6 h fixed the lag, after which the swapped correlation (0.3736) exceeded the direct ones, so u and v were swapped. The shifted-and-swapped file passes every check test, so it is used as the radar."
+}

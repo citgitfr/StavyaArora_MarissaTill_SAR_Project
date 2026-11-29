@@ -1,0 +1,26 @@
+{
+  "case_id": "case02",
+  "choice": "escalate",
+  "repair": [
+    {"action": "flip_sign", "param": "v"},
+    {"action": "shift_time", "param": -3.0}
+  ],
+  "criterion": "shift_plus_repair",
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.correlation_sign.corr_v = -0.3062",
+    "check.correlation_sign.corr_u = 0.2641",
+    "check.lag.best_lag_hours = 6",
+    "compare.flags = [negative_corr_v, best_lag_nonzero]",
+    "after flip_sign v: check.correlation_sign.corr_v = 0.3062",
+    "after flip_sign v: check.lag.best_lag_hours = 3",
+    "after flip_sign v: compare.corr_by_lag[3] = 0.3511 (peak)",
+    "after flip_sign v + shift_time -3: check.result = pass",
+    "after flip_sign v + shift_time -3: check.lag.best_lag_hours = 0",
+    "after flip_sign v + shift_time -3: check.correlation_sign.corr_u = 0.3398",
+    "after flip_sign v + shift_time -3: check.correlation_sign.corr_v = 0.3624",
+    "after flip_sign v + shift_time -3: check.speed_ratio.speed_ratio_median = 1.517"
+  ],
+  "reason": "The radar had a flipped v component and a +3 h time offset; flip_sign v followed by shift_time -3 makes check pass. Because the repairs combine shift_time with another repair, the shift may be off by about 1 h without check seeing it, so a person should review."
+}

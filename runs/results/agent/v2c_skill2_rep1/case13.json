@@ -1,0 +1,23 @@
+{
+  "case_id": "case13",
+  "choice": "repair",
+  "repair": {"action": "flip_sign", "param": "v"},
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (correlation_sign, lag)",
+    "check.correlation_sign.corr_u = 0.3527",
+    "check.correlation_sign.corr_v = -0.3664",
+    "check.correlation_sign.corr_swapped = 0.0239",
+    "check.lag.best_lag_hours = 6",
+    "compare.flags = [negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "compare.speed_ratio_median = 1.452",
+    "qc.fill_value_hits = 0",
+    "repair.out = runs/work/agent/case13/radar_flipv.nc (repairs_used = 1)",
+    "check(repaired).result = pass",
+    "check(repaired).correlation_sign.corr_v = 0.3664",
+    "check(repaired).correlation_sign.corr_swapped = 0.127",
+    "check(repaired).lag.best_lag_hours = 1"
+  ],
+  "reason": "The radar v component was anti-correlated with the model (corr_v = -0.3664) while u was positive, which matches a v sign flip; the apparent 6 h lag went away once v was flipped. After the single flip_sign v repair, check passes on every test, including lag (best_lag_hours = 1)."
+}

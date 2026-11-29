@@ -1,0 +1,26 @@
+{
+  "case_id": "case15",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": -2},
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).tests.lag.best_lag_hours = 2",
+    "check(original).tests.lag.max_abs_hours = 1",
+    "check(original).tests.units/speed_bound/time_axis/fill_values/coverage/speed_ratio/correlation_sign.pass = true",
+    "compare(original).corr_by_lag.0 = 0.1738",
+    "compare(original).corr_by_lag.2 = 0.1863",
+    "compare(original).speed_ratio_median = 1.824",
+    "compare(original).corr_u = 0.2023",
+    "compare(original).corr_v = 0.1452",
+    "compare(original).corr_swapped = -0.1103",
+    "qc(radar).speed_max = 1.003",
+    "qc(radar).fill_value_hits = 0",
+    "repair.repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).tests.lag.best_lag_hours = 0",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.847",
+    "check(repaired).tests.correlation_sign.corr_u = 0.2168",
+    "check(repaired).tests.correlation_sign.corr_v = 0.1559"
+  ],
+  "reason": "Only the lag test failed (best_lag_hours = 2), so shift_time -2 was applied and the repaired file passes every check test. Caveat for the reviewer: the lag peak is shallow (corr 0.1738 at lag 0 vs 0.1863 at lag 2), correlations are weak and the speed ratio (1.847) is near the 2.0 limit, so the radar passes but agrees with the model less well than clean data does."
+}

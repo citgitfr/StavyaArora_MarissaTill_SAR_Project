@@ -1,0 +1,22 @@
+{
+  "case_id": "case13",
+  "choice": "repair",
+  "repair": {"action": "flip_sign", "param": "v"},
+  "evidence": [
+    "check.result = fail (original radar)",
+    "check.tests.correlation_sign.corr_u = 0.3527",
+    "check.tests.correlation_sign.corr_v = -0.3664",
+    "check.tests.correlation_sign.corr_swapped = 0.0239",
+    "check.tests.lag.best_lag_hours = 6",
+    "compare.corr_by_lag max = 0.02312 at lag 6 (all lags between -0.01468 and 0.02312)",
+    "compare.flags = [negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "qc.speed_max = 1.004, qc.fill_value_hits = 0, qc.largest_gap_s = 3600",
+    "repair.repairs_used = 1",
+    "check.result = pass (repaired radar runs/work/agent/case13/radar_repaired.nc)",
+    "check(repaired).tests.correlation_sign.corr_v = 0.3664",
+    "check(repaired).tests.correlation_sign.corr_swapped = 0.127",
+    "check(repaired).tests.lag.best_lag_hours = 1",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.452"
+  ],
+  "reason": "The radar v component was negatively correlated with the model (corr_v = -0.3664) while u matched, and the lag correlations were all near zero, consistent with a sign error on v cancelling the signal rather than a real time offset. After flip_sign on v every check test passes, including lag (best_lag_hours = 1), so the repaired radar is used."
+}

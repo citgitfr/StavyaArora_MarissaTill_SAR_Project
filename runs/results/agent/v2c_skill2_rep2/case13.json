@@ -1,0 +1,24 @@
+{
+  "case_id": "case13",
+  "choice": "repair",
+  "repair": {"action": "flip_sign", "param": "v"},
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (correlation_sign, lag)",
+    "check.correlation_sign.corr_u = 0.3527",
+    "check.correlation_sign.corr_v = -0.3664",
+    "check.correlation_sign.corr_swapped = 0.0239",
+    "check.lag.best_lag_hours = 6",
+    "compare.corr_by_lag max = 0.02312 (all lags between -0.01468 and 0.02312)",
+    "compare.flags = [negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "check.speed_ratio.speed_ratio_median = 1.452",
+    "repair flip_sign v: repairs_used = 1",
+    "check (repaired).result = pass",
+    "check (repaired).correlation_sign.corr_v = 0.3664",
+    "check (repaired).correlation_sign.corr_swapped = 0.127",
+    "check (repaired).lag.best_lag_hours = 1",
+    "compare (repaired).corr_by_lag['1'] = 0.3666"
+  ],
+  "reason": "corr_u was positive while corr_v was negative with the same magnitude, which matches a sign flip of v; the lag failure came from near-zero lag correlations that disappeared once v was flipped. After the single flip_sign v repair, check passes on every test, including lag (best_lag_hours = 1)."
+}

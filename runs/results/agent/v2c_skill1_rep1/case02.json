@@ -1,0 +1,31 @@
+{
+  "case_id": "case02",
+  "choice": "repair",
+  "repair": [
+    {"action": "flip_sign", "param": "v"},
+    {"action": "shift_time", "param": -3}
+  ],
+  "repaired_file": "runs/work/agent/case02/radar_repaired2.nc",
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).correlation_sign.corr_u = 0.2641",
+    "check(original).correlation_sign.corr_v = -0.3062",
+    "check(original).correlation_sign.corr_swapped = -0.07246",
+    "check(original).lag.best_lag_hours = 6",
+    "compare(original).flags = [negative_corr_v, best_lag_nonzero]",
+    "compare(original).corr_by_lag.0 = -0.02103",
+    "qc(radar).speed_max = 1.004",
+    "qc(radar).fill_value_hits = 0",
+    "check(after flip_sign v).result = fail",
+    "check(after flip_sign v).correlation_sign.corr_v = 0.3062",
+    "check(after flip_sign v).lag.best_lag_hours = 3",
+    "compare(after flip_sign v).corr_by_lag.0 = 0.2851",
+    "compare(after flip_sign v).corr_by_lag.3 = 0.3511",
+    "check(after shift_time -3).result = pass",
+    "check(after shift_time -3).correlation_sign.corr_u = 0.3398",
+    "check(after shift_time -3).correlation_sign.corr_v = 0.3624",
+    "check(after shift_time -3).lag.best_lag_hours = 0",
+    "check(after shift_time -3).speed_ratio.speed_ratio_median = 1.517"
+  ],
+  "reason": "The radar v component had the wrong sign (corr_v negative while corr_u positive), and once flipped the lag curve showed a clear peak at +3 h, so a -3 h time shift was applied. After both repairs every check test passes, so the repaired radar (radar_repaired2.nc) should be used."
+}

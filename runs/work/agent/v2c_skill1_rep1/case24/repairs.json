@@ -1,0 +1,8 @@
+[
+  {
+    "action": "shift_time",
+    "param": 4.0,
+    "file": "runs/cases/case24/radar.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill1_rep1/runs/work/agent/case24/radar_repaired.nc"
+  }
+]

@@ -1,0 +1,20 @@
+{"case_id": "case19",
+ "choice": "escalate",
+ "repair": null,
+ "criterion": "contradictory",
+ "evidence": [
+  "check_model.result = pass",
+  "check_model.tests.speed_bound.speed_max = 0.006697",
+  "qc(model).speed_median = 0.001434",
+  "qc(model).speed_p95 = 0.003342",
+  "qc(hfr).speed_median = 0.2154",
+  "qc(hfr).speed_p95 = 0.5325",
+  "qc(hfr).speed_max = 1.004",
+  "check.result = fail",
+  "check.tests.speed_ratio.speed_ratio_median = 161.4",
+  "check.tests.correlation_sign.corr_u = 0.2473",
+  "check.tests.correlation_sign.corr_v = 0.2476",
+  "check.tests.correlation_sign.corr_swapped = 0.01287",
+  "check.tests.lag.best_lag_hours = -1"
+ ],
+ "reason": "check fails only on speed_ratio (161.4), but the radar speeds look like ordinary surface currents (median 0.2154 m/s) while the model speeds are tiny (median 0.001434 m/s), so the fault seems to be in the model even though check_model passed. Rescaling the radar would only make it match a suspect model, and model_only would depend on that same model, so a person should look at this case."}

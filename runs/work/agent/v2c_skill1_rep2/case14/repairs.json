@@ -1,0 +1,14 @@
+[
+  {
+    "action": "rescale",
+    "param": 0.01,
+    "file": "runs/cases/case14/radar.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill1_rep2/runs/work/agent/case14/radar_rescaled.nc"
+  },
+  {
+    "action": "flip_sign",
+    "param": "v",
+    "file": "runs/work/agent/case14/radar_rescaled.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill1_rep2/runs/work/agent/case14/radar_repaired.nc"
+  }
+]

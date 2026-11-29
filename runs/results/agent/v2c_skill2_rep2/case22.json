@@ -1,0 +1,5 @@
+{"case_id": "case22", "choice": "escalate",
+ "repair": null,
+ "criterion": "model_fails",
+ "evidence": ["check_model.result = fail", "check_model.tests.ocean_coverage.pass = false", "check_model.tests.ocean_coverage.step_fraction_min = 0.0", "check_model.tests.ocean_coverage.worst_step = 2021-10-26T06:00", "check_model.tests.ocean_coverage.min_step_ocean_fraction = 0.99", "check_model.tests.ocean_coverage.ocean_cells = 2965"],
+ "reason": "The model check failed on ocean coverage: at least one model time step (worst 2021-10-26T06:00) has no valid ocean cells. Every automatic choice relies on the model, so this goes to a person."}

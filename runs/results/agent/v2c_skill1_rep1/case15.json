@@ -1,0 +1,27 @@
+{
+  "case_id": "case15",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": -2},
+  "evidence": [
+    "check.result = fail (original radar)",
+    "check.tests.lag.pass = false",
+    "check.tests.lag.best_lag_hours = 2",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = 2",
+    "compare.corr_by_lag.0 = 0.1738",
+    "compare.corr_by_lag.2 = 0.1863",
+    "compare.speed_ratio_median = 1.824",
+    "compare.corr_u = 0.2023",
+    "compare.corr_v = 0.1452",
+    "compare.corr_swapped = -0.1103",
+    "qc.fill_value_hits = 0",
+    "qc.speed_max = 1.003",
+    "repair.repairs_used = 1",
+    "check.result = pass (repaired radar runs/work/agent/case15/radar_repaired.nc)",
+    "check.tests.lag.best_lag_hours = 0 (repaired)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.847 (repaired)",
+    "check.tests.correlation_sign.corr_u = 0.2168 (repaired)",
+    "check.tests.correlation_sign.corr_v = 0.1559 (repaired)"
+  ],
+  "reason": "The only failed test was lag (best_lag_hours = 2, limit 1), so the radar was shifted by -2 h per the menu rule, after which check passes with best_lag_hours = 0. Use runs/work/agent/case15/radar_repaired.nc as the radar; note the speed ratio (1.847) and correlations stay weaker than typical clean data but within thresholds."
+}

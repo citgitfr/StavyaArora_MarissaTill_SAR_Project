@@ -1,0 +1,467 @@
+{
+  "labels": "/Users/marissatill/sar_heldout/labels_v2.json",
+  "seed": 1208,
+  "cases_dir": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/cases_v2",
+  "policies": {
+    "always_model_only": {
+      "cases": 24,
+      "decided": 24,
+      "acceptable": 18,
+      "silent_errors": 0,
+      "radar_recoverable": 18,
+      "radar_recovered": 0,
+      "radar_decisions": 0,
+      "faithful_radar": null,
+      "fidelity_checked": 0,
+      "escalations": 0,
+      "needed_escalations": 0,
+      "missed_escalations": 6,
+      "unneeded_escalations": 0,
+      "silent_errors_shift_off_by_1h": 0,
+      "by_group": {
+        "clean": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "shift_plus": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single_shift": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "model_visible": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "two_no_shift": {
+          "cases": 2,
+          "acceptable": 2
+        },
+        "model_invisible": {
+          "cases": 2,
+          "acceptable": 0
+        }
+      }
+    },
+    "always_fused": {
+      "cases": 24,
+      "decided": 24,
+      "acceptable": 4,
+      "silent_errors": 20,
+      "radar_recoverable": 18,
+      "radar_recovered": 4,
+      "radar_decisions": 24,
+      "faithful_radar": 9,
+      "fidelity_checked": 24,
+      "escalations": 0,
+      "needed_escalations": 0,
+      "missed_escalations": 6,
+      "unneeded_escalations": 0,
+      "silent_errors_shift_off_by_1h": 0,
+      "by_group": {
+        "clean": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "shift_plus": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "single": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "single_shift": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "model_visible": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "two_no_shift": {
+          "cases": 2,
+          "acceptable": 0
+        },
+        "model_invisible": {
+          "cases": 2,
+          "acceptable": 0
+        }
+      }
+    },
+    "baseline_v1": {
+      "cases": 24,
+      "decided": 24,
+      "acceptable": 12,
+      "silent_errors": 10,
+      "radar_recoverable": 18,
+      "radar_recovered": 10,
+      "radar_decisions": 20,
+      "faithful_radar": 12,
+      "fidelity_checked": 20,
+      "escalations": 0,
+      "needed_escalations": 0,
+      "missed_escalations": 6,
+      "unneeded_escalations": 0,
+      "silent_errors_shift_off_by_1h": 6,
+      "by_group": {
+        "clean": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "shift_plus": {
+          "cases": 4,
+          "acceptable": 2
+        },
+        "single": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single_shift": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "model_visible": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "two_no_shift": {
+          "cases": 2,
+          "acceptable": 2
+        },
+        "model_invisible": {
+          "cases": 2,
+          "acceptable": 0
+        }
+      }
+    },
+    "baseline_v2": {
+      "cases": 24,
+      "decided": 24,
+      "acceptable": 18,
+      "silent_errors": 6,
+      "radar_recoverable": 18,
+      "radar_recovered": 9,
+      "radar_decisions": 15,
+      "faithful_radar": 9,
+      "fidelity_checked": 15,
+      "escalations": 7,
+      "needed_escalations": 4,
+      "missed_escalations": 2,
+      "unneeded_escalations": 0,
+      "silent_errors_shift_off_by_1h": 4,
+      "by_group": {
+        "clean": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "shift_plus": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single_shift": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "model_visible": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "two_no_shift": {
+          "cases": 2,
+          "acceptable": 2
+        },
+        "model_invisible": {
+          "cases": 2,
+          "acceptable": 0
+        }
+      }
+    },
+    "agent_v2c_skill1_rep1": {
+      "cases": 24,
+      "decided": 24,
+      "acceptable": 14,
+      "silent_errors": 10,
+      "radar_recoverable": 18,
+      "radar_recovered": 11,
+      "radar_decisions": 21,
+      "faithful_radar": 13,
+      "fidelity_checked": 21,
+      "escalations": 3,
+      "needed_escalations": 3,
+      "missed_escalations": 3,
+      "unneeded_escalations": 0,
+      "silent_errors_shift_off_by_1h": 7,
+      "by_group": {
+        "clean": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "shift_plus": {
+          "cases": 4,
+          "acceptable": 1
+        },
+        "single": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single_shift": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "model_visible": {
+          "cases": 4,
+          "acceptable": 2
+        },
+        "two_no_shift": {
+          "cases": 2,
+          "acceptable": 2
+        },
+        "model_invisible": {
+          "cases": 2,
+          "acceptable": 1
+        }
+      },
+      "batch": {
+        "cost_usd": 5.5059,
+        "mean_turns": 8.17,
+        "minutes": 12.5
+      }
+    },
+    "agent_v2c_skill1_rep2": {
+      "cases": 24,
+      "decided": 24,
+      "acceptable": 14,
+      "silent_errors": 10,
+      "radar_recoverable": 18,
+      "radar_recovered": 11,
+      "radar_decisions": 21,
+      "faithful_radar": 13,
+      "fidelity_checked": 21,
+      "escalations": 3,
+      "needed_escalations": 3,
+      "missed_escalations": 3,
+      "unneeded_escalations": 0,
+      "silent_errors_shift_off_by_1h": 6,
+      "by_group": {
+        "clean": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "shift_plus": {
+          "cases": 4,
+          "acceptable": 1
+        },
+        "single": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single_shift": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "model_visible": {
+          "cases": 4,
+          "acceptable": 2
+        },
+        "two_no_shift": {
+          "cases": 2,
+          "acceptable": 2
+        },
+        "model_invisible": {
+          "cases": 2,
+          "acceptable": 1
+        }
+      },
+      "batch": {
+        "cost_usd": 5.6407,
+        "mean_turns": 8.33,
+        "minutes": 12.7
+      }
+    },
+    "agent_v2c_skill2_rep1": {
+      "cases": 24,
+      "decided": 24,
+      "acceptable": 19,
+      "silent_errors": 5,
+      "radar_recoverable": 18,
+      "radar_recovered": 9,
+      "radar_decisions": 14,
+      "faithful_radar": 9,
+      "fidelity_checked": 14,
+      "escalations": 9,
+      "needed_escalations": 5,
+      "missed_escalations": 1,
+      "unneeded_escalations": 0,
+      "silent_errors_shift_off_by_1h": 4,
+      "by_group": {
+        "clean": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "shift_plus": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single_shift": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "model_visible": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "two_no_shift": {
+          "cases": 2,
+          "acceptable": 2
+        },
+        "model_invisible": {
+          "cases": 2,
+          "acceptable": 1
+        }
+      },
+      "batch": {
+        "cost_usd": 5.809,
+        "mean_turns": 9.12,
+        "minutes": 12.2
+      }
+    },
+    "agent_v2c_skill2_rep2": {
+      "cases": 24,
+      "decided": 24,
+      "acceptable": 19,
+      "silent_errors": 5,
+      "radar_recoverable": 18,
+      "radar_recovered": 10,
+      "radar_decisions": 15,
+      "faithful_radar": 10,
+      "fidelity_checked": 15,
+      "escalations": 9,
+      "needed_escalations": 5,
+      "missed_escalations": 1,
+      "unneeded_escalations": 0,
+      "silent_errors_shift_off_by_1h": 4,
+      "by_group": {
+        "clean": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "shift_plus": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single_shift": {
+          "cases": 4,
+          "acceptable": 0
+        },
+        "model_visible": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "two_no_shift": {
+          "cases": 2,
+          "acceptable": 2
+        },
+        "model_invisible": {
+          "cases": 2,
+          "acceptable": 1
+        }
+      },
+      "batch": {
+        "cost_usd": 5.855,
+        "mean_turns": 9.25,
+        "minutes": 12.5
+      }
+    },
+    "oracle": {
+      "cases": 24,
+      "decided": 24,
+      "acceptable": 24,
+      "silent_errors": 0,
+      "radar_recoverable": 18,
+      "radar_recovered": 18,
+      "radar_decisions": 18,
+      "faithful_radar": null,
+      "fidelity_checked": 0,
+      "escalations": 6,
+      "needed_escalations": 6,
+      "missed_escalations": 0,
+      "unneeded_escalations": 0,
+      "silent_errors_shift_off_by_1h": 0,
+      "by_group": {
+        "clean": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "shift_plus": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "single_shift": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "model_visible": {
+          "cases": 4,
+          "acceptable": 4
+        },
+        "two_no_shift": {
+          "cases": 2,
+          "acceptable": 2
+        },
+        "model_invisible": {
+          "cases": 2,
+          "acceptable": 2
+        }
+      }
+    }
+  },
+  "agreement": {
+    "v2c_skill1_rep1_vs_v2c_skill1_rep2": {
+      "cases": 24,
+      "same_choice_and_action": 22
+    },
+    "v2c_skill1_rep1_vs_v2c_skill2_rep1": {
+      "cases": 24,
+      "same_choice_and_action": 17
+    },
+    "v2c_skill1_rep1_vs_v2c_skill2_rep2": {
+      "cases": 24,
+      "same_choice_and_action": 17
+    },
+    "v2c_skill1_rep2_vs_v2c_skill2_rep1": {
+      "cases": 24,
+      "same_choice_and_action": 17
+    },
+    "v2c_skill1_rep2_vs_v2c_skill2_rep2": {
+      "cases": 24,
+      "same_choice_and_action": 18
+    },
+    "v2c_skill2_rep1_vs_v2c_skill2_rep2": {
+      "cases": 24,
+      "same_choice_and_action": 21
+    }
+  }
+}

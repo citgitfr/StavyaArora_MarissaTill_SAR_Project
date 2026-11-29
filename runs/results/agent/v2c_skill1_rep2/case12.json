@@ -1,0 +1,28 @@
+{
+  "case_id": "case12",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "shift_time", "param": -3}
+  ],
+  "repaired_file": "runs/work/agent/case12/radar_repaired.nc",
+  "evidence": [
+    "check(original).result = fail (speed_bound, speed_ratio, lag failed)",
+    "check(original).speed_bound.speed_max = 100.4",
+    "check(original).speed_ratio.speed_ratio_median = 153.0",
+    "qc(radar).speed_median = 23.19",
+    "qc(radar).units_normalized = m s-1",
+    "compare.best_lag_hours = 3",
+    "compare.corr_by_lag.3 = 0.3529",
+    "compare.corr_by_lag.0 = 0.2971",
+    "check(after rescale).speed_ratio.speed_ratio_median = 1.53",
+    "check(after rescale).lag.best_lag_hours = 3",
+    "check(after rescale + shift_time).result = pass",
+    "check(final).speed_ratio.speed_ratio_median = 1.591",
+    "check(final).correlation_sign.corr_u = 0.3442",
+    "check(final).correlation_sign.corr_v = 0.3616",
+    "check(final).correlation_sign.corr_swapped = 0.1002",
+    "check(final).lag.best_lag_hours = 0"
+  ],
+  "reason": "Radar speeds were about 100 times too large (median 23.19 labelled m s-1, consistent with cm/s values) and the radar lagged the model by 3 hours. After rescale 0.01 and shift_time -3, check passes, so the repaired radar file should be used."
+}

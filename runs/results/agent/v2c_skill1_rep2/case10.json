@@ -1,0 +1,24 @@
+{
+  "case_id": "case10",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": 2},
+  "evidence": [
+    "check.result = fail (original radar)",
+    "check.tests.lag.pass = false",
+    "check.tests.lag.best_lag_hours = -2",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = -2",
+    "compare.corr_by_lag[-2] = 0.3516",
+    "compare.corr_by_lag[0] = 0.3197",
+    "check.tests.speed_ratio.speed_ratio_median = 1.627 (pass)",
+    "check.tests.correlation_sign.corr_swapped = 0.09691 (pass)",
+    "repair.repairs_used = 1",
+    "check (repaired).result = pass",
+    "check (repaired).tests.lag.best_lag_hours = 0",
+    "check (repaired).tests.correlation_sign.corr_u = 0.3448",
+    "check (repaired).tests.correlation_sign.corr_v = 0.3585",
+    "check (repaired).tests.speed_ratio.speed_ratio_median = 1.607",
+    "repaired file = runs/work/agent/case10/radar_repaired.nc"
+  ],
+  "reason": "Only the lag test failed: the radar best matches the model at a -2 h lag, beyond the 1 h limit, while every other test passed. Shifting the radar time by +2 h brought the best lag to 0 and check now passes, so the repaired radar should be used."
+}

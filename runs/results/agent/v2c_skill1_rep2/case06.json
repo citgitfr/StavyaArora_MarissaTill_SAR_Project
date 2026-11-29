@@ -1,0 +1,17 @@
+{"case_id": "case06",
+ "choice": "escalate",
+ "repair": null,
+ "evidence": [
+  "check.result = fail",
+  "check.tests.speed_ratio.speed_ratio_median = 0.01498 (min 0.5, max 2.0)",
+  "check.tests.correlation_sign.corr_v = -0.3213",
+  "check.tests.lag.best_lag_hours = 6 (max_abs_hours 1)",
+  "check.tests.speed_bound.max_m_s = 3.0",
+  "qc(radar).speed_median = 0.2236",
+  "qc(radar).speed_max = 1.004",
+  "qc(model).speed_median = 14.34",
+  "qc(model).speed_p95 = 33.42",
+  "qc(model).speed_max = 66.97",
+  "compare.corr_by_lag values all between -0.01294 and 0.0005164"
+ ],
+ "reason": "The radar speeds look physical (qc median 0.2236, max 1.004 m/s) while the model file's speeds (median 14.34, max 66.97 m/s) are far above the 3.0 m/s speed bound, so the failure is in the model, which the radar-only repair menu cannot fix and which makes model_only unsafe. The model fault plus the contradictory sign and lag signals mean a person should inspect the model forcing before any drift forecast."}

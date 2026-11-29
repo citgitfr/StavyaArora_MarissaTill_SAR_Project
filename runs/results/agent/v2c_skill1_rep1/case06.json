@@ -1,0 +1,21 @@
+{
+  "case_id": "case06",
+  "choice": "escalate",
+  "repair": null,
+  "evidence": [
+    "check.result = fail",
+    "check.tests.speed_ratio.speed_ratio_median = 0.01498",
+    "check.tests.correlation_sign.corr_v = -0.3213",
+    "check.tests.lag.best_lag_hours = 6",
+    "check.tests.speed_bound.speed_max = 1.004",
+    "qc(radar).speed_median = 0.2236",
+    "qc(radar).speed_max = 1.004",
+    "qc(model).units_normalized = m s-1",
+    "qc(model).speed_median = 14.34",
+    "qc(model).speed_p95 = 33.42",
+    "qc(model).speed_max = 66.97",
+    "compare.corr_by_lag.6 = 0.0005164",
+    "compare.corr_by_lag.0 = -0.002997"
+  ],
+  "reason": "The radar looks physically plausible (speed_max 1.004 m/s, within the 3.0 bound), but the model file reports m/s currents with median 14.34 and max 66.97, which is not a real ocean current, so the failed ratio, sign and lag tests point to a faulty model file rather than a radar fault the repair menu can fix. Since model_only would rely on that same broken model and repairing the radar to match it would be wrong, a person needs to check the model forcing."
+}

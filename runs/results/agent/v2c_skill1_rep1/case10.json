@@ -1,0 +1,26 @@
+{
+  "case_id": "case10",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": 2},
+  "repaired_file": "runs/work/agent/case10/radar_repaired.nc",
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).tests.lag.pass = false",
+    "check(original).tests.lag.best_lag_hours = -2",
+    "check(original).tests.lag.max_abs_hours = 1",
+    "check(original): units, speed_bound, time_axis, fill_values, coverage, speed_ratio, correlation_sign all pass",
+    "compare.best_lag_hours = -2",
+    "compare.corr_by_lag.-2 = 0.3516",
+    "compare.corr_by_lag.0 = 0.3197",
+    "compare.speed_ratio_median = 1.627",
+    "qc(radar).fill_value_hits = 0",
+    "qc(radar).speed_max = 1.004",
+    "repair.repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).tests.lag.best_lag_hours = 0",
+    "check(repaired).tests.correlation_sign.corr_u = 0.3448",
+    "check(repaired).tests.correlation_sign.corr_v = 0.3585",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 1.607"
+  ],
+  "reason": "Only the lag test failed, with best_lag_hours = -2 and correlation peaking at that lag, which points to a radar time offset. Shifting the radar time by +2 h (shift_time --param 2, per the menu rule) made check pass on every test, so the repaired radar is used."
+}

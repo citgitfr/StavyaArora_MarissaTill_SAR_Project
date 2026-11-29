@@ -1,0 +1,24 @@
+{
+  "case_id": "case12",
+  "choice": "escalate",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "shift_time", "param": -3}
+  ],
+  "criterion": "shift_plus_repair",
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (original radar)",
+    "check.tests.speed_bound.speed_max = 100.4",
+    "check.tests.speed_ratio.speed_ratio_median = 153.0",
+    "check.tests.lag.best_lag_hours = 3",
+    "qc.speed_median = 23.19",
+    "compare.best_lag_hours = 3",
+    "check (after rescale 0.01).tests.speed_ratio.speed_ratio_median = 1.53",
+    "check (after rescale 0.01).tests.lag.best_lag_hours = 3",
+    "check (after rescale 0.01 + shift_time -3).result = pass",
+    "check (after rescale 0.01 + shift_time -3).tests.lag.best_lag_hours = 0",
+    "check (after rescale 0.01 + shift_time -3).tests.speed_ratio.speed_ratio_median = 1.591"
+  ],
+  "reason": "Radar speeds were about 100x too large (speed ratio 153.0, consistent with cm/s labelled m/s) and lagged by 3 h; rescale 0.01 plus shift_time -3 makes check pass. Because shift_time is combined with another repair, a residual ~1 h offset could pass check unseen, so a person should review."
+}

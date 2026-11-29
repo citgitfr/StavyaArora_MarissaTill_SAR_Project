@@ -1,0 +1,14 @@
+{"case_id": "case16",
+ "choice": "escalate",
+ "repair": null,
+ "evidence": [
+  "check.result = fail",
+  "check.tests.speed_ratio.speed_ratio_median = 0.01717 (min 0.5, max 2.0)",
+  "check.tests.speed_bound.speed_max = 1.004 (radar; max_m_s 3.0)",
+  "check.tests.correlation_sign.corr_u = 0.2392, corr_v = 0.2523, corr_swapped = -0.02292 (pass)",
+  "check.tests.lag.best_lag_hours = -1 (pass)",
+  "qc(radar).units_normalized = m s-1, speed_median = 0.2193, speed_p95 = 0.5315, speed_max = 1.004",
+  "qc(model).units_attr = m/s, speed_median = 14.34, speed_p95 = 33.42, speed_max = 66.97, flags = []",
+  "compare.speed_ratio_median = 0.01717, bias_v = 6.634, rms_v = 12.03"
+ ],
+ "reason": "The only failed test is speed_ratio, and qc shows the radar speeds are ordinary (median 0.2193 m s-1) while the model file labelled m/s has median 14.34 and max 66.97, so the fault appears to be in the model file, which the repair menu cannot fix and which makes model_only unsafe. Rescaling the radar to match would corrupt good data, so a person should inspect the model file."}

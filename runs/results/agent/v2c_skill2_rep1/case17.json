@@ -1,0 +1,24 @@
+{
+  "case_id": "case17",
+  "choice": "model_only",
+  "repair": null,
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.tests.speed_ratio.speed_ratio_median = 0.01769",
+    "check.tests.correlation_sign.corr_u = -0.1602",
+    "check.tests.correlation_sign.corr_v = -0.07282",
+    "check.tests.correlation_sign.corr_swapped = 0.211",
+    "check.tests.lag.best_lag_hours = -6",
+    "qc.speed_median = 0.0022",
+    "qc.speed_max = 0.01003",
+    "compare.flags = [negative_corr_u, negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "repair swap_components -> check(radar_swap.nc).result = fail",
+    "check(radar_swap.nc).tests.correlation_sign.corr_u = 0.2113",
+    "check(radar_swap.nc).tests.correlation_sign.corr_v = 0.2107",
+    "check(radar_swap.nc).tests.lag.best_lag_hours = -1",
+    "check(radar_swap.nc).tests.speed_ratio.speed_ratio_median = 0.01769"
+  ],
+  "reason": "Swapping u and v fixed the correlation and lag tests, but the radar/model speed ratio is still 0.01769 and no tool output gives a rescale factor, so a second repair would rest on an estimated number. The model passed check_model, so model_only loses only the radar and is safe."
+}

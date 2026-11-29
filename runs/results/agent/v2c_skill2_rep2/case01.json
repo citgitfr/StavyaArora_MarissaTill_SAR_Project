@@ -1,0 +1,17 @@
+{"case_id": "case01",
+ "choice": "fused",
+ "repair": null,
+ "criterion": null,
+ "evidence": [
+  "check_model.result = pass",
+  "check_model.tests.speed_bound.speed_max = 0.6697",
+  "check_model.tests.ocean_coverage.step_fraction_min = 1.0",
+  "check.result = pass",
+  "check.tests.speed_ratio.speed_ratio_median = 1.736",
+  "check.tests.correlation_sign.corr_u = 0.2317",
+  "check.tests.correlation_sign.corr_v = 0.2587",
+  "check.tests.correlation_sign.corr_swapped = -0.02997",
+  "check.tests.lag.best_lag_hours = -1",
+  "check.tests.coverage.good_hours_fraction = 1.0"
+ ],
+ "reason": "check_model passed and check on the radar against the model passed every test, so step 2 of the skill gives fused. The speed ratio (1.736) and correlations (0.2317, 0.2587) are inside the frozen thresholds but further from typical clean values than usual, which is noted for the reviewer."}

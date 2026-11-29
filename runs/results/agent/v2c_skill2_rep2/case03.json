@@ -1,0 +1,28 @@
+{
+  "case_id": "case03",
+  "choice": "escalate",
+  "repair": [
+    {"action": "shift_time", "param": -6},
+    {"action": "swap_components", "param": null}
+  ],
+  "criterion": "shift_plus_repair",
+  "evidence": [
+    "check_model.result = pass",
+    "check(original).result = fail",
+    "check(original).tests.lag.best_lag_hours = 6",
+    "check(original).tests.correlation_sign.corr_u = 0.2186",
+    "check(original).tests.correlation_sign.corr_v = -0.04927",
+    "check(original).tests.correlation_sign.corr_swapped = 0.209",
+    "check(after shift_time -6).tests.lag.best_lag_hours = 1",
+    "check(after shift_time -6).tests.correlation_sign.corr_u = 0.01003",
+    "check(after shift_time -6).tests.correlation_sign.corr_v = 0.2462",
+    "check(after shift_time -6).tests.correlation_sign.corr_swapped = 0.3736",
+    "compare(after shift_time -6).flags = [swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "check(after shift_time + swap_components).result = pass",
+    "check(after shift_time + swap_components).tests.correlation_sign.corr_u = 0.3748",
+    "check(after shift_time + swap_components).tests.correlation_sign.corr_v = 0.3724",
+    "check(after shift_time + swap_components).tests.lag.best_lag_hours = -1",
+    "check(after shift_time + swap_components).tests.speed_ratio.speed_ratio_median = 1.479"
+  ],
+  "reason": "The radar passed check only after two repairs, a 6 h time shift and a swap of u and v, and the model passed check_model. The rules escalate any shift_time combined with another repair, because the shift can be off by about 1 h without check seeing it."
+}

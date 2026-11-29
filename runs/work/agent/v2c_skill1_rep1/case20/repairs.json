@@ -1,0 +1,14 @@
+[
+  {
+    "action": "rescale",
+    "param": 100.0,
+    "file": "runs/cases/case20/radar.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill1_rep1/runs/work/agent/case20/radar_rescaled.nc"
+  },
+  {
+    "action": "shift_time",
+    "param": 4.0,
+    "file": "runs/work/agent/case20/radar_rescaled.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill1_rep1/runs/work/agent/case20/radar_repaired.nc"
+  }
+]

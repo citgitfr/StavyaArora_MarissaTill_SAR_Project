@@ -1,0 +1,27 @@
+{
+  "case_id": "case03",
+  "choice": "repair",
+  "repair": [
+    {"action": "swap_components", "param": null},
+    {"action": "shift_time", "param": -5}
+  ],
+  "repaired_file": "runs/work/agent/case03/radar_swap_shift.nc",
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).correlation_sign.corr_u = 0.2186",
+    "check(original).correlation_sign.corr_v = -0.04927",
+    "check(original).correlation_sign.corr_swapped = 0.209",
+    "check(original).lag.best_lag_hours = 6",
+    "compare(original).flags = [negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "check(swapped).correlation_sign.pass = true (corr_u = 0.1893, corr_v = 0.2287, corr_swapped = 0.08467)",
+    "check(swapped).lag.best_lag_hours = 5",
+    "compare(swapped).corr_by_lag: 5 = 0.3801 (peak), 0 = 0.209, 6 = 0.3736",
+    "check(swapped+shifted).result = pass",
+    "check(swapped+shifted).correlation_sign.corr_u = 0.3743",
+    "check(swapped+shifted).correlation_sign.corr_v = 0.3858",
+    "check(swapped+shifted).correlation_sign.corr_swapped = 0.1249",
+    "check(swapped+shifted).lag.best_lag_hours = 0",
+    "check(swapped+shifted).speed_ratio.speed_ratio_median = 1.471"
+  ],
+  "reason": "The radar failed the correlation and lag tests: corr_v was negative and the swapped correlation beat the direct one, so u and v were swapped, after which a clear 5-hour lag peak remained and was removed with shift_time -5. The twice-repaired file passes every check test, so it is used as the radar forcing."
+}

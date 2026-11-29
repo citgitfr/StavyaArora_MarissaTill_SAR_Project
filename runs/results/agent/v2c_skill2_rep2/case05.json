@@ -1,0 +1,19 @@
+{
+  "case_id": "case05",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": -5},
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (original radar)",
+    "check.tests.lag.best_lag_hours = 5 (max_abs_hours = 1), the only failed test",
+    "compare.best_lag_hours = 5",
+    "compare.corr_by_lag[0] = 0.2158, compare.corr_by_lag[5] = 0.3558",
+    "repair.action = shift_time, repair.param = -5.0, repair.repairs_used = 1",
+    "check.result = pass (repaired radar)",
+    "check.tests.lag.best_lag_hours = 0 (repaired radar)",
+    "check.tests.correlation_sign.corr_u = 0.3445, corr_v = 0.3671, corr_swapped = 0.1082 (repaired radar)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.561 (repaired radar, bounds 0.5-2.0)"
+  ],
+  "reason": "The model passes check_model, and the radar failed only the lag test with best_lag_hours = 5, which matches a radar time offset. A single shift_time of -5 h makes check pass (best_lag_hours = 0), and a single shift_time repair is accepted under the v2 rules."
+}

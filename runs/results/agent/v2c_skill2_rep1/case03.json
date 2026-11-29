@@ -1,0 +1,27 @@
+{
+  "case_id": "case03",
+  "choice": "escalate",
+  "repair": [
+    {"action": "swap_components", "param": null},
+    {"action": "shift_time", "param": -5}
+  ],
+  "criterion": "shift_plus_repair",
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (original radar)",
+    "check.tests.correlation_sign.corr_u = 0.2186",
+    "check.tests.correlation_sign.corr_v = -0.04927",
+    "check.tests.correlation_sign.corr_swapped = 0.209",
+    "check.tests.lag.best_lag_hours = 6",
+    "compare.flags = [negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "check(after swap_components).tests.correlation_sign.corr_u = 0.1893",
+    "check(after swap_components).tests.correlation_sign.corr_v = 0.2287",
+    "check(after swap_components).tests.lag.best_lag_hours = 5",
+    "compare(after swap_components).corr_by_lag.5 = 0.3801",
+    "check(after swap_components + shift_time -5).result = pass",
+    "check(after swap_components + shift_time -5).tests.correlation_sign.corr_u = 0.3743",
+    "check(after swap_components + shift_time -5).tests.correlation_sign.corr_v = 0.3858",
+    "check(after swap_components + shift_time -5).tests.lag.best_lag_hours = 0"
+  ],
+  "reason": "The radar had swapped u/v components and a 5 h time offset; after swap_components and shift_time -5 the check passes. Because a time shift was combined with another repair, the shift may be off by about 1 h unseen, so a person must review it."
+}

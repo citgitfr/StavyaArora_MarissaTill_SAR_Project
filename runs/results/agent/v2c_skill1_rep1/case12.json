@@ -1,0 +1,24 @@
+{
+  "case_id": "case12",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "shift_time", "param": -3}
+  ],
+  "repaired_file": "runs/work/agent/case12/radar_repaired.nc",
+  "evidence": [
+    "check(original).result = fail (speed_bound, speed_ratio, lag failed)",
+    "check(original).speed_bound.speed_max = 100.4",
+    "check(original).speed_ratio.speed_ratio_median = 153.0",
+    "qc(radar).speed_median = 23.19",
+    "compare.best_lag_hours = 3",
+    "check(after rescale 0.01).speed_ratio.speed_ratio_median = 1.53",
+    "check(after rescale 0.01).lag.best_lag_hours = 3",
+    "check(after rescale + shift_time -3).result = pass",
+    "check(final).speed_ratio.speed_ratio_median = 1.591",
+    "check(final).correlation_sign.corr_u = 0.3442",
+    "check(final).correlation_sign.corr_v = 0.3616",
+    "check(final).lag.best_lag_hours = 0"
+  ],
+  "reason": "Radar speeds were about 100 times too large (likely cm/s labelled m/s) and lagged the model by 3 h, so the radar was rescaled by 0.01 and then shifted by -3 h. After both repairs every check test passes, so the forecast should use the repaired radar file."
+}

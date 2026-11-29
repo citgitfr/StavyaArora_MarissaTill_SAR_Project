@@ -1,0 +1,8 @@
+[
+  {
+    "action": "flip_sign",
+    "param": "v",
+    "file": "runs/cases/case13/radar.nc",
+    "out": "/Users/marissatill/sar_eval/v2c_skill2_rep1/runs/work/agent/case13/radar_flipv.nc"
+  }
+]

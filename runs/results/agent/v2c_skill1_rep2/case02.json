@@ -1,0 +1,29 @@
+{
+  "case_id": "case02",
+  "choice": "repair",
+  "repair": [
+    {"action": "flip_sign", "param": "v"},
+    {"action": "shift_time", "param": -3}
+  ],
+  "repaired_file": "runs/work/agent/case02/radar_repaired2.nc",
+  "evidence": [
+    "check(original).result = fail",
+    "check(original).correlation_sign.corr_u = 0.2641",
+    "check(original).correlation_sign.corr_v = -0.3062",
+    "check(original).correlation_sign.corr_swapped = -0.07246",
+    "check(original).lag.best_lag_hours = 6",
+    "compare(original).flags = [negative_corr_v, best_lag_nonzero]",
+    "qc(original radar).flags = []",
+    "check(after flip_sign v).correlation_sign.corr_v = 0.3062",
+    "check(after flip_sign v).lag.best_lag_hours = 3",
+    "compare(after flip_sign v).corr_by_lag.0 = 0.2851",
+    "compare(after flip_sign v).corr_by_lag.3 = 0.3511",
+    "check(after flip_sign v + shift_time -3).result = pass",
+    "check(final).correlation_sign.corr_u = 0.3398",
+    "check(final).correlation_sign.corr_v = 0.3624",
+    "check(final).correlation_sign.corr_swapped = 0.08324",
+    "check(final).lag.best_lag_hours = 0",
+    "check(final).speed_ratio.speed_ratio_median = 1.517"
+  ],
+  "reason": "The radar v component had the wrong sign (corr_v = -0.3062), and once that was flipped the radar lagged the model by 3 hours (corr_by_lag peak 0.3511 at +3). After flip_sign v and then shift_time -3, check passes, so the repaired file runs/work/agent/case02/radar_repaired2.nc should be used as the radar forcing."
+}

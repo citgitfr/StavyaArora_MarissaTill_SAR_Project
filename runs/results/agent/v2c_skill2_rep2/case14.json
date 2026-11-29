@@ -1,0 +1,24 @@
+{
+  "case_id": "case14",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "flip_sign", "param": "v"}
+  ],
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (original radar)",
+    "check.tests.speed_bound.speed_max = 100.4",
+    "check.tests.speed_ratio.speed_ratio_median = 149.4",
+    "qc.speed_median = 22.8",
+    "check.tests.correlation_sign.corr_u = 0.337",
+    "check.tests.correlation_sign.corr_v = -0.3691",
+    "compare.flags = [negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "check.tests.lag.best_lag_hours = 6 (original radar)",
+    "after rescale 0.01: check.tests.speed_ratio.speed_ratio_median = 1.494, speed_max = 1.004, corr_v = -0.3691",
+    "after flip_sign v: check.result = pass, corr_u = 0.337, corr_v = 0.3691, corr_swapped = 0.1197, best_lag_hours = 1",
+    "repaired file = runs/work/agent/case14/radar_rescaled_flipv.nc"
+  ],
+  "reason": "Radar speeds were about 100x too large (speed ratio 149.4) and v was sign-flipped (corr_v = -0.3691 while corr_u = 0.337), so rescale 0.01 then flip_sign v were applied. The repaired file passes check (lag now 1 h, within limit) and no shift_time was used, so the repaired radar is accepted."
+}
