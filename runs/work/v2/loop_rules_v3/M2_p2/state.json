@@ -1,0 +1,19 @@
+{
+  "scenario": "M2",
+  "period": 2,
+  "t0": "2021-10-24 09:00:00",
+  "period_h": 6,
+  "t_start": "2021-10-24 15:00:00",
+  "t_end": "2021-10-24 21:00:00",
+  "history": [
+    {
+      "period": 1,
+      "t_start": "2021-10-24 09:00:00",
+      "t_end": "2021-10-24 15:00:00",
+      "choice": "fused",
+      "repair": null,
+      "reforecast": false,
+      "radar_file": "runs/cases_loop_v3/M2_p1/radar.nc"
+    }
+  ]
+}

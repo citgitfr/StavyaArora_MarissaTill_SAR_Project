@@ -1,0 +1,18 @@
+{
+  "case_id": "M6_p4",
+  "choice": "repair",
+  "repair": {
+    "action": "swap_components",
+    "param": null
+  },
+  "evidence": [
+    "check.result = fail",
+    "check.tests.correlation_sign.corr_u = 0.1031",
+    "check.tests.correlation_sign.corr_v = 0.1509",
+    "check.tests.correlation_sign.corr_swapped = 0.3595",
+    "check.tests.correlation_sign.min = 0.1",
+    "repair1.rule = correlation_sign -> swap_components",
+    "check(repair1).result = pass"
+  ],
+  "reason": "check passes after 1 repair(s) chosen by the rule table."
+}
