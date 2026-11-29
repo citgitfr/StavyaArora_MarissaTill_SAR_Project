@@ -1,0 +1,45 @@
+{
+  "hours": 24,
+  "every_h": 6,
+  "K": 10.0,
+  "particles": 100,
+  "forcing": "hard_switch blend",
+  "windows": 39,
+  "by_shift": {
+    "-2": {
+      "n": 39,
+      "mean_miss_km_24h": 19.237,
+      "mean_vs_clean_km_24h": 1.498,
+      "p90_vs_clean_km_24h": 2.299,
+      "max_vs_clean_km_24h": 11.774
+    },
+    "-1": {
+      "n": 39,
+      "mean_miss_km_24h": 19.26,
+      "mean_vs_clean_km_24h": 0.828,
+      "p90_vs_clean_km_24h": 1.195,
+      "max_vs_clean_km_24h": 7.712
+    },
+    "0": {
+      "n": 39,
+      "mean_miss_km_24h": 19.383,
+      "mean_vs_clean_km_24h": 0.0,
+      "p90_vs_clean_km_24h": 0.0,
+      "max_vs_clean_km_24h": 0.0
+    },
+    "1": {
+      "n": 39,
+      "mean_miss_km_24h": 19.424,
+      "mean_vs_clean_km_24h": 0.744,
+      "p90_vs_clean_km_24h": 1.38,
+      "max_vs_clean_km_24h": 2.197
+    },
+    "2": {
+      "n": 39,
+      "mean_miss_km_24h": 19.47,
+      "mean_vs_clean_km_24h": 1.519,
+      "p90_vs_clean_km_24h": 2.825,
+      "max_vs_clean_km_24h": 4.157
+    }
+  }
+}
