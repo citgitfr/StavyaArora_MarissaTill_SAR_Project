@@ -3,6 +3,44 @@ Team: Stavya Arora, Marissa Till | REPO: https://github.com/citgitfr/StavyaArora
 
 Add a dated entry every work session. Include failures.
 
+## 2026-11-28 (final project start, core 4, branch claude/final)
+
+**Done**
+- Plan agreed with the owners: core 4 (v2 skill and rule table) first, then core 1 (agent judgement inside the
+  loop). Frozen v1 files unchanged (forcing_tools.py SHA 7afe6b2f...); everything v2 is in new files.
+- Lag study, clean data only: scripts/clean_lag_windows.py (best lag per 72 h clean window) and scripts/shift_cost.py
+  (forecast cost of a leftover offset, 39 24 h forecasts along the October drifter).
+- v2 (owner decision: route compound shifts to a person instead of correcting the lag):
+  .claude/skills/forcing-tools-v2/ (SKILL.md; forcing_tools_v2.py = v1 commands + check_model),
+  configs/thresholds_v2.yaml (model.min_step_ocean_fraction 0.99, from the clean HYCOM files), src/baseline_v2.py
+  (v1 rule table + escalate on check_model failure or shift_time with another repair). Tests: test_forcing_tools_v2.py
+  (12), test_baseline_v2.py (10). Settings/PERMISSIONS allow the v2 tool and skill (owner-approved); --v2 flag in
+  run_agent_batch.py and make_eval_workspace.py.
+- Fresh cases: src/make_cases_v2.py (24 cases, 72 h October slices, seed 1208, owner-approved groups incl. 6 broken
+  models, 2 of them invisible to check_model), committed before generation; key at ~/sar_heldout/labels_v2.json.
+  src/score_v2.py (score.py rules + per-case clean window, needed/missed/unneeded escalations, shift off by 1 h).
+  scripts/clean_check_windows.py chose the window range. Rule tables v1 and v2 decided all 24 (not yet scored).
+- Agent runs started: v2c_skill1_rep1/rep2 (v1 skill), v2c_skill2_rep1/rep2 (v2 skill).
+
+**Found**
+- The time-shift bias cannot be fixed with a constant: on clean October radar the best lag drifts from -1 to +2 h
+  across 72 h windows (13x 0, 10x -1, 10x +1, 1x +2; August -1). The correlation curve is flat near its peak (lag 0 up
+  to 0.018 below the best), so 72 h of radar pins an offset only to about +-1-2 h.
+- A leftover 1 h offset moves the 24 h forecast 0.74 km (+1 h) / 0.83 km (-1 h) on average and leaves the mean miss
+  vs the drifter unchanged (19.4 km); one window (2021-10-20 06:00) moved 7.7 km.
+- Every clean 72 h window ending before 2021-10-24 00:00 fails the frozen check (speed ratio 2.0-2.5); every one
+  ending 2021-10-24 00:00 to 10-28 12:00 passes. The loop's case21 false alarm sits in the failing stretch.
+- check_model fails only harder case07 (broken model) among all 68 existing cases. On the known loop deliveries v2
+  differs from v1 on case17 (v1 silent error) and case06 (v1 correct); both escalate (mechanics check, not a test).
+
+**Failures / problems**
+- The fixed-reference lag fix agreed first did not survive the clean-data check (see Found); replaced by routing.
+- A "model covers the radar's times" test in check_model fired on every radar time-shift case; removed (v1 check's
+  time_axis already covers it).
+- shift_cost.py first failed: a -1/-2 h shifted radar started before the model; it now trims to the original period.
+- A throwaway-seed dry run showed single shifts come back 1 h off (both rule tables); the key stays strict and
+  score_v2.py reports those separately.
+
 ## 2026-11-26 (Lab 4, core 2 and 3, branch claude/lab4)
 
 **Done**
