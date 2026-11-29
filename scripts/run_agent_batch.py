@@ -37,6 +37,7 @@ TIMEOUT_S = 900
 PROMPT = ("Evaluation run. Use the forcing-tools skill to decide runs/cases/{case}. Write any repaired file under "
           "runs/work/agent/{case}/ and the decision to runs/results/agent/{case}.json. The output folders already "
           "exist. Do not edit memory. Do not commit.")
+PROMPT_V2 = PROMPT.replace("the forcing-tools skill", "the forcing-tools-v2 skill")   # final project, core 4
 FLAGS = ["--permission-mode", "dontAsk", "--settings", ".claude/settings.json",
          "--output-format", "stream-json", "--verbose",
          "--disallowedTools", "Edit(memory/**)"]
@@ -47,6 +48,7 @@ _spec.loader.exec_module(mew)
 
 
 TOOL_CMD = "python .claude/skills/forcing-tools/forcing_tools.py"
+TOOL_CMD_V2 = "python .claude/skills/forcing-tools-v2/forcing_tools_v2.py"
 
 
 def critical(denial):
@@ -63,7 +65,7 @@ def critical(denial):
         for op in ("&&", "||", ";", "|"):
             cmd = cmd.replace(op, "\n")
         parts = [p.strip() for p in cmd.splitlines() if p.strip()]
-        return bool(parts) and all(p.startswith(TOOL_CMD) for p in parts)
+        return bool(parts) and all(p.startswith((TOOL_CMD, TOOL_CMD_V2)) for p in parts)
     return False
 
 
@@ -92,7 +94,9 @@ def main(argv=None):
     ap.add_argument("--dest", default=str(DEFAULT_DEST))
     ap.add_argument("--dry-run", action="store_true", help="build the workspace and print the commands only")
     ap.add_argument("--cases-dir", default="runs/cases", help="source of the cases, e.g. runs/cases_oct")
+    ap.add_argument("--v2", action="store_true", help="use the forcing-tools-v2 skill (workspace gets its files)")
     a = ap.parse_args(argv)
+    prompt = PROMPT_V2 if a.v2 else PROMPT
 
     results = REPO / "runs" / "results" / "agent" / a.run_id
     work = REPO / "runs" / "work" / "agent" / a.run_id
@@ -110,7 +114,7 @@ def main(argv=None):
 
     # a dry run costs nothing and is never scored, so it may use uncommitted files; a real run may not
     ws = mew.main(["--run-id", a.run_id, "--dest", a.dest, "--cases-dir", a.cases_dir]
-                  + (["--allow-dirty"] if a.dry_run else []))
+                  + (["--allow-dirty"] if a.dry_run else []) + (["--v2"] if a.v2 else []))
     ids = a.cases or sorted(p.name for p in (ws / "runs" / "cases").glob("case*") if p.is_dir())
     missing = [c for c in ids if not (ws / "runs" / "cases" / c).is_dir()]
     if missing:
@@ -122,14 +126,14 @@ def main(argv=None):
     if a.dry_run:
         print(f"\n[dry run] would run {len(ids)} case(s) from {ws}:")
         for c in ids:
-            print("  claude -p " + json.dumps(PROMPT.format(case=c)) + " " + " ".join(FLAGS)
+            print("  claude -p " + json.dumps(prompt.format(case=c)) + " " + " ".join(FLAGS)
                   + f" > {transcripts / (c + '.jsonl')}")
         return
 
     for p in (results, work, transcripts, batch_log.parent):
         p.mkdir(parents=True, exist_ok=True)
     log = {"run_id": a.run_id, "workspace": str(ws), "started_utc": datetime.now(timezone.utc).isoformat(),
-           "prompt_template": PROMPT, "flags": FLAGS, "cases": {}, "stopped_early": None}
+           "prompt_template": prompt, "flags": FLAGS, "cases": {}, "stopped_early": None}
     total = 0.0
     for n, c in enumerate(ids, 1):
         tpath = transcripts / f"{c}.jsonl"
@@ -137,7 +141,7 @@ def main(argv=None):
         print(f"[{n}/{len(ids)}] {c} ...", end=" ", flush=True)
         with open(tpath, "w", encoding="utf-8") as f:
             try:
-                p = subprocess.run([claude, "-p", PROMPT.format(case=c), *FLAGS], cwd=ws, stdout=f,
+                p = subprocess.run([claude, "-p", prompt.format(case=c), *FLAGS], cwd=ws, stdout=f,
                                    stderr=subprocess.PIPE, text=True, timeout=TIMEOUT_S)
                 code, err = p.returncode, p.stderr.strip()[-500:]
             except subprocess.TimeoutExpired:

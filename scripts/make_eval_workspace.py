@@ -43,6 +43,13 @@ BLEND_ALLOWLIST = (
     "src/forecast_eval.py",
     "src/drifter_eval.py",
 )
+# v2 cleaning runs (final project, core 4): the v2 skill, its tool and its one new threshold. The v2 tool imports the
+# frozen v1 tool, which ALLOWLIST already copies.
+V2_ALLOWLIST = (
+    ".claude/skills/forcing-tools-v2/SKILL.md",
+    ".claude/skills/forcing-tools-v2/forcing_tools_v2.py",
+    "configs/thresholds_v2.yaml",
+)
 CASES = Path("runs/cases")
 BLEND_CASES = Path("runs/blend_cases")
 DEFAULT_DEST = Path.home() / "sar_eval"
@@ -75,8 +82,9 @@ def main(argv=None):
     ap.add_argument("--blend-case", default=None,
                     help="blend run instead of cleaning cases: copy this blend case folder (src/make_blend_case.py) to "
                          "runs/blend_cases/<name>/ plus the blend tool and its skill; no runs/cases")
+    ap.add_argument("--v2", action="store_true", help="also copy the forcing-tools-v2 skill, tool and thresholds")
     a = ap.parse_args(argv)
-    allowlist = ALLOWLIST + (BLEND_ALLOWLIST if a.blend_case else ())
+    allowlist = ALLOWLIST + (BLEND_ALLOWLIST if a.blend_case else ()) + (V2_ALLOWLIST if a.v2 else ())
 
     ws = Path(a.dest).expanduser().resolve() / a.run_id
     if REPO.resolve() in (ws, *ws.parents):
