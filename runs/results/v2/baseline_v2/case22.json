@@ -1,0 +1,14 @@
+{
+  "case_id": "case22",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.ocean_coverage.ocean_cells = 2965",
+    "check_model.tests.ocean_coverage.step_fraction_min = 0.0",
+    "check_model.tests.ocean_coverage.worst_step = 2021-10-26T06:00",
+    "check_model.tests.ocean_coverage.min_step_ocean_fraction = 0.99"
+  ],
+  "reason": "The model fails its own checks, so no automatic choice is safe."
+}

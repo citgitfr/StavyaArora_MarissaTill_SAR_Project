@@ -1,0 +1,12 @@
+{
+  "case_id": "case07",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.time_axis.time_step_s = 10800",
+    "check_model.tests.time_axis.largest_gap_s = 21600"
+  ],
+  "reason": "The model fails its own checks, so no automatic choice is safe."
+}

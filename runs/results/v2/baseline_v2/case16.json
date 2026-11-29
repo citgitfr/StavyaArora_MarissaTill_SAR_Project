@@ -1,0 +1,12 @@
+{
+  "case_id": "case16",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.speed_bound.speed_max = 66.97",
+    "check_model.tests.speed_bound.max_m_s = 3.0"
+  ],
+  "reason": "The model fails its own checks, so no automatic choice is safe."
+}

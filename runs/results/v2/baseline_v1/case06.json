@@ -1,0 +1,57 @@
+{
+  "case_id": "case06",
+  "choice": "model_only",
+  "repair": [
+    {
+      "action": "rescale",
+      "param": 100.0
+    },
+    {
+      "action": "mask_fill",
+      "param": 6.0
+    }
+  ],
+  "evidence": [
+    "check.result = fail",
+    "check.tests.speed_ratio.speed_ratio_median = 0.01498",
+    "check.tests.speed_ratio.min = 0.5",
+    "check.tests.speed_ratio.max = 2.0",
+    "check.tests.correlation_sign.corr_u = 0.3154",
+    "check.tests.correlation_sign.corr_v = -0.3213",
+    "check.tests.correlation_sign.corr_swapped = 0.05713",
+    "check.tests.correlation_sign.min = 0.1",
+    "check.tests.lag.best_lag_hours = 6",
+    "check.tests.lag.max_abs_hours = 1",
+    "repair1.rule = speed_ratio -> rescale 100.0",
+    "check(repair1).result = fail",
+    "check(repair1).tests.speed_bound.speed_max = 100.4",
+    "check(repair1).tests.speed_bound.max_m_s = 3.0",
+    "check(repair1).tests.correlation_sign.corr_u = 0.3154",
+    "check(repair1).tests.correlation_sign.corr_v = -0.3213",
+    "check(repair1).tests.correlation_sign.corr_swapped = 0.05713",
+    "check(repair1).tests.correlation_sign.min = 0.1",
+    "check(repair1).tests.lag.best_lag_hours = 6",
+    "check(repair1).tests.lag.max_abs_hours = 1",
+    "repair2.rule = speed_bound -> mask_fill 6.0",
+    "repair2.n_masked = 216718",
+    "check(repair2).result = fail",
+    "check(repair2).tests.speed_bound.speed_max = 7.071",
+    "check(repair2).tests.speed_bound.max_m_s = 3.0",
+    "check(repair2).tests.coverage.ocean_cells = 7866",
+    "check(repair2).tests.coverage.hour_fraction_mean = 0.02171",
+    "check(repair2).tests.coverage.hour_fraction_min = 0.006356",
+    "check(repair2).tests.coverage.good_hours_fraction = 0.0",
+    "check(repair2).tests.coverage.min_hour_fraction = 0.2",
+    "check(repair2).tests.coverage.min_good_hours_fraction = 0.8",
+    "check(repair2).tests.speed_ratio.speed_ratio_median = 0.3224",
+    "check(repair2).tests.speed_ratio.min = 0.5",
+    "check(repair2).tests.speed_ratio.max = 2.0",
+    "check(repair2).tests.correlation_sign.corr_u = 0.09502",
+    "check(repair2).tests.correlation_sign.corr_v = -0.1338",
+    "check(repair2).tests.correlation_sign.corr_swapped = -0.01783",
+    "check(repair2).tests.correlation_sign.min = 0.1",
+    "check(repair2).tests.lag.best_lag_hours = -6",
+    "check(repair2).tests.lag.max_abs_hours = 1"
+  ],
+  "reason": "check still fails after 2 repairs."
+}
