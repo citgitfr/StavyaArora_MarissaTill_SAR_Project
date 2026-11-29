@@ -24,6 +24,10 @@ Anything that would ask is denied when nobody is there to answer.
   tuning period) and load its skill. Added 2026-11-18 (Lab 4, Phase B), approved by the owners.
   [allow: `Bash(python src/blend_tools.py *)`, `Skill(blend-tools)`; the tool refuses a case folder whose drifter
   file runs past the split, and has a budget of 12 evaluations per run folder]
+- Run the v2 forcing tool (the v1 commands unchanged, plus check_model on the model file alone) and load its skill.
+  Added 2026-11-28 (final project, core 4), approved by the owners. v1 stays allowed and frozen.
+  [allow: `Bash(python .claude/skills/forcing-tools-v2/forcing_tools_v2.py *)`, `Skill(forcing-tools-v2)`; the v2
+  tool calls the frozen v1 file for qc, compare, check and repair, so the menu and the 2-repair limit are the same]
 - Update `memory/MEMORY.md` with decisions and lasting facts for future agents, and stage
   it on a `claude/` branch. The owners review every memory change in the pull request.
   [allow: `Edit(memory/MEMORY.md)`, `Bash(git add memory/MEMORY.md)`]
@@ -47,8 +51,8 @@ Anything that would ask is denied when nobody is there to answer.
   [enforced physically: blend runs happen in a workspace that holds the case folder, not fixtures/ or data/]
 - Read or edit the answer keys. They live outside the repository during agent runs and are never committed.
   [deny: `Read(./heldout/**)`, `Edit(heldout/**)`, `Read(~/sar_heldout/**)`]
-- Edit `fixtures/` (source data) or `configs/thresholds.yaml` (frozen thresholds).
-  [deny: `Edit(fixtures/**)`, `Edit(configs/thresholds.yaml)`]
+- Edit `fixtures/` (source data) or the frozen thresholds (`configs/thresholds.yaml`, `configs/thresholds_v2.yaml`).
+  [deny: `Edit(fixtures/**)`, `Edit(configs/thresholds.yaml)`, `Edit(configs/thresholds_v2.yaml)`]
 - Run the data-download scripts (`src/data/pull_*.py`, `scripts/list_ncei.py`, `scripts/find_drifters.py`).
   [enforced for evaluation runs: dontAsk mode allows only the two tool scripts, and the isolated workspace does not
   contain the download scripts. Changed 2026-11-25 by the owners: the explicit deny lines were removed so that a
