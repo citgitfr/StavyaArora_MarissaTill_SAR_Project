@@ -1,0 +1,9 @@
+{
+  "case_id": "L5_p2",
+  "choice": "fused",
+  "repair": null,
+  "evidence": [
+    "check.result = pass"
+  ],
+  "reason": "check passes on the original radar."
+}

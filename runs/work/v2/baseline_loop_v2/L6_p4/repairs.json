@@ -1,0 +1,14 @@
+[
+  {
+    "action": "flip_sign",
+    "param": "u",
+    "file": "runs/cases_loop_v2/L6_p4/radar.nc",
+    "out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/v2/baseline_loop_v2/L6_p4/radar_fixed_1.nc"
+  },
+  {
+    "action": "flip_sign",
+    "param": "u",
+    "file": "runs/work/v2/baseline_loop_v2/L6_p4/radar_fixed_1.nc",
+    "out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/v2/baseline_loop_v2/L6_p4/radar_fixed_2.nc"
+  }
+]
