@@ -16,7 +16,14 @@ Policies:
   that scenario and period, and its repaired radar is found in work_dir/<case>/ as in src/score.py.
 
 Extra columns: reforecast, reforecast_radar_clean (the radar used for the re-run equals the clean radar over periods
-1..k-1; None if the re-run used the model).
+1..k-1; None if the re-run used the model), seed.
+
+--seeds N (default 1) runs every scenario and policy N times with seeds 0..N-1: the seed sets the release jitter and
+OpenDrift's random spread (seed 0 is the single run every earlier result used). One run's P(found) jumps when the true
+position sits at the edge of the searched area, so the summary also gives, per policy, the mean over seeds and the
+paired difference from each reference policy (--refs): per seed, the mean over scenarios of (policy - reference),
+then the mean and standard error over seeds. The standard error covers forecast noise only; with 6 scenarios, which
+scenarios were chosen is a larger, unmeasured uncertainty.
 
   python src/sar_loop_v2.py --cases-dir runs/cases_loop --agent-runs loop_rep1 loop_rep2 \\
       --baseline-work runs/work/_replay_baseline_loop --out runs/results/loop_v2_repro
@@ -64,19 +71,25 @@ def new_policy(results_dir, work_dir, sid, cases, cases_dir):
     return decide
 
 
-def release(track, t0):
-    """The 500 starting particles (same as sar_loop.run_scenario)."""
+def release(track, t0, seed=0):
+    """The 500 starting particles (seed 0: the same as sar_loop.run_scenario)."""
     lons = np.full(sl.PARTICLES, track.loc[t0, "lon"])
     lats = np.full(sl.PARTICLES, track.loc[t0, "lat"])
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(seed)
     lons = lons + rng.normal(0, 0.1, sl.PARTICLES) / (111.195 * np.cos(np.radians(lats[0]))) / 2
     lats = lats + rng.normal(0, 0.1, sl.PARTICLES) / 111.195 / 2
     return lons, lats
 
 
-def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, clean):
+def run_from(readers, lons, lats, start, hours, seed=0):
+    """sar_loop.run_from (OceanDrift, K = 1600) with OpenDrift's random spread seeded by `seed`."""
+    return sl.fe.run([str(p) for p in readers], np.asarray(lons), np.asarray(lats), start, hours, sl.K, 0.0, False,
+                     number=len(lons), radius=0, rng_seed=seed)
+
+
+def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, clean, seed=0):
     t0, ph = pd.Timestamp(scen["t0"]), int(scen["period_h"])
-    lon0, lat0 = release(track, t0)
+    lon0, lat0 = release(track, t0, seed)
     lons, lats = lon0, lat0
     w = np.ones(sl.PARTICLES) / sl.PARTICLES
     miss_all, rows, plans = 1.0, [], []
@@ -90,14 +103,14 @@ def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, 
             w = np.ones(sl.PARTICLES) / sl.PARTICLES
             for j in range(1, k):
                 tj = t0 + pd.Timedelta(hours=ph * (j - 1))
-                plon, plat = sl.run_from(readers, lons, lats, tj, ph, sl.K)
+                plon, plat = run_from(readers, lons, lats, tj, ph, seed)
                 lons, lats = plon[:, -1], plat[:, -1]
                 w, _ = se.bayes_update(w, plans[j - 1], lons, lats)
             if radar is not None:
                 refc_clean = sl.faithful(radar, clean, t0, ta)
         delivered_ok = sl.faithful(Path(cases_dir) / case_of(k) / "radar.nc", clean, ta, tb)
         used_ok = sl.faithful(radar, clean, ta, tb) if radar is not None else None
-        plon, plat = sl.run_from(readers, lons, lats, ta, ph, sl.K)
+        plon, plat = run_from(readers, lons, lats, ta, ph, seed)
         lons, lats = plon[:, -1], plat[:, -1]
         truth = track.loc[tb]
         plan = se.plan(lons, lats, w, effort=se.effort_km2(assets=sl.ASSETS), planner="greedy")
@@ -113,9 +126,34 @@ def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, 
                      "escalated": choice == "escalate", "pod_truth": pod_truth, "p_found_this_period": p_found_now,
                      "p_found_cum": 1 - miss_all, "pos_pred": plan["pos_predicted"],
                      "datum_to_truth_km": float(de.haversine_km(g.lon0, g.lat0, truth["lon"], truth["lat"])),
-                     "reforecast": bool(refc and k > 1), "reforecast_radar_clean": refc_clean})
+                     "reforecast": bool(refc and k > 1), "reforecast_radar_clean": refc_clean, "seed": seed})
         w, _ = se.bayes_update(w, plan, lons, lats)
     return rows
+
+
+def seed_summary(last, policies, refs):
+    """From the last period's rows of every seed: per policy the mean P(found) by 24 h over scenarios and seeds, with
+    its standard error over seeds; per scenario the mean and std over seeds; and paired differences from each ref."""
+    t = last.pivot_table(index=["seed", "scenario"], columns="policy", values="p_found_cum")[policies]
+    by_seed = t.groupby(level="seed").mean()                      # seed x policy: mean over scenarios
+    n = len(by_seed)
+    over = [{"policy": p, "mean_p_found_24h": float(by_seed[p].mean()),
+             "se_over_seeds": float(by_seed[p].std(ddof=1) / np.sqrt(n))} for p in policies]
+    paired = []
+    for ref in refs:
+        d = by_seed.sub(by_seed[ref], axis=0)
+        win = t.sub(t[ref], axis=0)
+        for p in policies:
+            if p != ref:
+                paired.append({"policy": p, "reference": ref, "mean_diff": float(d[p].mean()),
+                               "se_over_seeds": float(d[p].std(ddof=1) / np.sqrt(n)),
+                               "share_runs_better": float((win[p] > 1e-9).mean()),
+                               "share_runs_worse": float((win[p] < -1e-9).mean())})
+    sc_mean = t.groupby(level="scenario").mean()
+    sc_std = t.groupby(level="scenario").std(ddof=1)
+    return {"over_seeds": over, "paired": paired,
+            "p_found_24h_by_scenario_mean_over_seeds": json.loads(sc_mean.round(4).to_json(orient="index")),
+            "p_found_24h_by_scenario_std_over_seeds": json.loads(sc_std.round(4).to_json(orient="index"))}
 
 
 def main(argv=None):
@@ -130,6 +168,9 @@ def main(argv=None):
     ap.add_argument("--decisions", action="append", default=[], help="name=results_dir:work_dir (per-period files)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--work", default=str(REPO / "runs" / "work" / "loop"))
+    ap.add_argument("--seeds", type=int, default=1, help="run with seeds 0..N-1 (default 1: seed 0 only)")
+    ap.add_argument("--refs", nargs="*", default=["perfect"], help="reference policies for the paired differences")
+    ap.add_argument("--scenarios", nargs="*", help="scenario ids (default: all)")
     a = ap.parse_args(argv)
     out = Path(a.out)
     if (out / "summary.json").exists():
@@ -155,16 +196,17 @@ def main(argv=None):
     clean = xr.open_dataset(sl.CLEAN).load()
     forcing = sl.Forcing(a.work)
     rows = []
-    for sid in sorted(by_scen):
-        cases = by_scen[sid]
-        for pol in policies:
-            if pol in new:
-                decide = new_policy(*new[pol], sid, cases, cases_dir)
-            else:
-                decide = old_policy(pol, cases, cases_dir, old)
-            rows += run_scenario(sid, mp["scenarios"][sid], pol, decide, cases.__getitem__, cases_dir, forcing,
-                                 track, clean)
-        print(f"  {sid} done")
+    for seed in range(a.seeds):
+        for sid in a.scenarios or sorted(by_scen):
+            cases = by_scen[sid]
+            for pol in policies:
+                if pol in new:
+                    decide = new_policy(*new[pol], sid, cases, cases_dir)
+                else:
+                    decide = old_policy(pol, cases, cases_dir, old)
+                rows += run_scenario(sid, mp["scenarios"][sid], pol, decide, cases.__getitem__, cases_dir, forcing,
+                                     track, clean, seed)
+            print(f"  seed {seed} {sid} done", flush=True)
     df = pd.DataFrame(rows)
     bad = df[df["choice"].isin(["repair_file_missing", "missing"])]
     if len(bad):
@@ -172,21 +214,31 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     df.to_csv(out / "periods.csv", index=False)
     last = df[df["period"] == df.groupby("scenario")["period"].transform("max")]
-    summ = (df.groupby("policy", sort=False)
+    s0 = df[df["seed"] == 0]
+    last0 = last[last["seed"] == 0]
+    summ = (s0.groupby("policy", sort=False)
               .agg(radar_periods=("radar_used", "sum"), silent_errors=("silent_error", "sum"),
                    false_alarms=("false_alarm", "sum"), escalations=("escalated", "sum"),
                    reforecasts=("reforecast", "sum"),
                    reforecasts_unclean=("reforecast_radar_clean", lambda x: int((x == False).sum())),  # noqa: E712
                    mean_datum_to_truth_km=("datum_to_truth_km", "mean"))
-              .join(last.groupby("policy", sort=False)["p_found_cum"].mean().rename("mean_p_found_24h"))
+              .join(last0.groupby("policy", sort=False)["p_found_cum"].mean().rename("mean_p_found_24h"))
               .reset_index())
-    per_scen = last.pivot(index="scenario", columns="policy", values="p_found_cum")[policies]
+    per_scen = last0.pivot(index="scenario", columns="policy", values="p_found_cum")[policies]
     summary = {"cases_dir": str(cases_dir), "K": sl.K, "planner": "greedy", "assets_per_period": sl.ASSETS,
-               "particles": sl.PARTICLES, "policies": json.loads(summ.round(4).to_json(orient="records")),
+               "particles": sl.PARTICLES, "seeds": a.seeds,
+               "policies": json.loads(summ.round(4).to_json(orient="records")),
                "p_found_24h_by_scenario": json.loads(per_scen.round(4).to_json(orient="index"))}
+    if a.seeds > 1:
+        summary.update(seed_summary(last, policies, [r for r in a.refs if r in policies]))
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(summ.round(3).to_string(index=False))
-    print("\nP(found) by 24 h, per scenario\n" + per_scen.round(3).to_string())
+    print("\nP(found) by 24 h, per scenario (seed 0)\n" + per_scen.round(3).to_string())
+    if a.seeds > 1:
+        print(f"\nOver {a.seeds} seeds (mean, standard error over seeds)")
+        print(pd.DataFrame(summary["over_seeds"]).round(4).to_string(index=False))
+        print("\nPaired difference in P(found) by 24 h, policy - reference")
+        print(pd.DataFrame(summary["paired"]).round(4).to_string(index=False))
     print(f"\nwrote {out}/periods.csv, summary.json")
 
 

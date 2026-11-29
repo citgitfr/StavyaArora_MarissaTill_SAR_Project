@@ -64,6 +64,27 @@ class TestReforecast(unittest.TestCase):
         self.assertTrue(switch[2]["reforecast"])
         self.assertIsNone(switch[1]["reforecast_radar_clean"])
 
+    def test_seed_zero_is_default_and_other_seeds_differ(self):
+        clean = lambda k: (sl.CLEAN, "clean", False)                                     # noqa: E731
+        default = self.run_with(clean)
+        s0 = sv.run_scenario("S1", self.scen, "test", clean, self.cases.__getitem__, self.cases_dir, self.forcing,
+                             self.track, self.clean, seed=0)
+        s1 = sv.run_scenario("S1", self.scen, "test", clean, self.cases.__getitem__, self.cases_dir, self.forcing,
+                             self.track, self.clean, seed=1)
+        self.assertEqual([r["pos_pred"] for r in default], [r["pos_pred"] for r in s0])
+        self.assertNotEqual([r["pos_pred"] for r in s0], [r["pos_pred"] for r in s1])
+        self.assertEqual([r["seed"] for r in s1], [1, 1, 1, 1])
+
+    def test_seed_summary_paired_difference(self):
+        rows = [{"seed": s, "scenario": c, "policy": p, "p_found_cum": v}
+                for s, base in ((0, 0.5), (1, 0.7)) for c in ("A", "B")
+                for p, v in (("perfect", base), ("x", base + 0.1))]
+        out = sv.seed_summary(pd.DataFrame(rows), ["x", "perfect"], ["perfect"])
+        self.assertAlmostEqual(out["paired"][0]["mean_diff"], 0.1)
+        self.assertAlmostEqual(out["paired"][0]["se_over_seeds"], 0.0)
+        self.assertEqual(out["paired"][0]["share_runs_better"], 1.0)
+        self.assertAlmostEqual(out["over_seeds"][1]["mean_p_found_24h"], 0.6)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -171,13 +171,14 @@ def linear_spread(plon, plat, sigma, seed=0):
 
 
 # ---- OpenDrift run ------------------------------------------------------------------------------
-def run(readers, lon, lat, start, hours, k, windage, stokes, number=None, radius=None, object_type=None):
+def run(readers, lon, lat, start, hours, k, windage, stokes, number=None, radius=None, object_type=None, rng_seed=0):
     """Like drifter_eval.run, plus wind/Stokes readers and a wind drift factor. Same seed. `number` particles
     (default drifter_eval.PARTICLES = 500) released within `radius` m (default drifter_eval.RADIUS_M) of lon, lat;
     lon and lat may also be arrays of start positions (one per particle, with radius=0).
     object_type (e.g. LEEWAY_PIW): use OpenDrift's Leeway model for that SAR object instead of OceanDrift. Leeway
     applies its own wind leeway (with random perturbation and jibing), so windage and k are ignored and the
     readers must include wind.
+    rng_seed: seed of OpenDrift's random spread (default 0, the seed every earlier result used).
     Returns lon, lat arrays (particles, hours + 1); a particle that stopped keeps its last position."""
     seed = {"radius": de.RADIUS_M if radius is None else radius, "number": number or de.PARTICLES,
             "time": start.to_pydatetime()}
@@ -197,7 +198,7 @@ def run(readers, lon, lat, start, hours, k, windage, stokes, number=None, radius
     o.set_config("environment:fallback:y_wind", 0)
     o.set_config("drift:stokes_drift", bool(stokes))
     o.set_config("general:coastline_action", "stranding")
-    np.random.seed(0)
+    np.random.seed(rng_seed)
     o.seed_elements(lon=lon, lat=lat, **seed)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
