@@ -15,6 +15,9 @@ Policies:
   loop agent): {"choice", "repair", "reforecast", ...}; the delivery is the case folder mapping.json names for
   that scenario and period, and its repaired radar is found in work_dir/<case>/ as in src/score.py.
 
+--spread constant / disagreement replaces K = 1600 by K = 10 plus the linear spread fitted in src/spread_v2.py
+(per particle a constant random velocity; for disagreement, sigma grows with the radar - model gap each period).
+
 Extra columns: reforecast, reforecast_radar_clean (the radar used for the re-run equals the clean radar over periods
 1..k-1; None if the re-run used the model), seed.
 
@@ -44,6 +47,10 @@ _spec = importlib.util.spec_from_file_location("sar_loop", REPO / "src" / "sar_l
 sl = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(sl)
 se, de, sc = sl.se, sl.de, sl.sc
+_spec2 = importlib.util.spec_from_file_location("spread_v2", REPO / "src" / "spread_v2.py")
+SPREAD = importlib.util.module_from_spec(_spec2)
+_spec2.loader.exec_module(SPREAD)
+SPREAD_K = SPREAD.K_TRACK                     # with a linear spread the diffusion is only K = 10 m2/s
 
 
 def old_policy(policy, cases, cases_dir, decisions):
@@ -81,36 +88,56 @@ def release(track, t0, seed=0):
     return lons, lats
 
 
-def run_from(readers, lons, lats, start, hours, seed=0):
-    """sar_loop.run_from (OceanDrift, K = 1600) with OpenDrift's random spread seeded by `seed`."""
-    return sl.fe.run([str(p) for p in readers], np.asarray(lons), np.asarray(lats), start, hours, sl.K, 0.0, False,
-                     number=len(lons), radius=0, rng_seed=seed)
+def run_from(readers, lons, lats, start, hours, seed=0, k=None):
+    """sar_loop.run_from (OceanDrift, K = 1600 unless k) with OpenDrift's random spread seeded by `seed`."""
+    return sl.fe.run([str(p) for p in readers], np.asarray(lons), np.asarray(lats), start, hours,
+                     sl.K if k is None else k, 0.0, False, number=len(lons), radius=0, rng_seed=seed)
 
 
-def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, clean, seed=0):
+def advance(forcing, radar, sid, lons, lats, start, hours, seed, spread=None, z=None):
+    """Move particles one period. spread None: OceanDrift K = 1600 (the default). Otherwise a dict from
+    src/spread_v2.py, {"kind": "constant" | "disagreement", "fit": {...}}: K = 10 plus a linear spread, each particle
+    moving with its own constant random velocity z * sigma (z: unit normals, (2, n), fixed per scenario run), sigma
+    from spread_v2.sigma_of. For the disagreement spread with radar, g is the gap between this period's forecast
+    centre and a model-only forecast's centre, scaled to 24 h."""
+    readers = forcing.readers(radar, sid)
+    if spread is None:
+        return run_from(readers, lons, lats, start, hours, seed)
+    plon, plat = run_from(readers, lons, lats, start, hours, seed, k=SPREAD_K)
+    gap = None
+    if spread["kind"] == "disagreement" and radar is not None:
+        mlon, mlat = run_from(forcing.readers(None, sid), lons, lats, start, hours, seed, k=SPREAD_K)
+        gap = float(de.haversine_km(plon[:, -1].mean(), plat[:, -1].mean(), mlon[:, -1].mean(),
+                                    mlat[:, -1].mean())) * 24.0 / hours
+    sigma = SPREAD.sigma_of(spread["fit"], spread["kind"], gap)
+    t = np.arange(plon.shape[1]) * 3600.0
+    return sl.fe.offset(plon, plat, z[0][:, None] * sigma * t, z[1][:, None] * sigma * t)
+
+
+def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, clean, seed=0, spread=None):
     t0, ph = pd.Timestamp(scen["t0"]), int(scen["period_h"])
     lon0, lat0 = release(track, t0, seed)
+    z = np.random.default_rng(1000 + seed).normal(size=(2, sl.PARTICLES)) if spread else None
     lons, lats = lon0, lat0
     w = np.ones(sl.PARTICLES) / sl.PARTICLES
     miss_all, rows, plans = 1.0, [], []
     for k in range(1, int(scen["periods"]) + 1):
         ta, tb = t0 + pd.Timedelta(hours=ph * (k - 1)), t0 + pd.Timedelta(hours=ph * k)
         radar, choice, refc = decide(k)
-        readers = forcing.readers(radar, sid)
         refc_clean = None
         if refc and k > 1:                      # re-run periods 1..k-1 with this period's forcing, same searches
             lons, lats = lon0, lat0
             w = np.ones(sl.PARTICLES) / sl.PARTICLES
             for j in range(1, k):
                 tj = t0 + pd.Timedelta(hours=ph * (j - 1))
-                plon, plat = run_from(readers, lons, lats, tj, ph, seed)
+                plon, plat = advance(forcing, radar, sid, lons, lats, tj, ph, seed, spread, z)
                 lons, lats = plon[:, -1], plat[:, -1]
                 w, _ = se.bayes_update(w, plans[j - 1], lons, lats)
             if radar is not None:
                 refc_clean = sl.faithful(radar, clean, t0, ta)
         delivered_ok = sl.faithful(Path(cases_dir) / case_of(k) / "radar.nc", clean, ta, tb)
         used_ok = sl.faithful(radar, clean, ta, tb) if radar is not None else None
-        plon, plat = run_from(readers, lons, lats, ta, ph, seed)
+        plon, plat = advance(forcing, radar, sid, lons, lats, ta, ph, seed, spread, z)
         lons, lats = plon[:, -1], plat[:, -1]
         truth = track.loc[tb]
         plan = se.plan(lons, lats, w, effort=se.effort_km2(assets=sl.ASSETS), planner="greedy")
@@ -171,6 +198,9 @@ def main(argv=None):
     ap.add_argument("--seeds", type=int, default=1, help="run with seeds 0..N-1 (default 1: seed 0 only)")
     ap.add_argument("--refs", nargs="*", default=["perfect"], help="reference policies for the paired differences")
     ap.add_argument("--scenarios", nargs="*", help="scenario ids (default: all)")
+    ap.add_argument("--spread", choices=("random_walk", "constant", "disagreement"), default="random_walk",
+                    help="random_walk: K = 1600 (default); constant / disagreement: src/spread_v2.py fit")
+    ap.add_argument("--spread-summary", default=str(REPO / "runs" / "results" / "spread_v2" / "summary.json"))
     a = ap.parse_args(argv)
     out = Path(a.out)
     if (out / "summary.json").exists():
@@ -195,6 +225,9 @@ def main(argv=None):
                              pd.Timestamp("2021-10-28 23:00"))
     clean = xr.open_dataset(sl.CLEAN).load()
     forcing = sl.Forcing(a.work)
+    spread = None
+    if a.spread != "random_walk":
+        spread = {"kind": a.spread, "fit": json.loads(Path(a.spread_summary).read_text(encoding="utf-8"))["fit"]}
     rows = []
     for seed in range(a.seeds):
         for sid in a.scenarios or sorted(by_scen):
@@ -205,7 +238,7 @@ def main(argv=None):
                 else:
                     decide = old_policy(pol, cases, cases_dir, old)
                 rows += run_scenario(sid, mp["scenarios"][sid], pol, decide, cases.__getitem__, cases_dir, forcing,
-                                     track, clean, seed)
+                                     track, clean, seed, spread)
             print(f"  seed {seed} {sid} done", flush=True)
     df = pd.DataFrame(rows)
     bad = df[df["choice"].isin(["repair_file_missing", "missing"])]
@@ -225,7 +258,8 @@ def main(argv=None):
               .join(last0.groupby("policy", sort=False)["p_found_cum"].mean().rename("mean_p_found_24h"))
               .reset_index())
     per_scen = last0.pivot(index="scenario", columns="policy", values="p_found_cum")[policies]
-    summary = {"cases_dir": str(cases_dir), "K": sl.K, "planner": "greedy", "assets_per_period": sl.ASSETS,
+    summary = {"cases_dir": str(cases_dir), "K": sl.K if spread is None else SPREAD_K,
+               "spread": a.spread if spread is None else spread, "planner": "greedy", "assets_per_period": sl.ASSETS,
                "particles": sl.PARTICLES, "seeds": a.seeds,
                "policies": json.loads(summ.round(4).to_json(orient="records")),
                "p_found_24h_by_scenario": json.loads(per_scen.round(4).to_json(orient="index"))}
