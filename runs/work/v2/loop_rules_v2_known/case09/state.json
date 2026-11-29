@@ -1,0 +1,40 @@
+{
+  "scenario": "S3",
+  "period": 4,
+  "t0": "2021-10-24 12:00:00",
+  "period_h": 6,
+  "t_start": "2021-10-25 06:00:00",
+  "t_end": "2021-10-25 12:00:00",
+  "history": [
+    {
+      "period": 1,
+      "t_start": "2021-10-24 12:00:00",
+      "t_end": "2021-10-24 18:00:00",
+      "choice": "fused",
+      "repair": null,
+      "reforecast": false,
+      "radar_file": "runs/cases_loop/case11/radar.nc"
+    },
+    {
+      "period": 2,
+      "t_start": "2021-10-24 18:00:00",
+      "t_end": "2021-10-25 00:00:00",
+      "choice": "fused",
+      "repair": null,
+      "reforecast": false,
+      "radar_file": "runs/cases_loop/case22/radar.nc"
+    },
+    {
+      "period": 3,
+      "t_start": "2021-10-25 00:00:00",
+      "t_end": "2021-10-25 06:00:00",
+      "choice": "repair",
+      "repair": {
+        "action": "flip_sign",
+        "param": "v"
+      },
+      "reforecast": false,
+      "radar_file": "runs/work/v2/loop_rules_v2_known/case18/radar_fixed_1.nc"
+    }
+  ]
+}

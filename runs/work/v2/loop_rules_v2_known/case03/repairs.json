@@ -1,0 +1,8 @@
+[
+  {
+    "action": "shift_time",
+    "param": -3.0,
+    "file": "runs/cases_loop/case03/radar.nc",
+    "out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/v2/loop_rules_v2_known/case03/radar_fixed_1.nc"
+  }
+]

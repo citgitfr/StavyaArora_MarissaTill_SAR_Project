@@ -12,8 +12,8 @@ Policies:
   old ones, as in sar_loop.py (no_qc, model_only, scripted, agent_<run>, perfect), never re-forecast. On the Lab 4
   deliveries (runs/cases_loop) this reproduces runs/results/loop_rep12 exactly (144/144 rows, 2026-11-28).
   --decisions name=results_dir:work_dir   per-period decisions <scenario>_p<k>.json (src/loop_rules_v2.py, the
-  loop agent): {"choice", "repair", "reforecast", ...}; repaired radar found in work_dir/<scenario>_p<k>/ as in
-  src/score.py. Cases are then <cases-dir>/<scenario>_p<k>/ (src/make_loop_cases_v2.py).
+  loop agent): {"choice", "repair", "reforecast", ...}; the delivery is the case folder mapping.json names for
+  that scenario and period, and its repaired radar is found in work_dir/<case>/ as in src/score.py.
 
 Extra columns: reforecast, reforecast_radar_clean (the radar used for the re-run equals the clean radar over periods
 1..k-1; None if the re-run used the model).
@@ -47,11 +47,12 @@ def old_policy(policy, cases, cases_dir, decisions):
     return decide
 
 
-def new_policy(results_dir, work_dir, sid, cases_dir):
-    """decide(k) from per-period decision files <sid>_p<k>.json."""
+def new_policy(results_dir, work_dir, sid, cases, cases_dir):
+    """decide(k) from per-period decision files <sid>_p<k>.json; the delivery (and its repairs in work_dir) is the
+    case folder named in mapping.json, cases[k]."""
     def decide(k):
-        case = f"{sid}_p{k}"
-        p = Path(results_dir) / f"{case}.json"
+        case = cases[k]
+        p = Path(results_dir) / f"{sid}_p{k}.json"
         if not p.exists():
             return None, "missing", False
         dec = json.loads(p.read_text(encoding="utf-8"))
@@ -158,7 +159,7 @@ def main(argv=None):
         cases = by_scen[sid]
         for pol in policies:
             if pol in new:
-                decide = new_policy(*new[pol], sid, cases_dir)
+                decide = new_policy(*new[pol], sid, cases, cases_dir)
             else:
                 decide = old_policy(pol, cases, cases_dir, old)
             rows += run_scenario(sid, mp["scenarios"][sid], pol, decide, cases.__getitem__, cases_dir, forcing,
