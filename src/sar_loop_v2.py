@@ -114,7 +114,10 @@ def advance(forcing, radar, sid, lons, lats, start, hours, seed, spread=None, z=
     return sl.fe.offset(plon, plat, z[0][:, None] * sigma * t, z[1][:, None] * sigma * t)
 
 
-def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, clean, seed=0, spread=None):
+def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, clean, seed=0, spread=None,
+                 planner="greedy", frames=None):
+    """planner: greedy (default) or iamsar (src/search.py). frames: optional list; each period appends what the
+    figures need (src/final_sim_viz.py): hourly particles, weights, the plan, the true position, the choice."""
     t0, ph = pd.Timestamp(scen["t0"]), int(scen["period_h"])
     lon0, lat0 = release(track, t0, seed)
     z = np.random.default_rng(1000 + seed).normal(size=(2, sl.PARTICLES)) if spread else None
@@ -137,10 +140,11 @@ def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, 
                 refc_clean = sl.faithful(radar, clean, t0, ta)
         delivered_ok = sl.faithful(Path(cases_dir) / case_of(k) / "radar.nc", clean, ta, tb)
         used_ok = sl.faithful(radar, clean, ta, tb) if radar is not None else None
+        w_start = w
         plon, plat = advance(forcing, radar, sid, lons, lats, ta, ph, seed, spread, z)
         lons, lats = plon[:, -1], plat[:, -1]
         truth = track.loc[tb]
-        plan = se.plan(lons, lats, w, effort=se.effort_km2(assets=sl.ASSETS), planner="greedy")
+        plan = se.plan(lons, lats, w, effort=se.effort_km2(assets=sl.ASSETS), planner=planner)
         plans.append(plan)
         pod_truth = float(se.pod_at(plan, truth["lon"], truth["lat"])[0])
         p_found_now = miss_all * pod_truth
@@ -154,6 +158,12 @@ def run_scenario(sid, scen, policy, decide, case_of, cases_dir, forcing, track, 
                      "p_found_cum": 1 - miss_all, "pos_pred": plan["pos_predicted"],
                      "datum_to_truth_km": float(de.haversine_km(g.lon0, g.lat0, truth["lon"], truth["lat"])),
                      "reforecast": bool(refc and k > 1), "reforecast_radar_clean": refc_clean, "seed": seed})
+        if frames is not None:
+            frames.append({"period": k, "t_end": tb, "lons": lons, "lats": lats, "weights": w, "plan": plan,
+                           "hourly": (plon, plat), "w_start": w_start, "radar": radar,
+                           "truth": (float(truth["lon"]), float(truth["lat"])), "choice": choice,
+                           "reforecast": bool(refc and k > 1), "silent_error": rows[-1]["silent_error"],
+                           "pod_truth": pod_truth, "p_found_cum": 1 - miss_all})
         w, _ = se.bayes_update(w, plan, lons, lats)
     return rows
 

@@ -172,12 +172,15 @@ def gif_search(frames, track, t0, sid, path):
     plt.close(fig)
 
 
-def gif_hourly(frames, track, t0, sid, path):
+def gif_hourly(frames, track, t0, sid, path, names=None, colors=None):
     """Hour by hour over the whole search, one panel per policy: particles drift with the currents the policy
-    approved (faded where earlier searches found nothing), a search every 6 h, the real drifter moving."""
+    approved (faded where earlier searches found nothing), a search every 6 h, the real drifter moving.
+    names / colors: optional {policy: panel title / colour} (default: plot_style's)."""
     import matplotlib.pyplot as plt
     from matplotlib.animation import FuncAnimation, PillowWriter
     pols = list(frames)
+    nm = {p: (names or {}).get(p) or ps.name(pkey(p)) for p in pols}
+    co = {p: (colors or {}).get(p) or ps.color(pkey(p)) for p in pols}
     ph = frames[pols[0]][0]["hourly"][0].shape[1] - 1
     hours = len(frames[pols[0]]) * ph
     allx = np.concatenate([f["hourly"][0].ravel() for fs in frames.values() for f in fs] + [track.loc[t0:]["lon"].values[:hours + 1]])
@@ -202,7 +205,7 @@ def gif_hourly(frames, track, t0, sid, path):
             f = fs[k - 1]
             w = f["weights"] if search else f["w_start"]
             a = np.clip(w / w.max(), 0, 1) * 0.8 + 0.08
-            ax.scatter(f["hourly"][0][:, j], f["hourly"][1][:, j], s=6, c=[ps.color(pkey(p))] * len(a), alpha=a,
+            ax.scatter(f["hourly"][0][:, j], f["hourly"][1][:, j], s=6, c=[co[p]] * len(a), alpha=a,
                        linewidths=0, zorder=2)
             for past in fs[:k - 1] + ([f] if search else []):           # searches already flown
                 g, z = past["plan"]["grid"], past["plan"]["z"]
@@ -218,8 +221,8 @@ def gif_hourly(frames, track, t0, sid, path):
             found = done[-1]["p_found_cum"] if done else 0.0
             line = (f"SEARCH NOW: this search would find it with chance {f['pod_truth']:.2f}" if search
                     else f"radar for hours {(k - 1) * ph}-{k * ph}: {f['choice']}")
-            ax.set_title(f"{ps.name(pkey(p))}\n{line}\nchance found so far: {found:.3f}", fontsize=ps.LABEL_SIZE,
-                         color=ps.color(pkey(p)) if search else "k")
+            ax.set_title(f"{nm[p]}\n{line}\nchance found so far: {found:.3f}", fontsize=ps.LABEL_SIZE,
+                         color=co[p] if search else "k")
             ax.set_xlim(x0, x1)
             ax.set_ylim(y0, y1)
             ax.tick_params(labelsize=7)

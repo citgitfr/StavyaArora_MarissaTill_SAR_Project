@@ -13,11 +13,14 @@ No Claude calls: the agents' saved decisions are replayed and their repaired fil
                 the committed combined 30-seed summary (runs/results/v2/loop_all_seeds30, src/loop_combine.py) unless
                 --seeds 30 (about 80 min) reruns and combines them all.
   5. report     figures (src/final_viz.py) and demo_results/final_demo.md
+  6. simulation before us / rule table / agent, side by side (src/final_sim_viz.py, --sim-seeds, default 3): maps,
+                hour-by-hour GIFs, currents, and forcing x planner over all 14 scenarios; its highest-odds runs are
+                checked against the committed loop
 
-  python src/run_final_demo.py              (about 12 min)
+  python src/run_final_demo.py              (about 25 min)
   python src/run_final_demo.py --seeds 30   (about 90 min)
 Outputs (regenerated each run): demo_results/final_demo.md, final_run_log.txt, final_scores/, final_loop/,
-final_figures/. Work folders: runs/results/_replay_*, runs/work/_replay_*.
+final_figures/, final_sim/. Work folders: runs/results/_replay_*, runs/work/_replay_*.
 """
 import argparse
 import hashlib
@@ -38,6 +41,7 @@ _spec.loader.exec_module(rd)
 
 OUT = REPO / "demo_results"
 SCORES, LOOP, FIGS = OUT / "final_scores", OUT / "final_loop", OUT / "final_figures"
+SIM = OUT / "final_sim"
 V2 = REPO / "runs" / "results" / "v2"
 CASES, LOOP_CASES = REPO / "runs" / "cases_v2", REPO / "runs" / "cases_loop_v2"
 KEY = Path.home() / "sar_heldout" / "labels_v2.json"
@@ -181,6 +185,51 @@ def steps_text(d):
     return txt + (" + re-forecast" if d.get("reforecast") else "")
 
 
+def sim_section():
+    """Before us / rule table / agent, from src/final_sim_viz.py's outputs."""
+    f = SIM / "sim_summary.json"
+    if not f.exists():
+        return []
+    s = json.loads(f.read_text(encoding="utf-8"))
+    grid = {(r["forcing"], r["planner"]): r for r in s["grid"]}
+    dec = {r["forcing"]: r for r in s["decisions_seed0"]}
+    rows = []
+    for t, x in s["tiers"].items():
+        g, d = grid[(x["forcing"], x["planner"])], dec[x["forcing"]]
+        rows.append([x["name"], f"{d['silent_errors']} of {d['periods']}", str(d["escalations"]),
+                     f"{g['mean_p_found_24h']:.3f} ({g['se_over_seeds']:.3f})"])
+    L = ["## Before us, with our rule table, with our agent (visual simulation)",
+         "The same deliveries and the same real drifter, searched three ways (`src/final_sim_viz.py`): **before** = "
+         "radar fed to OpenDrift as delivered and a standard IAMSAR square search; **script** = our v2 loop rule "
+         "table and the highest-odds plan; **agent** = our loop agent and the highest-odds plan (escalated periods "
+         "use the model, as no person is in the loop). The highest-odds runs are the same runs as the loop above "
+         "(checked).", "",
+         rd.table(["Set-up", "Silent errors (seed 0)", "Escalations", f"P(found by 24 h), mean over "
+                   f"{s['seeds']} seeds (SE)"], rows), "",
+         f"Without quality control, the highest-odds plan alone gives {grid[('no_qc', 'greedy')]['mean_p_found_24h']:.3f}, "
+         "so most of the gap between before and after is the currents, not the planner.", ""]
+    runs = pd.read_csv(SIM / "sim_runs.csv")
+    last = runs[runs["period"] == runs.groupby("scenario")["period"].transform("max")]
+    m = last.groupby(["scenario", "forcing", "planner"])["p_found_cum"].mean()
+    beat = [sid for sid in sorted(set(last["scenario"])) if m[(sid, "no_qc", "iamsar")] >
+            max(m[(sid, "rules", "greedy")], m[(sid, "agent", "greedy")])]
+    if beat:
+        L += [f"**Where before did better:** in {', '.join(beat)} the IAMSAR square on the radar as delivered found the "
+              "drifter more often than both of our set-ups: the large square covered the drifter where our forecasts "
+              "were off.", ""]
+    L += ["![forcing x planner](final_sim/sim_grid.png)", "",
+         "Each part on its own: which currents (rows) and which search plan (open circle: IAMSAR square; filled "
+         "square: highest-odds). Right: periods that used faulty radar.", "",
+         "![by scenario](final_sim/sim_by_scenario.png)", ""]
+    for sid in sorted({p.name.split("_")[1] for p in SIM.glob("sim_*_maps.png")}, key=lambda x: (x[0], int(x[1:]))):
+        L += [f"### Scenario {sid}: {FAULTS.get(sid, 'not stated')}",
+              f"![{sid} maps](final_sim/sim_{sid}_maps.png)", "",
+              f"![{sid} currents](final_sim/sim_{sid}_currents.png)", ""]
+        if (SIM / f"sim_{sid}_hourly.gif").exists():
+            L += [f"Hour by hour: ![{sid} hourly](final_sim/sim_{sid}_hourly.gif)", ""]
+    return L
+
+
 def report(demo, commit, seeds_run, all_dir):
     s4 = json.loads((SCORES / "summary.json").read_text(encoding="utf-8"))["policies"]
     sl = json.loads((all_dir / "summary.json").read_text(encoding="utf-8"))
@@ -296,6 +345,7 @@ def report(demo, commit, seeds_run, all_dir):
               "the re-forecast map further still. In M8 the re-forecast centre was closer to the drifter, but the "
               "plan found it less often. With one drifter this does not show that re-forecasting is wrong in "
               "general, only that it did not help here.", ""]
+    L += sim_section()
     L += ["## What the demo shows, and its limits",
           "- **Decisions:** v2 made the rule table and the agent safer on fresh cases (more broken models escalated, "
           "every shift + fault case handled). In the loop the agent with memory made no silent errors in "
@@ -316,10 +366,11 @@ def report(demo, commit, seeds_run, all_dir):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--seeds", type=int, default=3, help="forecast seeds to rerun in the loop (30 = all)")
+    ap.add_argument("--sim-seeds", type=int, default=3, help="seeds for the visual simulation (0 = skip it)")
     a = ap.parse_args(argv)
     if (REPO / "heldout").is_dir() and any((REPO / "heldout").iterdir()):
         sys.exit("heldout/ inside the repository is not empty; keys belong outside it (default ~/sar_heldout/).")
-    for d in (SCORES, LOOP, FIGS):
+    for d in (SCORES, LOOP, FIGS, SIM):
         shutil.rmtree(d, ignore_errors=True)
     demo = rd.Demo(OUT / "final_run_log.txt")
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True,
@@ -394,6 +445,22 @@ def main(argv=None):
     demo.say("\n=== 5. Figures and report ===")
     demo.run(REPO / "src" / "final_viz.py", "--scores", SCORES / "summary.json", "--loop", all_dir, "--out", FIGS,
              label="figures")
+    if a.sim_seeds:
+        demo.say(f"\n=== 6. Visual simulation: before us, rule table, agent (seeds 0-{a.sim_seeds - 1}) ===")
+        sets = {"v2": "L", "v3": "M"}
+        demo.run(REPO / "src" / "final_sim_viz.py", "--seeds", a.sim_seeds, "--out", SIM,
+                 *[x for tag, (_, lr) in loop_dec.items() for x in ("--rules", f"{sets[tag]}={lr[0]}:{lr[1]}")],
+                 label="simulation")
+        sim = pd.read_csv(SIM / "sim_runs.csv")
+        sim = sim[sim["planner"] == "greedy"].assign(policy=lambda d: d["forcing"].map(
+            {"no_qc": "no_qc", "rules": "loop_rules_v2", "agent": "agent_rep1", "perfect": "perfect"}))
+        old = pd.read_csv(ALL30 / "periods.csv")
+        key = ["scenario", "policy", "period", "seed"]
+        m = sim.merge(old[old["seed"] < a.sim_seeds], on=key, suffixes=("", "_old"))
+        ok = len(m) == len(sim) > 0 and (m["p_found_cum"] - m["p_found_cum_old"]).abs().max() < 1e-9 and \
+            (m["choice"].astype(str) == m["choice_old"].astype(str)).all()
+        demo.check("simulation's highest-odds runs equal runs/results/v2/loop_all_seeds30", ok,
+                   f"{len(m)}/{len(sim)} rows matched")
     report(demo, commit, a.seeds, all_dir)
     failed = [c for c in demo.checks if not c[1]]
     demo.say(f"\nwrote demo_results/final_demo.md; checks {len(demo.checks) - len(failed)}/{len(demo.checks)} pass")

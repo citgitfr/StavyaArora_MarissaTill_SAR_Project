@@ -606,3 +606,17 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
 - Owner ran `python scripts/list_ncei.py --month 202111 --timeout 120`: read timeout from www.ncei.noaa.gov after 120 s,
   as on 2026-11-25 and 2026-11-26. Radar for the other drifter periods is still not available; the breadth step stays
   partly done (more loop scenarios and seeds on the October radar only).
+
+## 2026-11-29 (final project: visual simulation, before us / rule table / agent, branch claude/final)
+- Owner asked for a visual comparison for the presentation: the search before us (radar fed to OpenDrift as delivered,
+  IAMSAR square search), with our rule table, and with our agent. New `src/final_sim_viz.py`; `src/sar_loop_v2.py`
+  `run_scenario` gained `planner` and `frames` options (defaults unchanged); `src/lab4_viz.py` `gif_hourly` takes
+  optional panel names and colours. The final demo runs it as step 6 (`--sim-seeds`, default 3) and checks that its
+  highest-odds runs equal runs/results/v2/loop_all_seeds30 (672/672 rows; 23/23 checks pass).
+- Results, 14 scenarios x 3 seeds (demo_results/final_sim/sim_summary.json): before 0.773 (SE 0.004), 28 silent
+  errors of 56 periods; rule table + highest-odds 0.808, 11; agent + highest-odds 0.801, 0 (8 escalations); perfect
+  radar 0.806 (highest-odds) and 0.797 (square). No QC with the highest-odds plan: 0.784, so most of the gap is the
+  currents, not the planner. In L4 and M5 (time shifts) the large IAMSAR square on faulty radar found the drifter more
+  often than either of ours.
+- Showcase figures for M7, M5, L3: maps per period, hour-by-hour GIFs, currents used in the first period the set-ups
+  differ.

@@ -51,7 +51,7 @@ planner, comparing an IAMSAR-style plan with a highest-probability plan.
 ### Current project state: final project (in progress)
 All v1 files stay frozen (`forcing_tools.py`, `thresholds.yaml`, `baseline.py`, the forcing-tools skill,
 `sar_loop.py`); everything below is new policies and new files, tested on cases generated after the code was
-committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final project" (F1-F18). Details: [LOG.md](LOG.md),
+committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final project" (F1-F19). Details: [LOG.md](LOG.md),
 2026-11-28 and 2026-11-29.
 
 **Core 4: v2 skill and rule table.**
@@ -110,8 +110,16 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
   (against its rule); its decision did not depend on it.
 - **One command:** `python src/run_final_demo.py` regenerates all cases, reruns the rule tables, rebuilds the
   agents' repaired files from their logs (no Claude calls), rescores, reruns both loop sets for 3 seeds and checks
-  every step against the committed results (22/22 checks pass), then writes
+  every step against the committed results (23/23 checks pass), then writes
   [demo_results/final_demo.md](demo_results/final_demo.md) with the figures.
+- **Before us, with a script, with the agent, side by side** (`src/final_sim_viz.py`, run by the demo;
+  [demo_results/final_sim/](demo_results/final_sim/)): probability maps per period, hour-by-hour GIFs and the currents
+  each set-up used, for M7 (radar 100x too fast), M5 (-2 h shift) and L3 (25% too fast), plus currents x search plan
+  over all 14 scenarios (3 seeds). "Before" = radar fed to OpenDrift as delivered and an IAMSAR square search:
+  28 silent errors of 56 periods, P(found by 24 h) 0.773; rule table + highest-odds plan: 11, 0.808; loop agent +
+  highest-odds plan: 0, 0.801 (perfect radar: 0.806 with the highest-odds plan, 0.797 with the square). Most of the
+  gap is the currents (no QC with the highest-odds plan: 0.784). In the two shift scenarios (L4, M5) the large
+  IAMSAR square on faulty radar found the drifter more often than either of ours.
 - **Not done:** more than one drifter (all 14 scenarios share 4.5 days of October radar; the seed standard error
   covers forecast noise only). The blend recipe inside the loop was dropped: in Lab 4, recipes tuned on the
   drifter's past made the loop worse (0.846 and 0.840 vs 0.867), so the plain blend stays the default.
