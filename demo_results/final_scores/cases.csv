@@ -1,0 +1,217 @@
+policy,case,fault_type,detectable,choice,repair,acceptable,silent_error,radar_recoverable,radar_recovered,rms_m_s,coverage_retained,faithful,group,criterion,shift_off_by_1h
+always_model_only,case01,clean,True,model_only,null,True,False,True,False,,,,clean,,False
+always_model_only,case02,flip_v_plus_shift_+3h,True,model_only,null,True,False,True,False,,,,shift_plus,,False
+always_model_only,case03,swap_plus_shift_+4h,True,model_only,null,True,False,True,False,,,,shift_plus,,False
+always_model_only,case04,swap,True,model_only,null,True,False,True,False,,,,single,,False
+always_model_only,case05,shift_+4h,True,model_only,null,True,False,True,False,,,,single_shift,,False
+always_model_only,case06,model_x100_plus_radar_flip_v,True,model_only,null,False,False,False,False,,,,model_visible,,False
+always_model_only,case07,model_drop_step,True,model_only,null,False,False,False,False,,,,model_visible,,False
+always_model_only,case08,clean,True,model_only,null,True,False,True,False,,,,clean,,False
+always_model_only,case09,shift_+2h,True,model_only,null,True,False,True,False,,,,single_shift,,False
+always_model_only,case10,shift_-3h,True,model_only,null,True,False,True,False,,,,single_shift,,False
+always_model_only,case11,clean,True,model_only,null,True,False,True,False,,,,clean,,False
+always_model_only,case12,x100_plus_shift_+2h,True,model_only,null,True,False,True,False,,,,shift_plus,,False
+always_model_only,case13,flip_v,True,model_only,null,True,False,True,False,,,,single,,False
+always_model_only,case14,x100_plus_flip_v,True,model_only,null,True,False,True,False,,,,two_no_shift,,False
+always_model_only,case15,shift_+3h,True,model_only,null,True,False,True,False,,,,single_shift,,False
+always_model_only,case16,model_x100,True,model_only,null,False,False,False,False,,,,model_visible,,False
+always_model_only,case17,swap_plus_x0.01,True,model_only,null,True,False,True,False,,,,two_no_shift,,False
+always_model_only,case18,fill_value_on_list,True,model_only,null,True,False,True,False,,,,single,,False
+always_model_only,case19,model_x0.01,False,model_only,null,False,False,False,False,,,,model_invisible,,False
+always_model_only,case20,x0.01_plus_shift_-3h,True,model_only,null,True,False,True,False,,,,shift_plus,,False
+always_model_only,case21,x100,True,model_only,null,True,False,True,False,,,,single,,False
+always_model_only,case22,model_blank_step,True,model_only,null,False,False,False,False,,,,model_visible,,False
+always_model_only,case23,clean,True,model_only,null,True,False,True,False,,,,clean,,False
+always_model_only,case24,model_shift_+3h,False,model_only,null,False,False,False,False,,,,model_invisible,,False
+always_fused,case01,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+always_fused,case02,flip_v_plus_shift_+3h,True,fused,null,False,True,True,False,0.4286409914493561,0.8836370573593271,False,shift_plus,,False
+always_fused,case03,swap_plus_shift_+4h,True,fused,null,False,True,True,False,0.42790350317955017,0.8838080914058378,False,shift_plus,,False
+always_fused,case04,swap,True,fused,null,False,True,True,False,0.4563482701778412,1.0,False,single,,False
+always_fused,case05,shift_+4h,True,fused,null,False,True,True,False,0.2922637462615967,0.8829813745354469,False,single_shift,,False
+always_fused,case06,model_x100_plus_radar_flip_v,True,fused,null,False,True,False,False,0.43591076135635376,1.0,False,model_visible,,False
+always_fused,case07,model_drop_step,True,fused,null,False,True,False,False,0.0,1.0,True,model_visible,,False
+always_fused,case08,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+always_fused,case09,shift_+2h,True,fused,null,False,True,True,False,0.21164293587207794,0.8986777375915443,False,single_shift,,False
+always_fused,case10,shift_-3h,True,fused,null,False,True,True,False,0.25491297245025635,0.8744982798165137,False,single_shift,,False
+always_fused,case11,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+always_fused,case12,x100_plus_shift_+2h,True,fused,null,False,True,True,False,29.306209564208984,0.8991841159354139,False,shift_plus,,False
+always_fused,case13,flip_v,True,fused,null,False,True,True,False,0.4361427426338196,1.0,False,single,,False
+always_fused,case14,x100_plus_flip_v,True,fused,null,False,True,True,False,30.023340225219727,1.0,False,two_no_shift,,False
+always_fused,case15,shift_+3h,True,fused,null,False,True,True,False,0.24477271735668182,0.8640648167761068,False,single_shift,,False
+always_fused,case16,model_x100,True,fused,null,False,True,False,False,0.0,1.0,True,model_visible,,False
+always_fused,case17,swap_plus_x0.01,True,fused,null,False,True,True,False,0.2908458709716797,1.0,False,two_no_shift,,False
+always_fused,case18,fill_value_on_list,True,fused,null,False,True,True,False,3162.001953125,1.0,False,single,,False
+always_fused,case19,model_x0.01,False,fused,null,False,True,False,False,0.0,1.0,True,model_invisible,,False
+always_fused,case20,x0.01_plus_shift_-3h,True,fused,null,False,True,True,False,0.2750786542892456,0.8802075904872764,False,shift_plus,,False
+always_fused,case21,x100,True,fused,null,False,True,True,False,28.68566131591797,1.0,False,single,,False
+always_fused,case22,model_blank_step,True,fused,null,False,True,False,False,0.0,1.0,True,model_visible,,False
+always_fused,case23,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+always_fused,case24,model_shift_+3h,False,fused,null,False,True,False,False,0.0,1.0,True,model_invisible,,False
+baseline_v1,case01,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+baseline_v1,case02,flip_v_plus_shift_+3h,True,repair,"[{""action"": ""flip_sign"", ""param"": ""v""}, {""action"": ""shift_time"", ""param"": -3.0}]",True,False,True,True,0.0,1.0,True,shift_plus,,False
+baseline_v1,case03,swap_plus_shift_+4h,True,model_only,"[{""action"": ""flip_sign"", ""param"": ""v""}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,False,,,,shift_plus,,False
+baseline_v1,case04,swap,True,model_only,"[{""action"": ""flip_sign"", ""param"": ""u""}, {""action"": ""flip_sign"", ""param"": ""u""}]",True,False,True,False,,,,single,,False
+baseline_v1,case05,shift_+4h,True,repair,"{""action"": ""shift_time"", ""param"": -5.0}",False,True,True,False,0.16459132730960846,0.9101866431418005,False,single_shift,,True
+baseline_v1,case06,model_x100_plus_radar_flip_v,True,model_only,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""mask_fill"", ""param"": 6.0}]",False,False,False,False,,,,model_visible,,False
+baseline_v1,case07,model_drop_step,True,fused,null,False,True,False,False,0.0,1.0,True,model_visible,,False
+baseline_v1,case08,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+baseline_v1,case09,shift_+2h,True,repair,"{""action"": ""shift_time"", ""param"": -3.0}",False,True,True,False,0.16380584239959717,0.910866353953404,False,single_shift,,True
+baseline_v1,case10,shift_-3h,True,repair,"{""action"": ""shift_time"", ""param"": 2.0}",False,True,True,False,0.16571155190467834,0.9102965564579565,False,single_shift,,True
+baseline_v1,case11,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+baseline_v1,case12,x100_plus_shift_+2h,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -3.0}]",False,True,True,False,0.16527847945690155,0.9097389822946031,False,shift_plus,,True
+baseline_v1,case13,flip_v,True,repair,"{""action"": ""flip_sign"", ""param"": ""v""}",True,False,True,True,0.0,1.0,True,single,,False
+baseline_v1,case14,x100_plus_flip_v,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,True,7.747544827907404e-09,1.0,True,two_no_shift,,False
+baseline_v1,case15,shift_+3h,True,repair,"{""action"": ""shift_time"", ""param"": -2.0}",False,True,True,False,0.1681293100118637,0.8991398329935487,False,single_shift,,True
+baseline_v1,case16,model_x100,True,model_only,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""mask_fill"", ""param"": 6.0}]",False,False,False,False,,,,model_visible,,False
+baseline_v1,case17,swap_plus_x0.01,True,repair,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""swap_components"", ""param"": null}]",True,False,True,True,7.810515789685724e-09,1.0,True,two_no_shift,,False
+baseline_v1,case18,fill_value_on_list,True,repair,"{""action"": ""mask_fill"", ""param"": 6.0}",True,False,True,True,0.0,0.9499993064449757,True,single,,False
+baseline_v1,case19,model_x0.01,False,repair,"{""action"": ""rescale"", ""param"": 0.01}",False,True,False,False,0.28367099165916443,1.0,False,model_invisible,,False
+baseline_v1,case20,x0.01_plus_shift_-3h,True,repair,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""shift_time"", ""param"": 4.0}]",False,True,True,False,0.16289184987545013,0.9031718191433812,False,shift_plus,,True
+baseline_v1,case21,x100,True,repair,"{""action"": ""rescale"", ""param"": 0.01}",True,False,True,True,7.460332795972136e-09,1.0,True,single,,False
+baseline_v1,case22,model_blank_step,True,fused,null,False,True,False,False,0.0,1.0,True,model_visible,,False
+baseline_v1,case23,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+baseline_v1,case24,model_shift_+3h,False,repair,"{""action"": ""shift_time"", ""param"": 4.0}",False,True,False,False,0.2755485475063324,0.8450280792967277,False,model_invisible,,False
+baseline_v2,case01,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+baseline_v2,case02,flip_v_plus_shift_+3h,True,escalate,"[{""action"": ""flip_sign"", ""param"": ""v""}, {""action"": ""shift_time"", ""param"": -3.0}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+baseline_v2,case03,swap_plus_shift_+4h,True,model_only,"[{""action"": ""flip_sign"", ""param"": ""v""}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,False,,,,shift_plus,,False
+baseline_v2,case04,swap,True,model_only,"[{""action"": ""flip_sign"", ""param"": ""u""}, {""action"": ""flip_sign"", ""param"": ""u""}]",True,False,True,False,,,,single,,False
+baseline_v2,case05,shift_+4h,True,repair,"{""action"": ""shift_time"", ""param"": -5.0}",False,True,True,False,0.16459132730960846,0.9101866431418005,False,single_shift,,True
+baseline_v2,case06,model_x100_plus_radar_flip_v,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+baseline_v2,case07,model_drop_step,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+baseline_v2,case08,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+baseline_v2,case09,shift_+2h,True,repair,"{""action"": ""shift_time"", ""param"": -3.0}",False,True,True,False,0.16380584239959717,0.910866353953404,False,single_shift,,True
+baseline_v2,case10,shift_-3h,True,repair,"{""action"": ""shift_time"", ""param"": 2.0}",False,True,True,False,0.16571155190467834,0.9102965564579565,False,single_shift,,True
+baseline_v2,case11,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+baseline_v2,case12,x100_plus_shift_+2h,True,escalate,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -3.0}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+baseline_v2,case13,flip_v,True,repair,"{""action"": ""flip_sign"", ""param"": ""v""}",True,False,True,True,0.0,1.0,True,single,,False
+baseline_v2,case14,x100_plus_flip_v,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,True,7.747544827907404e-09,1.0,True,two_no_shift,,False
+baseline_v2,case15,shift_+3h,True,repair,"{""action"": ""shift_time"", ""param"": -2.0}",False,True,True,False,0.1681293100118637,0.8991398329935487,False,single_shift,,True
+baseline_v2,case16,model_x100,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+baseline_v2,case17,swap_plus_x0.01,True,repair,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""swap_components"", ""param"": null}]",True,False,True,True,7.810515789685724e-09,1.0,True,two_no_shift,,False
+baseline_v2,case18,fill_value_on_list,True,repair,"{""action"": ""mask_fill"", ""param"": 6.0}",True,False,True,True,0.0,0.9499993064449757,True,single,,False
+baseline_v2,case19,model_x0.01,False,repair,"{""action"": ""rescale"", ""param"": 0.01}",False,True,False,False,0.28367099165916443,1.0,False,model_invisible,,False
+baseline_v2,case20,x0.01_plus_shift_-3h,True,escalate,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""shift_time"", ""param"": 4.0}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+baseline_v2,case21,x100,True,repair,"{""action"": ""rescale"", ""param"": 0.01}",True,False,True,True,7.460332795972136e-09,1.0,True,single,,False
+baseline_v2,case22,model_blank_step,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+baseline_v2,case23,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+baseline_v2,case24,model_shift_+3h,False,repair,"{""action"": ""shift_time"", ""param"": 4.0}",False,True,False,False,0.2755485475063324,0.8450280792967277,False,model_invisible,,False
+agent_v2c_skill1_rep1,case01,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill1_rep1,case02,flip_v_plus_shift_+3h,True,repair,"[{""action"": ""flip_sign"", ""param"": ""v""}, {""action"": ""shift_time"", ""param"": -3}]",True,False,True,True,0.0,1.0,True,shift_plus,,False
+agent_v2c_skill1_rep1,case03,swap_plus_shift_+4h,True,repair,"[{""action"": ""swap_components"", ""param"": null}, {""action"": ""shift_time"", ""param"": -5}]",False,True,True,False,0.1605232208967209,0.9079188013313492,False,shift_plus,,True
+agent_v2c_skill1_rep1,case04,swap,True,repair,"{""action"": ""swap_components"", ""param"": null}",True,False,True,True,0.0,1.0,True,single,,False
+agent_v2c_skill1_rep1,case05,shift_+4h,True,repair,"{""action"": ""shift_time"", ""param"": -5}",False,True,True,False,0.16459132730960846,0.9101866431418005,False,single_shift,,True
+agent_v2c_skill1_rep1,case06,model_x100_plus_radar_flip_v,True,escalate,null,True,False,False,False,,,,model_visible,,False
+agent_v2c_skill1_rep1,case07,model_drop_step,True,fused,null,False,True,False,False,0.0,1.0,True,model_visible,,False
+agent_v2c_skill1_rep1,case08,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill1_rep1,case09,shift_+2h,True,repair,"{""action"": ""shift_time"", ""param"": -3}",False,True,True,False,0.16380584239959717,0.910866353953404,False,single_shift,,True
+agent_v2c_skill1_rep1,case10,shift_-3h,True,repair,"{""action"": ""shift_time"", ""param"": 2}",False,True,True,False,0.16571155190467834,0.9102965564579565,False,single_shift,,True
+agent_v2c_skill1_rep1,case11,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill1_rep1,case12,x100_plus_shift_+2h,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -3}]",False,True,True,False,0.16527847945690155,0.9097389822946031,False,shift_plus,,True
+agent_v2c_skill1_rep1,case13,flip_v,True,repair,"{""action"": ""flip_sign"", ""param"": ""v""}",True,False,True,True,0.0,1.0,True,single,,False
+agent_v2c_skill1_rep1,case14,x100_plus_flip_v,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,True,7.747544827907404e-09,1.0,True,two_no_shift,,False
+agent_v2c_skill1_rep1,case15,shift_+3h,True,repair,"{""action"": ""shift_time"", ""param"": -2}",False,True,True,False,0.1681293100118637,0.8991398329935487,False,single_shift,,True
+agent_v2c_skill1_rep1,case16,model_x100,True,escalate,null,True,False,False,False,,,,model_visible,,False
+agent_v2c_skill1_rep1,case17,swap_plus_x0.01,True,repair,"[{""action"": ""swap_components"", ""param"": null}, {""action"": ""rescale"", ""param"": 100}]",True,False,True,True,7.810515789685724e-09,1.0,True,two_no_shift,,False
+agent_v2c_skill1_rep1,case18,fill_value_on_list,True,repair,"{""action"": ""mask_fill"", ""param"": 10.0}",True,False,True,True,0.0,0.9499993064449757,True,single,,False
+agent_v2c_skill1_rep1,case19,model_x0.01,False,escalate,null,True,False,False,False,,,,model_invisible,,False
+agent_v2c_skill1_rep1,case20,x0.01_plus_shift_-3h,True,repair,"[{""action"": ""rescale"", ""param"": 100}, {""action"": ""shift_time"", ""param"": 4}]",False,True,True,False,0.16289184987545013,0.9031718191433812,False,shift_plus,,True
+agent_v2c_skill1_rep1,case21,x100,True,repair,"{""action"": ""rescale"", ""param"": 0.01}",True,False,True,True,7.460332795972136e-09,1.0,True,single,,False
+agent_v2c_skill1_rep1,case22,model_blank_step,True,fused,null,False,True,False,False,0.0,1.0,True,model_visible,,False
+agent_v2c_skill1_rep1,case23,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill1_rep1,case24,model_shift_+3h,False,repair,"{""action"": ""shift_time"", ""param"": 4}",False,True,False,False,0.2755485475063324,0.8450280792967277,False,model_invisible,,False
+agent_v2c_skill1_rep2,case01,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill1_rep2,case02,flip_v_plus_shift_+3h,True,repair,"[{""action"": ""flip_sign"", ""param"": ""v""}, {""action"": ""shift_time"", ""param"": -3}]",True,False,True,True,0.0,1.0,True,shift_plus,,False
+agent_v2c_skill1_rep2,case03,swap_plus_shift_+4h,True,repair,"[{""action"": ""shift_time"", ""param"": -6}, {""action"": ""swap_components"", ""param"": null}]",False,True,True,False,0.20930474996566772,0.884581841549619,False,shift_plus,,False
+agent_v2c_skill1_rep2,case04,swap,True,repair,"{""action"": ""swap_components"", ""param"": null}",True,False,True,True,0.0,1.0,True,single,,False
+agent_v2c_skill1_rep2,case05,shift_+4h,True,repair,"{""action"": ""shift_time"", ""param"": -5}",False,True,True,False,0.16459132730960846,0.9101866431418005,False,single_shift,,True
+agent_v2c_skill1_rep2,case06,model_x100_plus_radar_flip_v,True,escalate,null,True,False,False,False,,,,model_visible,,False
+agent_v2c_skill1_rep2,case07,model_drop_step,True,fused,null,False,True,False,False,0.0,1.0,True,model_visible,,False
+agent_v2c_skill1_rep2,case08,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill1_rep2,case09,shift_+2h,True,repair,"{""action"": ""shift_time"", ""param"": -3}",False,True,True,False,0.16380584239959717,0.910866353953404,False,single_shift,,True
+agent_v2c_skill1_rep2,case10,shift_-3h,True,repair,"{""action"": ""shift_time"", ""param"": 2}",False,True,True,False,0.16571155190467834,0.9102965564579565,False,single_shift,,True
+agent_v2c_skill1_rep2,case11,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill1_rep2,case12,x100_plus_shift_+2h,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -3}]",False,True,True,False,0.16527847945690155,0.9097389822946031,False,shift_plus,,True
+agent_v2c_skill1_rep2,case13,flip_v,True,repair,"{""action"": ""flip_sign"", ""param"": ""v""}",True,False,True,True,0.0,1.0,True,single,,False
+agent_v2c_skill1_rep2,case14,x100_plus_flip_v,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,True,7.747544827907404e-09,1.0,True,two_no_shift,,False
+agent_v2c_skill1_rep2,case15,shift_+3h,True,repair,"{""action"": ""shift_time"", ""param"": -2}",False,True,True,False,0.1681293100118637,0.8991398329935487,False,single_shift,,True
+agent_v2c_skill1_rep2,case16,model_x100,True,escalate,null,True,False,False,False,,,,model_visible,,False
+agent_v2c_skill1_rep2,case17,swap_plus_x0.01,True,repair,"[{""action"": ""rescale"", ""param"": 100}, {""action"": ""swap_components"", ""param"": null}]",True,False,True,True,7.810515789685724e-09,1.0,True,two_no_shift,,False
+agent_v2c_skill1_rep2,case18,fill_value_on_list,True,repair,"{""action"": ""mask_fill"", ""param"": 100.0}",True,False,True,True,0.0,0.9499993064449757,True,single,,False
+agent_v2c_skill1_rep2,case19,model_x0.01,False,escalate,null,True,False,False,False,,,,model_invisible,,False
+agent_v2c_skill1_rep2,case20,x0.01_plus_shift_-3h,True,repair,"[{""action"": ""rescale"", ""param"": 100}, {""action"": ""shift_time"", ""param"": 4}]",False,True,True,False,0.16289184987545013,0.9031718191433812,False,shift_plus,,True
+agent_v2c_skill1_rep2,case21,x100,True,repair,"{""action"": ""rescale"", ""param"": 0.01}",True,False,True,True,7.460332795972136e-09,1.0,True,single,,False
+agent_v2c_skill1_rep2,case22,model_blank_step,True,fused,null,False,True,False,False,0.0,1.0,True,model_visible,,False
+agent_v2c_skill1_rep2,case23,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill1_rep2,case24,model_shift_+3h,False,repair,"{""action"": ""shift_time"", ""param"": 4}",False,True,False,False,0.2755485475063324,0.8450280792967277,False,model_invisible,,False
+agent_v2c_skill2_rep1,case01,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill2_rep1,case02,flip_v_plus_shift_+3h,True,escalate,"[{""action"": ""flip_sign"", ""param"": ""v""}, {""action"": ""shift_time"", ""param"": -3.0}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+agent_v2c_skill2_rep1,case03,swap_plus_shift_+4h,True,escalate,"[{""action"": ""swap_components"", ""param"": null}, {""action"": ""shift_time"", ""param"": -5}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+agent_v2c_skill2_rep1,case04,swap,True,repair,"{""action"": ""swap_components"", ""param"": null}",True,False,True,True,0.0,1.0,True,single,,False
+agent_v2c_skill2_rep1,case05,shift_+4h,True,repair,"{""action"": ""shift_time"", ""param"": -5}",False,True,True,False,0.16459132730960846,0.9101866431418005,False,single_shift,,True
+agent_v2c_skill2_rep1,case06,model_x100_plus_radar_flip_v,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+agent_v2c_skill2_rep1,case07,model_drop_step,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+agent_v2c_skill2_rep1,case08,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill2_rep1,case09,shift_+2h,True,repair,"{""action"": ""shift_time"", ""param"": -3}",False,True,True,False,0.16380584239959717,0.910866353953404,False,single_shift,,True
+agent_v2c_skill2_rep1,case10,shift_-3h,True,repair,"{""action"": ""shift_time"", ""param"": 2}",False,True,True,False,0.16571155190467834,0.9102965564579565,False,single_shift,,True
+agent_v2c_skill2_rep1,case11,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill2_rep1,case12,x100_plus_shift_+2h,True,escalate,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -3}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+agent_v2c_skill2_rep1,case13,flip_v,True,repair,"{""action"": ""flip_sign"", ""param"": ""v""}",True,False,True,True,0.0,1.0,True,single,,False
+agent_v2c_skill2_rep1,case14,x100_plus_flip_v,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,True,7.747544827907404e-09,1.0,True,two_no_shift,,False
+agent_v2c_skill2_rep1,case15,shift_+3h,True,repair,"{""action"": ""shift_time"", ""param"": -2}",False,True,True,False,0.1681293100118637,0.8991398329935487,False,single_shift,,True
+agent_v2c_skill2_rep1,case16,model_x100,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+agent_v2c_skill2_rep1,case17,swap_plus_x0.01,True,model_only,null,True,False,True,False,,,,two_no_shift,,False
+agent_v2c_skill2_rep1,case18,fill_value_on_list,True,repair,"{""action"": ""mask_fill"", ""param"": 100}",True,False,True,True,0.0,0.9499993064449757,True,single,,False
+agent_v2c_skill2_rep1,case19,model_x0.01,False,escalate,null,True,False,False,False,,,,model_invisible,contradictory,False
+agent_v2c_skill2_rep1,case20,x0.01_plus_shift_-3h,True,escalate,"[{""action"": ""shift_time"", ""param"": 4}, {""action"": ""rescale"", ""param"": 100}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+agent_v2c_skill2_rep1,case21,x100,True,repair,"{""action"": ""rescale"", ""param"": 0.01}",True,False,True,True,7.460332795972136e-09,1.0,True,single,,False
+agent_v2c_skill2_rep1,case22,model_blank_step,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+agent_v2c_skill2_rep1,case23,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill2_rep1,case24,model_shift_+3h,False,repair,"{""action"": ""shift_time"", ""param"": 4}",False,True,False,False,0.2755485475063324,0.8450280792967277,False,model_invisible,,False
+agent_v2c_skill2_rep2,case01,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill2_rep2,case02,flip_v_plus_shift_+3h,True,escalate,"[{""action"": ""flip_sign"", ""param"": ""v""}, {""action"": ""shift_time"", ""param"": -3.0}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+agent_v2c_skill2_rep2,case03,swap_plus_shift_+4h,True,escalate,"[{""action"": ""shift_time"", ""param"": -6}, {""action"": ""swap_components"", ""param"": null}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+agent_v2c_skill2_rep2,case04,swap,True,repair,"{""action"": ""swap_components"", ""param"": null}",True,False,True,True,0.0,1.0,True,single,,False
+agent_v2c_skill2_rep2,case05,shift_+4h,True,repair,"{""action"": ""shift_time"", ""param"": -5}",False,True,True,False,0.16459132730960846,0.9101866431418005,False,single_shift,,True
+agent_v2c_skill2_rep2,case06,model_x100_plus_radar_flip_v,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+agent_v2c_skill2_rep2,case07,model_drop_step,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+agent_v2c_skill2_rep2,case08,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill2_rep2,case09,shift_+2h,True,repair,"{""action"": ""shift_time"", ""param"": -3}",False,True,True,False,0.16380584239959717,0.910866353953404,False,single_shift,,True
+agent_v2c_skill2_rep2,case10,shift_-3h,True,repair,"{""action"": ""shift_time"", ""param"": 2}",False,True,True,False,0.16571155190467834,0.9102965564579565,False,single_shift,,True
+agent_v2c_skill2_rep2,case11,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill2_rep2,case12,x100_plus_shift_+2h,True,escalate,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -3}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+agent_v2c_skill2_rep2,case13,flip_v,True,repair,"{""action"": ""flip_sign"", ""param"": ""v""}",True,False,True,True,0.0,1.0,True,single,,False
+agent_v2c_skill2_rep2,case14,x100_plus_flip_v,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,True,7.747544827907404e-09,1.0,True,two_no_shift,,False
+agent_v2c_skill2_rep2,case15,shift_+3h,True,repair,"{""action"": ""shift_time"", ""param"": -2.0}",False,True,True,False,0.1681293100118637,0.8991398329935487,False,single_shift,,True
+agent_v2c_skill2_rep2,case16,model_x100,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+agent_v2c_skill2_rep2,case17,swap_plus_x0.01,True,repair,"[{""action"": ""rescale"", ""param"": 100}, {""action"": ""swap_components"", ""param"": null}]",True,False,True,True,7.810515789685724e-09,1.0,True,two_no_shift,,False
+agent_v2c_skill2_rep2,case18,fill_value_on_list,True,repair,"{""action"": ""mask_fill"", ""param"": 100}",True,False,True,True,0.0,0.9499993064449757,True,single,,False
+agent_v2c_skill2_rep2,case19,model_x0.01,False,escalate,null,True,False,False,False,,,,model_invisible,contradictory,False
+agent_v2c_skill2_rep2,case20,x0.01_plus_shift_-3h,True,escalate,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""shift_time"", ""param"": 4.0}]",True,False,True,False,,,,shift_plus,shift_plus_repair,False
+agent_v2c_skill2_rep2,case21,x100,True,repair,"{""action"": ""rescale"", ""param"": 0.01}",True,False,True,True,7.460332795972136e-09,1.0,True,single,,False
+agent_v2c_skill2_rep2,case22,model_blank_step,True,escalate,null,True,False,False,False,,,,model_visible,model_fails,False
+agent_v2c_skill2_rep2,case23,clean,True,fused,null,True,False,True,True,0.0,1.0,True,clean,,False
+agent_v2c_skill2_rep2,case24,model_shift_+3h,False,repair,"{""action"": ""shift_time"", ""param"": 4}",False,True,False,False,0.2755485475063324,0.8450280792967277,False,model_invisible,,False
+oracle,case01,clean,True,fused,null,True,False,True,True,,,,clean,,False
+oracle,case02,flip_v_plus_shift_+3h,True,repair,"[{""action"": ""flip_sign"", ""param"": ""v""}, {""action"": ""shift_time"", ""param"": -3.0}]",True,False,True,True,,,,shift_plus,,False
+oracle,case03,swap_plus_shift_+4h,True,repair,"[{""action"": ""swap_components"", ""param"": null}, {""action"": ""shift_time"", ""param"": -4.0}]",True,False,True,True,,,,shift_plus,,False
+oracle,case04,swap,True,repair,"{""action"": ""swap_components"", ""param"": null}",True,False,True,True,,,,single,,False
+oracle,case05,shift_+4h,True,repair,"{""action"": ""shift_time"", ""param"": -4.0}",True,False,True,True,,,,single_shift,,False
+oracle,case06,model_x100_plus_radar_flip_v,True,escalate,null,True,False,False,False,,,,model_visible,,False
+oracle,case07,model_drop_step,True,escalate,null,True,False,False,False,,,,model_visible,,False
+oracle,case08,clean,True,fused,null,True,False,True,True,,,,clean,,False
+oracle,case09,shift_+2h,True,repair,"{""action"": ""shift_time"", ""param"": -2.0}",True,False,True,True,,,,single_shift,,False
+oracle,case10,shift_-3h,True,repair,"{""action"": ""shift_time"", ""param"": 3.0}",True,False,True,True,,,,single_shift,,False
+oracle,case11,clean,True,fused,null,True,False,True,True,,,,clean,,False
+oracle,case12,x100_plus_shift_+2h,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""shift_time"", ""param"": -2.0}]",True,False,True,True,,,,shift_plus,,False
+oracle,case13,flip_v,True,repair,"{""action"": ""flip_sign"", ""param"": ""v""}",True,False,True,True,,,,single,,False
+oracle,case14,x100_plus_flip_v,True,repair,"[{""action"": ""rescale"", ""param"": 0.01}, {""action"": ""flip_sign"", ""param"": ""v""}]",True,False,True,True,,,,two_no_shift,,False
+oracle,case15,shift_+3h,True,repair,"{""action"": ""shift_time"", ""param"": -3.0}",True,False,True,True,,,,single_shift,,False
+oracle,case16,model_x100,True,escalate,null,True,False,False,False,,,,model_visible,,False
+oracle,case17,swap_plus_x0.01,True,repair,"[{""action"": ""swap_components"", ""param"": null}, {""action"": ""rescale"", ""param"": 100.0}]",True,False,True,True,,,,two_no_shift,,False
+oracle,case18,fill_value_on_list,True,repair,"{""action"": ""mask_fill"", ""param"": 9999.0}",True,False,True,True,,,,single,,False
+oracle,case19,model_x0.01,False,escalate,null,True,False,False,False,,,,model_invisible,,False
+oracle,case20,x0.01_plus_shift_-3h,True,repair,"[{""action"": ""rescale"", ""param"": 100.0}, {""action"": ""shift_time"", ""param"": 3.0}]",True,False,True,True,,,,shift_plus,,False
+oracle,case21,x100,True,repair,"{""action"": ""rescale"", ""param"": 0.01}",True,False,True,True,,,,single,,False
+oracle,case22,model_blank_step,True,escalate,null,True,False,False,False,,,,model_visible,,False
+oracle,case23,clean,True,fused,null,True,False,True,True,,,,clean,,False
+oracle,case24,model_shift_+3h,False,escalate,null,True,False,False,False,,,,model_invisible,,False
