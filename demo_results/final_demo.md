@@ -1,6 +1,6 @@
 # Final project demo: v2 skill and rule table (core 4), agent judgement in the search loop (core 1)
 
-Written by `python src/run_final_demo.py` at commit `ed03d86`. No Claude calls: the agents' saved decisions are replayed and their repaired files rebuilt with the frozen tool. All cases were generated after the code that makes and judges them was committed.
+Written by `python src/run_final_demo.py` at commit `d356c1f`. No Claude calls: the agents' saved decisions are replayed and their repaired files rebuilt with the frozen tool. All cases were generated after the code that makes and judges them was committed.
 
 ## Checks
 | Check | Result | Detail |
@@ -27,6 +27,7 @@ Written by `python src/run_final_demo.py` at commit `ed03d86`. No Claude calls: 
 | core 4 scores equal runs/results/v2/scores | PASS | always_model_only 18/24; always_fused 4/24; baseline_v1 12/24; baseline_v2 18/24; agent_v2c_skill1_rep1 14/24; agent_v2c_skill1_rep2 14/24; agent_v2c_skill2_rep1 19/24; agent_v2c_skill2_rep2 19/24; oracle 24/24 |
 | loop v2 reproduces runs/results/v2/loop_v2_seeds30 for seeds 0-2 | PASS | 504 rows compared |
 | loop v3 reproduces runs/results/v2/loop_v3_seeds30 for seeds 0-2 | PASS | 672 rows compared |
+| simulation's highest-odds runs equal runs/results/v2/loop_all_seeds30 | PASS | 672/672 rows matched |
 
 ## What the final project adds
 - **Core 4, v2 of the skill and rule table.** v2 first checks the model on its own (`check_model`) and escalates to a person on four stated criteria: the model fails its check (`model_fails`), a time shift combined with another repair (`shift_plus_repair`), contradictory evidence, or a tool error. It does not try to correct the time-shift bias, because the clean radar's own best lag drifts (figure below).
@@ -158,6 +159,46 @@ During an outage both the rule table and the agent use the model. When the radar
 | M8 | 4 | yes | 18.7 / 17.7 / 17.8 | 0.196 / 0.183 / 0.193 |
 
 Re-forecasting with clean radar helped in M3 and hurt in M1 and M8. In M1 the radar forecast over the outage hours was further from this drifter than the model forecast (period 3: perfect radar 5.2 km, rule table 3.5 km), and the earlier searches were placed on the model forecast, which moves the re-forecast map further still. In M8 the re-forecast centre was closer to the drifter, but the plan found it less often. With one drifter this does not show that re-forecasting is wrong in general, only that it did not help here.
+
+## Before us, with our rule table, with our agent (visual simulation)
+The same deliveries and the same real drifter, searched three ways (`src/final_sim_viz.py`): **before** = radar fed to OpenDrift as delivered and a standard IAMSAR square search; **script** = our v2 loop rule table and the highest-odds plan; **agent** = our loop agent and the highest-odds plan (escalated periods use the model, as no person is in the loop). The highest-odds runs are the same runs as the loop above (checked).
+
+| Set-up | Silent errors (seed 0) | Escalations | P(found by 24 h), mean over 3 seeds (SE) |
+|---|---|---|---|
+| Before: radar as delivered + IAMSAR square | 28 of 56 | 0 | 0.773 (0.004) |
+| Rule table (script) + highest-odds plan | 11 of 56 | 2 | 0.808 (0.003) |
+| Loop agent + highest-odds plan | 0 of 56 | 8 | 0.801 (0.005) |
+
+Without quality control, the highest-odds plan alone gives 0.784, so most of the gap between before and after is the currents, not the planner.
+
+**Where before did better:** in L4, M5 the IAMSAR square on the radar as delivered found the drifter more often than both of our set-ups: the large square covered the drifter where our forecasts were off.
+
+![forcing x planner](final_sim/sim_grid.png)
+
+Each part on its own: which currents (rows) and which search plan (open circle: IAMSAR square; filled square: highest-odds). Right: periods that used faulty radar.
+
+![by scenario](final_sim/sim_by_scenario.png)
+
+### Scenario L3: x1.25 from period 3
+![L3 maps](final_sim/sim_L3_maps.png)
+
+![L3 currents](final_sim/sim_L3_currents.png)
+
+Hour by hour: ![L3 hourly](final_sim/sim_L3_hourly.gif)
+
+### Scenario M5: -2 h shift from period 2
+![M5 maps](final_sim/sim_M5_maps.png)
+
+![M5 currents](final_sim/sim_M5_currents.png)
+
+Hour by hour: ![M5 hourly](final_sim/sim_M5_hourly.gif)
+
+### Scenario M7: x100 in periods 2-3
+![M7 maps](final_sim/sim_M7_maps.png)
+
+![M7 currents](final_sim/sim_M7_currents.png)
+
+Hour by hour: ![M7 hourly](final_sim/sim_M7_hourly.gif)
 
 ## What the demo shows, and its limits
 - **Decisions:** v2 made the rule table and the agent safer on fresh cases (more broken models escalated, every shift + fault case handled). In the loop the agent with memory made no silent errors in 56 periods; the rule tables made 13 (v1) and 11 (v2 loop rules). Its two repeats made the same decisions.

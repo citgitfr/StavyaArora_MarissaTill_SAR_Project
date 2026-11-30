@@ -1,0 +1,124 @@
+{
+  "seeds": 3,
+  "scenarios": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L6",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8"
+  ],
+  "tiers": {
+    "before": {
+      "forcing": "no_qc",
+      "planner": "iamsar",
+      "name": "Before: radar as delivered + IAMSAR square"
+    },
+    "script": {
+      "forcing": "rules",
+      "planner": "greedy",
+      "name": "Rule table (script) + highest-odds plan"
+    },
+    "agent": {
+      "forcing": "agent",
+      "planner": "greedy",
+      "name": "Loop agent + highest-odds plan"
+    }
+  },
+  "grid": [
+    {
+      "forcing": "agent",
+      "planner": "greedy",
+      "mean_p_found_24h": 0.8006,
+      "se_over_seeds": 0.0048,
+      "seeds": 3
+    },
+    {
+      "forcing": "agent",
+      "planner": "iamsar",
+      "mean_p_found_24h": 0.7986,
+      "se_over_seeds": 0.0047,
+      "seeds": 3
+    },
+    {
+      "forcing": "no_qc",
+      "planner": "greedy",
+      "mean_p_found_24h": 0.7841,
+      "se_over_seeds": 0.0062,
+      "seeds": 3
+    },
+    {
+      "forcing": "no_qc",
+      "planner": "iamsar",
+      "mean_p_found_24h": 0.773,
+      "se_over_seeds": 0.0036,
+      "seeds": 3
+    },
+    {
+      "forcing": "perfect",
+      "planner": "greedy",
+      "mean_p_found_24h": 0.8059,
+      "se_over_seeds": 0.0066,
+      "seeds": 3
+    },
+    {
+      "forcing": "perfect",
+      "planner": "iamsar",
+      "mean_p_found_24h": 0.7974,
+      "se_over_seeds": 0.0039,
+      "seeds": 3
+    },
+    {
+      "forcing": "rules",
+      "planner": "greedy",
+      "mean_p_found_24h": 0.808,
+      "se_over_seeds": 0.0028,
+      "seeds": 3
+    },
+    {
+      "forcing": "rules",
+      "planner": "iamsar",
+      "mean_p_found_24h": 0.8023,
+      "se_over_seeds": 0.0027,
+      "seeds": 3
+    }
+  ],
+  "decisions_seed0": [
+    {
+      "forcing": "agent",
+      "periods": 56,
+      "silent_errors": 0,
+      "escalations": 8,
+      "reforecasts": 5
+    },
+    {
+      "forcing": "no_qc",
+      "periods": 56,
+      "silent_errors": 28,
+      "escalations": 0,
+      "reforecasts": 0
+    },
+    {
+      "forcing": "perfect",
+      "periods": 56,
+      "silent_errors": 0,
+      "escalations": 0,
+      "reforecasts": 0
+    },
+    {
+      "forcing": "rules",
+      "periods": 56,
+      "silent_errors": 11,
+      "escalations": 2,
+      "reforecasts": 17
+    }
+  ]
+}

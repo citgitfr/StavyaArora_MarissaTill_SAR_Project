@@ -1,6 +1,7 @@
 {
   "cases_dir": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/cases_loop_v3",
   "K": 1600.0,
+  "spread": "random_walk",
   "planner": "greedy",
   "assets_per_period": 3,
   "particles": 500,

@@ -1,20 +1,20 @@
-run_final_demo at commit ed03d86; seeds 3
+run_final_demo at commit d356c1f; seeds 3
 
 === 0. Frozen v1 files ===
   CHECK PASS: v1 files unchanged (forcing_tools.py, its SKILL.md, thresholds.yaml, baseline.py, sar_loop.py, make_loop_cases.py, inject_faults.py) - 7/7 SHA-256 match
 
 === 1. Cases: regenerate and compare ===
 
-$ python src/make_cases_v2.py --out /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_l8dhxua3/cases_v2 --labels /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_l8dhxua3/labels_v2.json
-wrote 24 cases to /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_l8dhxua3/cases_v2 and the answer key to /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_l8dhxua3/labels_v2.json
+$ python src/make_cases_v2.py --out /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_bju6s4aq/cases_v2 --labels /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_bju6s4aq/labels_v2.json
+wrote 24 cases to /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_bju6s4aq/cases_v2 and the answer key to /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_bju6s4aq/labels_v2.json
   (4 s)
 
-$ python src/make_loop_cases_v2.py --out /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_l8dhxua3/cases_loop_v2
-wrote 24 deliveries and mapping.json to /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_l8dhxua3/cases_loop_v2
+$ python src/make_loop_cases_v2.py --out /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_bju6s4aq/cases_loop_v2
+wrote 24 deliveries and mapping.json to /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_bju6s4aq/cases_loop_v2
   (3 s)
 
-$ python src/make_loop_cases_v3.py --out /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_l8dhxua3/cases_loop_v3
-wrote 32 deliveries and mapping.json to /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_l8dhxua3/cases_loop_v3
+$ python src/make_loop_cases_v3.py --out /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_bju6s4aq/cases_loop_v3
+wrote 32 deliveries and mapping.json to /var/folders/c7/1hpybg0d4vz1g3d4_jnl408h0000gn/T/sar_final_bju6s4aq/cases_loop_v3
   (3 s)
   CHECK PASS: regenerated v2 cases equal runs/cases_v2 - 48/48 radar and model files identical in value
   CHECK PASS: regenerated loop deliveries L equal runs/cases_loop_v2 - 48/48 radar and model files identical in value
@@ -48,7 +48,7 @@ case21: repair {"action": "rescale", "param": 0.01}
 case22: fused
 case23: fused
 case24: repair {"action": "shift_time", "param": 4.0}
-  (174 s)
+  (79 s)
   CHECK PASS: rerun baseline_v1_v2cases equals runs/results/v2/baseline_v1 - 24/24 identical
 
 $ python src/baseline_v2.py --cases-dir runs/cases_v2 --results runs/results/_replay_baseline_v2_v2cases --work runs/work/_replay_baseline_v2_v2cases
@@ -76,7 +76,7 @@ case21: repair {"action": "rescale", "param": 0.01}
 case22: escalate (model_fails)
 case23: fused
 case24: repair {"action": "shift_time", "param": 4.0}
-  (267 s)
+  (80 s)
   CHECK PASS: rerun baseline_v2_v2cases equals runs/results/v2/baseline_v2 - 24/24 identical
   agent v2c_skill1_rep1: 24 saved decisions replayed (no Claude call); repaired files rebuilt 0, re-checked 21
   CHECK PASS: agent v2c_skill1_rep1: repaired files reproduce with the frozen tool - 21/21 identical in value
@@ -112,7 +112,7 @@ L6_p1: fused
 L6_p2: repair {"action": "swap_components", "param": null}
 L6_p3: repair {"action": "swap_components", "param": null}
 L6_p4: model_only [{"action": "flip_sign", "param": "u"}, {"action": "flip_sign", "param": "u"}]
-  (120 s)
+  (48 s)
   CHECK PASS: rerun baseline_loop_v2 equals runs/results/v2/baseline_loop_v2 - 24/24 identical
 
 $ python src/loop_rules_v2.py --cases-dir runs/cases_loop_v2 --results runs/results/_replay_loop_rules_v2 --work runs/work/_replay_loop_rules_v2
@@ -140,7 +140,7 @@ L6 p1 L6_p1: fused
 L6 p2 L6_p2: repair
 L6 p3 L6_p3: repair
 L6 p4 L6_p4: model_only
-  (62 s)
+  (63 s)
   CHECK PASS: rerun loop_rules_v2 equals runs/results/v2/loop_rules_v2 - 24/24 identical
   agent loopv2_rep1: 24 saved decisions replayed (no Claude call); repaired files rebuilt 0, re-checked 15
   CHECK PASS: agent loopv2_rep1: repaired files reproduce with the frozen tool - 15/15 identical in value
@@ -180,7 +180,7 @@ M8_p1: fused
 M8_p2: model_only
 M8_p3: fused
 M8_p4: fused
-  (43 s)
+  (46 s)
   CHECK PASS: rerun baseline_loop_v3 equals runs/results/v2/baseline_loop_v3 - 32/32 identical
 
 $ python src/loop_rules_v2.py --cases-dir runs/cases_loop_v3 --results runs/results/_replay_loop_rules_v3 --work runs/work/_replay_loop_rules_v3
@@ -216,7 +216,7 @@ M8 p1 M8_p1: fused
 M8 p2 M8_p2: model_only
 M8 p3 M8_p3: fused reforecast
 M8 p4 M8_p4: fused reforecast
-  (71 s)
+  (65 s)
   CHECK PASS: rerun loop_rules_v3 equals runs/results/v2/loop_rules_v3 - 32/32 identical
   agent loopv3_rep1: 32 saved decisions replayed (no Claude call); repaired files rebuilt 0, re-checked 4
   CHECK PASS: agent loopv3_rep1: repaired files reproduce with the frozen tool - 4/4 identical in value
@@ -318,7 +318,7 @@ agent_loopv2_rep2 agent_loopv2_rep1     0.0000         0.0000             0.0000
           perfect agent_loopv2_rep1     0.0053         0.0054             0.4444            0.5556
 
 wrote /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/final_loop/v2/periods.csv, summary.json
-  (131 s)
+  (142 s)
   CHECK PASS: loop v2 reproduces runs/results/v2/loop_v2_seeds30 for seeds 0-2 - 504 rows compared
 
 $ python src/sar_loop_v2.py --cases-dir runs/cases_loop_v3 --baseline runs/results/_replay_baseline_loop_v3 --baseline-work runs/work/_replay_baseline_loop_v3 --decisions loop_rules_v2=runs/results/_replay_loop_rules_v3:runs/work/_replay_loop_rules_v3 --decisions agent_loopv3_rep1=runs/results/agent/loopv3_rep1:runs/work/agent/loopv3_rep1 --decisions agent_loopv3_rep2=runs/results/agent/loopv3_rep2:runs/work/agent/loopv3_rep2 --seeds 3 --refs perfect agent_loopv3_rep1 --out demo_results/final_loop/v3
@@ -393,7 +393,7 @@ agent_loopv3_rep2 agent_loopv3_rep1     0.0000         0.0000             0.0000
           perfect agent_loopv3_rep1     0.0053         0.0051             0.5417            0.4583
 
 wrote /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/final_loop/v3/periods.csv, summary.json
-  (186 s)
+  (195 s)
   CHECK PASS: loop v3 reproduces runs/results/v2/loop_v3_seeds30 for seeds 0-2 - 672 rows compared
 
 === 5. Figures and report ===
@@ -402,4 +402,71 @@ $ python src/final_viz.py --scores demo_results/final_scores/summary.json --loop
 wrote 4 figures to /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/final_figures
   (1 s)
 
-wrote demo_results/final_demo.md; checks 22/22 pass
+=== 6. Visual simulation: before us, rule table, agent (seeds 0-2) ===
+
+$ python src/final_sim_viz.py --seeds 3 --out demo_results/final_sim --rules L=/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/results/_replay_loop_rules_v2:/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/_replay_loop_rules_v2 --rules M=/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/results/_replay_loop_rules_v3:/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/_replay_loop_rules_v3
+  seed 0 L1 done
+  seed 0 L2 done
+  seed 0 L3 done
+  seed 0 L4 done
+  seed 0 L5 done
+  seed 0 L6 done
+  seed 0 M1 done
+  seed 0 M2 done
+  seed 0 M3 done
+  seed 0 M4 done
+  seed 0 M5 done
+  seed 0 M6 done
+  seed 0 M7 done
+  seed 0 M8 done
+  seed 1 L1 done
+  seed 1 L2 done
+  seed 1 L3 done
+  seed 1 L4 done
+  seed 1 L5 done
+  seed 1 L6 done
+  seed 1 M1 done
+  seed 1 M2 done
+  seed 1 M3 done
+  seed 1 M4 done
+  seed 1 M5 done
+  seed 1 M6 done
+  seed 1 M7 done
+  seed 1 M8 done
+  seed 2 L1 done
+  seed 2 L2 done
+  seed 2 L3 done
+  seed 2 L4 done
+  seed 2 L5 done
+  seed 2 L6 done
+  seed 2 M1 done
+  seed 2 M2 done
+  seed 2 M3 done
+  seed 2 M4 done
+  seed 2 M5 done
+  seed 2 M6 done
+  seed 2 M7 done
+  seed 2 M8 done
+  figures for L3 done
+  figures for M5 done
+  figures for M7 done
+forcing planner  mean_p_found_24h  se_over_seeds  seeds
+  agent  greedy            0.8006         0.0048      3
+  agent  iamsar            0.7986         0.0047      3
+  no_qc  greedy            0.7841         0.0062      3
+  no_qc  iamsar            0.7730         0.0036      3
+perfect  greedy            0.8059         0.0066      3
+perfect  iamsar            0.7974         0.0039      3
+  rules  greedy            0.8080         0.0028      3
+  rules  iamsar            0.8023         0.0027      3
+forcing  periods  silent_errors  escalations  reforecasts
+  agent       56              0            8            5
+  no_qc       56             28            0            0
+perfect       56              0            0            0
+  rules       56             11            2           17
+
+wrote /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/demo_results/final_sim
+  (419 s)
+  CHECK PASS: simulation's highest-odds runs equal runs/results/v2/loop_all_seeds30 - 672/672 rows matched
+
+wrote demo_results/final_demo.md; checks 23/23 pass
