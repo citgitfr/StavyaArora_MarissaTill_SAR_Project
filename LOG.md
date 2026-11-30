@@ -601,3 +601,8 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
 - In the loop (search every 6 h) every policy finds the drifter more often with 0.22 m/s than with K = 1600:
   +0.034 to +0.043 (SE about 0.007, 14 scenarios x 10 seeds), same policy order; 13 of 14 scenarios gain, L4 loses
   0.34. Not made the default: one drifter, and containment says the spread is too wide.
+
+## 2026-11-29 (breadth: NOAA radar check, branch claude/final)
+- Owner ran `python scripts/list_ncei.py --month 202111 --timeout 120`: read timeout from www.ncei.noaa.gov after 120 s,
+  as on 2026-11-25 and 2026-11-26. Radar for the other drifter periods is still not available; the breadth step stays
+  partly done (more loop scenarios and seeds on the October radar only).

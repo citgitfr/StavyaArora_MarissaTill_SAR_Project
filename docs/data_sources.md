@@ -67,7 +67,7 @@
   data/hycom_20211108.nc, data/hycom_20200111.nc, data/hycom_20220415.nc, data/hycom_20220824.nc.
 - ERA5: 10 m wind (u10, v10), same CDS dataset and licence as above -> data/era5_wind_<date>.nc.
 - Boxes and exact commands: docs/pipeline.md, step L13. Accessed 2026-11-26. Not committed.
-- HF radar: not available; the NCEI archive timed out on 2026-11-25 and 2026-11-26.
+- HF radar: not available; the NCEI archive timed out on 2026-11-25, 2026-11-26 and 2026-11-29 (catalog for 2021-11, 120 s read timeout).
 
 ### Access problems found
 - hfrnet-tds.ucsd.edu timed out from the WorkSpace (port 443), and NOAA's ERDDAP mirror returned
