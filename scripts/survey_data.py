@@ -5,6 +5,7 @@ the network. It asks servers only for catalogs, dataset descriptions and, for dr
   python scripts/survey_data.py catalog       # ~5-15 min: search ERDDAP servers, read each match's time and area
   python scripts/survey_data.py drifters --server <url> --dataset <id> [--start 2023-01-01] [--end 2026-12-31]
                                               # one row per drifter in the box: first/last time, hours, drogue
+  python scripts/survey_data.py list --server <url>   # every dataset on one ERDDAP server (id, title), one request
   python scripts/survey_data.py thredds       # list HYCOM's catalog (which model runs exist; dates are in names)
   python scripts/survey_data.py thredds --path ESPC-D-V02/catalog.xml   # look one level down
 Add --dry-run to print the requests without sending them. Every request and its HTTP status is logged to
@@ -142,6 +143,16 @@ def drifters(c, server, dataset, start, end, box):
     print(f"\n{len(s)} drifters -> {OUT / f'drifters_{tag}.csv'}")
 
 
+def list_all(c, server):
+    df = c.csv(f"{server}/info/index.csv?page=1&itemsPerPage=100000")
+    if df is None:
+        sys.exit("no answer")
+    keep = [k for k in ("Dataset ID", "Title", "Institution") if k in df.columns]
+    name = re.sub(r"\W+", "_", server.replace("https://", ""))
+    df[keep].to_csv(OUT / f"list_{name}.csv", index=False)
+    print(f"{len(df)} datasets -> {OUT / f'list_{name}.csv'}")
+
+
 def thredds(c, path):
     url = f"https://tds.hycom.org/thredds/{path}"
     r = c.get(url)
@@ -163,7 +174,7 @@ def thredds(c, path):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["catalog", "drifters", "thredds"])
+    ap.add_argument("what", choices=["catalog", "drifters", "list", "thredds"])
     ap.add_argument("--server", default="https://erddap.aoml.noaa.gov/gdp/erddap")
     ap.add_argument("--dataset", default="drifter_hourly_qc")
     ap.add_argument("--start", default="2023-01-01T00:00:00Z")
@@ -177,6 +188,8 @@ def main(argv=None):
         catalog(c)
     elif a.what == "drifters":
         drifters(c, a.server.rstrip("/"), a.dataset, a.start, a.end, a.box)
+    elif a.what == "list":
+        list_all(c, a.server.rstrip("/"))
     else:
         thredds(c, a.path)
 
