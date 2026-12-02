@@ -620,3 +620,16 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   often than either of ours.
 - Showcase figures for M7, M5, L3: maps per period, hour-by-hour GIFs, currents used in the first period the set-ups
   differ.
+
+## 2026-12-02 (breadth: data survey, branch claude/final)
+- NCEI's HF-radar archive is offline through 2026-12-31 (notice seen by the owner); hfrnet-tds.ucsd.edu also down.
+  Owner approved read-only data-catalog lookups; the built-in browser blocks these sites by organization policy, so
+  the owner ran new `scripts/survey_data.py` (catalogs, dataset descriptions, one summary row per platform; no data
+  files). Findings in docs/data_survey.md.
+- Live radar: CoastWatch ucsdHfrW2 (same West Coast 2 km RTV product) covers 2026-09-01..12-02 only. Model:
+  ESPC-D-V02 covers 2024-08-10..present (GLBy0.08/expt_93.0 ended 2024-09-04). Drifters: GDP hourly QC ends
+  2022-10-31, 6-hourly QC 2025-06-18 (105 drifters off California since 2022-11, 10 with >= 5 undrogued days);
+  OSMC near-real-time feed: 16 drifting buoys with >= 3 days off California in 2026-09..12, about hourly, drogue
+  status not stated.
+- A slip: while testing, the agent tried to delete a line from data/survey/requests.log; the safety check blocked it
+  and the log is unchanged.
