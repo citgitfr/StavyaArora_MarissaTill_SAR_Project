@@ -1,6 +1,6 @@
 # Final project demo: v2 skill and rule table (core 4), agent judgement in the search loop (core 1)
 
-Written by `python src/run_final_demo.py` at commit `d9c823f`. No Claude calls: the agents' saved decisions are replayed and their repaired files rebuilt with the frozen tool. All cases were generated after the code that makes and judges them was committed.
+Written by `python src/run_final_demo.py` at commit `c676b74`. No Claude calls: the agents' saved decisions are replayed and their repaired files rebuilt with the frozen tool. All cases were generated after the code that makes and judges them was committed.
 
 ## Checks
 | Check | Result | Detail |
@@ -29,12 +29,33 @@ Written by `python src/run_final_demo.py` at commit `d9c823f`. No Claude calls: 
 | loop v3 reproduces runs/results/v2/loop_v3_seeds30 for seeds 0-2 | PASS | 672 rows compared |
 | simulation's highest-odds runs equal runs/results/v2/loop_all_seeds30 | PASS | 672/672 rows matched |
 | regenerated loop deliveries N equal runs/cases_loop_ny | PASS | 64/64 radar and model files identical in value |
-| rerun baseline_loop_ny equals runs/results/ny/baseline_loop_ny | PASS | 32/32 identical |
-| rerun loop_rules_ny equals runs/results/ny/loop_rules_ny | PASS | 32/32 identical |
+| rerun baseline_loop_ny_N equals runs/results/ny/baseline_loop_ny | PASS | 32/32 identical |
+| rerun loop_rules_ny_N equals runs/results/ny/loop_rules_ny | PASS | 32/32 identical |
 | agent loopny_rep1: repaired files reproduce with the frozen tool | PASS | 10/10 identical in value |
 | agent loopny_rep2: repaired files reproduce with the frozen tool | PASS | 8/8 identical in value |
 | loop N reproduces runs/results/ny/loop_all_seeds30 for seeds 0-2 | PASS | 672 rows compared |
 | New York simulation's highest-odds runs equal runs/results/ny/loop_all_seeds30 | PASS | 384/384 rows matched |
+| regenerated loop deliveries D equal runs/cases_loop_delmarva | PASS | 64/64 radar and model files identical in value |
+| rerun baseline_loop_D equals runs/results/extra/delmarva/baseline_loop | PASS | 32/32 identical |
+| rerun loop_rules_D equals runs/results/extra/delmarva/loop_rules | PASS | 32/32 identical |
+| agent loopde_rep1: repaired files reproduce with the frozen tool | PASS | 15/15 identical in value |
+| agent loopde_rep2: repaired files reproduce with the frozen tool | PASS | 15/15 identical in value |
+| loop D reproduces runs/results/extra/delmarva/loop_all_seeds30 for seeds 0-2 | PASS | 588 rows compared |
+| Delmarva simulation's highest-odds runs equal runs/results/extra/delmarva/loop_all_seeds30 | PASS | 336/336 rows matched |
+| regenerated loop deliveries S equal runs/cases_loop_mendo_sep | PASS | 32/32 radar and model files identical in value |
+| rerun baseline_loop_S equals runs/results/extra/mendo_sep/baseline_loop | PASS | 16/16 identical |
+| rerun loop_rules_S equals runs/results/extra/mendo_sep/loop_rules | PASS | 16/16 identical |
+| agent loopms_rep1: repaired files reproduce with the frozen tool | PASS | 10/10 identical in value |
+| agent loopms_rep2: repaired files reproduce with the frozen tool | PASS | 13/13 identical in value |
+| loop S reproduces runs/results/extra/mendo_sep/loop_all_seeds30 for seeds 0-2 | PASS | 336 rows compared |
+| Mendocino, September simulation's highest-odds runs equal runs/results/extra/mendo_sep/loop_all_seeds30 | PASS | 192/192 rows matched |
+| regenerated loop deliveries V equal runs/cases_loop_mendo_nov | PASS | 48/48 radar and model files identical in value |
+| rerun baseline_loop_V equals runs/results/extra/mendo_nov/baseline_loop | PASS | 24/24 identical |
+| rerun loop_rules_V equals runs/results/extra/mendo_nov/loop_rules | PASS | 24/24 identical |
+| agent loopmn_rep1: repaired files reproduce with the frozen tool | PASS | 12/12 identical in value |
+| agent loopmn_rep2: repaired files reproduce with the frozen tool | PASS | 12/12 identical in value |
+| loop V reproduces runs/results/extra/mendo_nov/loop_all_seeds30 for seeds 0-2 | PASS | 504 rows compared |
+| Mendocino, November simulation's highest-odds runs equal runs/results/extra/mendo_nov/loop_all_seeds30 | PASS | 288/288 rows matched |
 
 ## What the final project adds
 - **Core 4, v2 of the skill and rule table.** v2 first checks the model on its own (`check_model`) and escalates to a person on four stated criteria: the model fails its check (`model_fails`), a time shift combined with another repair (`shift_plus_repair`), contradictory evidence, or a tool error. It does not try to correct the time-shift bias, because the clean radar's own best lag drifts (figure below).
@@ -263,11 +284,85 @@ Hour by hour: ![N3 hourly](final_sim_ny/sim_N3_hourly.gif)
 
 Hour by hour: ![N5 hourly](final_sim_ny/sim_N5_hourly.gif)
 
+## Three more 2026 drifters: Delmarva and Mendocino (September, November)
+Same steps as New York (owner-approved overnight run, 2026-12-03). Radar from NOAA NDBC's THREDDS server (`src/data/pull_ndbc_hfr.py`, the source of the CoastWatch datasets, which were not loaded that night; checked identical on two New York days). The frozen check passes most clean windows (Delmarva 77/78, September 45/49, November 52/62; every failure is the lag test). Scenarios: hardest fault first (`src/make_loop_cases_extra.py`, committed before generation). D3 (100x + 3 h shift) is left out of the loop: the OSMC feed has no positions 2026-09-10 22:00..09-11 00:00 for any buoy; its decisions were checked directly (agent and v1 rule table repaired it exactly; v2 escalated).
+
+**24 h forecasts vs the drifter** (mean miss, km; windows every 6 h)
+
+| Drifter | Radar + model | Model only | No motion | Radar + model, 1% wind | 3% wind |
+|---|---|---|---|---|---|
+| Delmarva 7810640 | 7.8 | 10.8 | 14.0 | 9.2 | 15.4 |
+| Mendocino 7810648, September | 17.3 | 17.5 | 32.8 | 18.5 | 32.0 |
+| Mendocino 7810647, November | 13.5 | 14.0 | 13.2 | 15.7 | 23.1 |
+
+### Delmarva (D1-D8, without D3; 30 forecast seeds)
+
+| Policy | Silent errors | Escalations | False alarms | Re-forecasts (with faulty radar) | Mean P(found by 24 h) | Paired difference vs perfect (SE) |
+|---|---|---|---|---|---|---|
+| No QC | 16/28 | 0 | 0 | 0 (0) | 0.855 | -0.0342 (0.0014) |
+| Model only | 0/28 | 0 | 0 | 0 (0) | 0.868 | -0.0210 (0.0019) |
+| Rule table v1 | 3/28 | 0 | 0 | 0 (0) | 0.892 | +0.0023 (0.0009) |
+| Loop rules v2 | 3/28 | 0 | 0 | 5 (3) | 0.891 | +0.0013 (0.0008) |
+| Loop agent (repeat 1) | 0/28 | 3 | 0 | 2 (0) | 0.884 | -0.0054 (0.0011) |
+| Loop agent (repeat 2) | 0/28 | 3 | 0 | 2 (0) | 0.884 | -0.0054 (0.0011) |
+| Perfect radar (reference) | 0/28 | 0 | 0 | 0 (0) | 0.889 | — |
+
+![Delmarva: forcing x planner](final_sim_delmarva/sim_grid.png)
+
+D1: ![D1 maps](final_sim_delmarva/sim_D1_maps.png)
+
+D2: ![D2 maps](final_sim_delmarva/sim_D2_maps.png)
+
+D7: ![D7 maps](final_sim_delmarva/sim_D7_maps.png)
+
+### Mendocino, September (S1-S4; 30 forecast seeds)
+
+| Policy | Silent errors | Escalations | False alarms | Re-forecasts (with faulty radar) | Mean P(found by 24 h) | Paired difference vs perfect (SE) |
+|---|---|---|---|---|---|---|
+| No QC | 11/16 | 0 | 0 | 0 (0) | 0.753 | -0.0099 (0.0020) |
+| Model only | 0/16 | 0 | 0 | 0 (0) | 0.764 | +0.0003 (0.0036) |
+| Rule table v1 | 5/16 | 0 | 0 | 0 (0) | 0.761 | -0.0021 (0.0010) |
+| Loop rules v2 | 3/16 | 4 | 0 | 3 (3) | 0.779 | +0.0157 (0.0017) |
+| Loop agent (repeat 1) | 0/16 | 3 | 0 | 0 (0) | 0.754 | -0.0091 (0.0004) |
+| Loop agent (repeat 2) | 0/16 | 3 | 0 | 0 (0) | 0.756 | -0.0071 (0.0013) |
+| Perfect radar (reference) | 0/16 | 0 | 0 | 0 (0) | 0.763 | — |
+
+![Mendocino, September: forcing x planner](final_sim_mendo_sep/sim_grid.png)
+
+S1: ![S1 maps](final_sim_mendo_sep/sim_S1_maps.png)
+
+S2: ![S2 maps](final_sim_mendo_sep/sim_S2_maps.png)
+
+S4: ![S4 maps](final_sim_mendo_sep/sim_S4_maps.png)
+
+### Mendocino, November (V1-V6; 30 forecast seeds)
+
+| Policy | Silent errors | Escalations | False alarms | Re-forecasts (with faulty radar) | Mean P(found by 24 h) | Paired difference vs perfect (SE) |
+|---|---|---|---|---|---|---|
+| No QC | 16/24 | 0 | 0 | 0 (0) | 0.723 | -0.0160 (0.0006) |
+| Model only | 0/24 | 0 | 0 | 0 (0) | 0.765 | +0.0252 (0.0021) |
+| Rule table v1 | 6/24 | 0 | 0 | 0 (0) | 0.741 | +0.0019 (0.0002) |
+| Loop rules v2 | 6/24 | 2 | 0 | 6 (6) | 0.743 | +0.0033 (0.0004) |
+| Loop agent (repeat 1) | 0/24 | 6 | 0 | 0 (0) | 0.753 | +0.0135 (0.0005) |
+| Loop agent (repeat 2) | 3/24 | 3 | 0 | 3 (3) | 0.744 | +0.0051 (0.0005) |
+| Perfect radar (reference) | 0/24 | 0 | 0 | 0 (0) | 0.739 | — |
+
+![Mendocino, November: forcing x planner](final_sim_mendo_nov/sim_grid.png)
+
+V1: ![V1 maps](final_sim_mendo_nov/sim_V1_maps.png)
+
+V2: ![V2 maps](final_sim_mendo_nov/sim_V2_maps.png)
+
+V5: ![V5 maps](final_sim_mendo_nov/sim_V5_maps.png)
+
+In Mendocino November, the agent's two repeats disagreed on V1 (radar 25% too fast): repeat 1 escalated (the radar now and the radar used before disagree, and the tools cannot say which is right); repeat 2 decided the earlier, clean radar was the faulty one, citing "the clean value of about 1.1" for the radar/model speed ratio, a number no tool gave, then used the faulty radar and re-forecast with it (3 silent errors). This is the first loop-agent silent error on any drifter, and the first time the invented reference (seen before in L3 and M4) changed a decision.
+
 ## What the demo shows, and its limits
 - **Decisions:** v2 made the rule table and the agent safer on fresh cases (more broken models escalated, every shift + fault case handled). In the loop the agent with memory made no silent errors in 56 periods; the rule tables made 13 (v1) and 11 (v2 loop rules). Its two repeats made the same decisions.
 - **Searches:** finding the drifter does not reward correct decisions here. The agent scores slightly below perfect radar and the rule tables: its escalations hand the period to the model (in reality a person would decide), and faulty radar sometimes lands closer to this one drifter than clean radar (L3, M4, M5, M6). Silent errors stay the measure of decision quality.
 - **The agent's reasons sometimes cite a number no tool gave** ("the clean value of about 1.1", L3 and M4), against its own rule; the decisions did not depend on it.
 - **A second drifter (New York 2026)** repeats the decision result on new data: the loop agent made no silent errors, the rule tables did. There radar helps the search (model only is 0.007 below perfect radar), but faulty radar again sometimes lands closer to the drifter. The frozen thresholds do not all carry over: v2 escalates clean deliveries because the real model is faster than the October-based bound.
-- **Not tested:** more drifters than these two in the loop (the seed standard error covers forecast noise only), and the core-4 benchmark on new data.
+- **Three more 2026 drifters (Delmarva, Mendocino September and November)**: over the four 2026 drifters (100 scored periods per policy), the loop agent made 0 silent errors in 7 of 8 runs and 3 in one (Mendocino November repeat 2, V1, after citing a number no tool gave); rule table v1 made 19, the v2 rules 15. Its mean P(found) stays within 0.014 of perfect radar on every drifter.
+- **Not tested:** the core-4 benchmark on new data; drifters whose drogue status is known (not stated for any 2026 buoy). The seed standard error covers forecast noise only.
 
-Commands: docs/pipeline.md (F1-F23). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`.
+Commands: docs/pipeline.md (F1-F27). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`.
