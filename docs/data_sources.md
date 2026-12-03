@@ -69,6 +69,21 @@
 - Boxes and exact commands: docs/pipeline.md, step L13. Accessed 2026-11-26. Not committed.
 - HF radar: not available; the NCEI archive timed out on 2026-11-25, 2026-11-26 and 2026-11-29 (catalog for 2021-11, 120 s read timeout) and is offline through 2026-12-31 (notice seen 2026-12-02). Other sources: docs/data_survey.md.
 
+### Second drifter, 2026 (forecasts only; docs/data_survey.md)
+- HF radar: NOAA CoastWatch ERDDAP mirror https://upwell.pfeg.noaa.gov/erddap, dataset `ucsdHfrW6` (US West Coast,
+  6 km, hourly; CoastWatch keeps about 3 months), 2026-10-17..12-02, box 31.5-33.6 N, 121-117.5 W ->
+  data/hfr6_20261017.nc (src/data/pull_coastwatch_hfr.py). Coarse coverage checks: data/hfr_cov_2026.nc (2 km),
+  data/hfr6_cov_2026.nc (6 km). coastwatch.pfeg.noaa.gov stopped listing ucsdHfrW2 on 2026-12-03; the mirror answered.
+- Model: HYCOM ESPC-D-V02 archive, https://tds.hycom.org/thredds/dodsC/ESPC-D-V02/u3z/2026 and .../v3z/2026, surface,
+  3-hourly, 2026-10-17..12-02 03:00, box 30.5-35 N, 123-115.5 W -> data/espc_20261017.nc (pull_fixtures.py --url-v).
+  The FMRC "Best Time Series" answered HTTP 500.
+- Drifter: NOAA OSMC ERDDAP `OSMC_flattened` (GTS near-real-time, not quality-checked), platform 7810689 ->
+  data/drifters/osmc_20260901_20261202.csv (src/data/pull_osmc_drifters.py) -> hourly track
+  data/drifters/drifter_7810689_2026.csv (src/drifters_2026.py). Type and drogue: not stated.
+- Wind: ERA5 10 m wind, same CDS dataset, 2026-10-17..11-28 (ERA5 ended at 2026-11-28 03:00 when pulled) ->
+  data/era5_wind_20261017.nc.
+- Accessed 2026-12-02/03 by the owner. Not committed.
+
 ### Access problems found
 - hfrnet-tds.ucsd.edu timed out from the WorkSpace (port 443), and NOAA's ERDDAP mirror returned
   403 (IP blacklisted); the NCEI archive worked. See LOG.md.

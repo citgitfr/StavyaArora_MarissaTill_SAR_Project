@@ -668,3 +668,5 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   0.18 m/s.
 - Stopped before the 2026 search loop to ask the owners (the plan's stop rule): the loop assumes clean radar passes
   the checks, and here it does not.
+- Owner decision: report the 2026 forecasts and stop (no 2026 search loop). Written into README ("A second drifter
+  (2026)"), docs/data_sources.md, docs/pipeline.md (F20) and AI_USE.md.

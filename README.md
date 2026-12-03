@@ -3,7 +3,7 @@
 AM/ME/CE 295 (Agentic AI in Scientific Discovery), Caltech, Fall 2026 · Stavya Arora & Marissa Till ·
 <https://github.com/citgitfr/StavyaArora_MarissaTill_SAR_Project>
 
-**Status: final project in progress (2026-11-29, branch `claude/final`).** Core 4 (v2 of the skill and rule table,
+**Status: final project in progress (2026-12-03, branch `claude/final`).** Core 4 (v2 of the skill and rule table,
 with escalation criteria) and core 1 (agent judgement inside the search loop) are built, run on freshly generated
 cases and scored; see "Current project state: final project" below. Lab 4 (2026-11-26) put the cleaning agent inside
 a multi-period search loop and checked forecasts against 24 real drifters with ERA5 wind and Leeway. Lab 3 results: [demo_results/lab3_demo.md](demo_results/lab3_demo.md) ·
@@ -124,6 +124,21 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
   covers forecast noise only). The blend recipe inside the loop was dropped: in Lab 4, recipes tuned on the
   drifter's past made the loop worse (0.846 and 0.840 vs 0.867), so the plain blend stays the default.
 
+**A second drifter (2026), forecasts only** (runs/results/y2026; data sources in docs/data_survey.md)
+- **Why 2026:** NOAA NCEI's radar archive is offline through 2026-12-31, and the only other radar copy (NOAA
+  CoastWatch) keeps the last 3 months. Of 16 near-real-time drifters off California in 2026-09..12, only buoy
+  7810689 passes through radar coverage, and only the coarser 6 km product reaches it (303 h, 2026-10-19..11-01, radar
+  at or next to the drifter 89% of those hours). The model is ESPC-D-V02 (HYCOM's successor) and the wind ERA5.
+  Buoy type and drogue status: not stated.
+- **The frozen check rejects clean 2026 radar:** 26 of 157 clean 72 h windows pass, none in the radar stretch, mostly
+  because radar and model barely correlate (median 0.05-0.07, against 0.4-0.5 in October 2021). Every policy that
+  uses the check would set this radar aside. Our thresholds, set on 2 km radar and GLBy HYCOM, do not carry over.
+- **24 h forecasts vs the drifter** (165 windows every 6 h): mean miss no motion 11.2 km, clean radar + model
+  15.0 km, model only 17.6 km. Radar is closer than the model in 68% of windows, as in October 2021, but neither beats
+  "the object did not move" (radar 31% of windows, model 28%). Wind makes every forecast worse (3%: +4 to +5 km), as on
+  Lab 4's 24 drifters. The search loop was not run on 2026 (owner decision 2026-12-03): with clean radar failing the
+  check, it would not test fault handling.
+
 **Spread: does it help to make the forecast wider where radar and model disagree?** (runs/results/spread_v2)
 - **No, on this drifter.** Fitted on the 19 October tuning windows (pre-registered, before any test window was
   looked at), the disagreement term came out as zero, so the "situation-dependent" spread equals a constant one,
@@ -166,7 +181,7 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
 | Core 1 | Agent judgement inside the loop: per period, trust the radar now or not, re-forecast or only update, choose or re-check the blend recipe with the newest data, escalate on contradictory evidence | built and run on 14 scenarios (2026-11-28/29); re-forecasting tested after radar outages (did not help on this drifter); blend recipe dropped (see above) |
 | Core 4 | v2 of the skill and rule table: fix the time-shift (lag) bias and add the escalation criteria in [docs/escalation.md](docs/escalation.md), tested on fresh cases, including ones that need escalation | built and run (2026-11-28); the lag is routed to a person instead of corrected (see above) |
 | Spread | A spread that depends on the situation (e.g. larger where radar and model disagree), checked on the searched drifter, so the highest-odds plan beats the IAMSAR square at 24 h too | tested (2026-11-29): the disagreement term fitted to zero; a constant 0.22 m/s helps the loop, not the single 24 h search (see above) |
-| Breadth | Radar for more periods once NOAA's server is back (more fault cases, several fault seeds, confidence intervals); objects that feel wind (undrogued drifters) | partly: 8 more loop scenarios on the October radar and 30 forecast seeds with standard errors (2026-11-29); other periods and wind objects not started |
+| Breadth | Radar for more periods once NOAA's server is back (more fault cases, several fault seeds, confidence intervals); objects that feel wind (undrogued drifters) | partly: 8 more loop scenarios on the October radar and 30 forecast seeds with standard errors (2026-11-29); one 2026 drifter with 6 km radar, forecasts only (2026-12-03, see above); radar for other periods waits on NCEI; undrogued (wind) objects not started |
 
 Done in Lab 4: the blend recipe inside the loop (core 2) and a calibrated spread (core 3), both reported above.
 
