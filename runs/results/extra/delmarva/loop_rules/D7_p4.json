@@ -1,0 +1,17 @@
+{
+  "case_id": "D7_p4",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass"
+  ],
+  "reason": "check passes on the original radar.",
+  "reforecast": true,
+  "history": {
+    "periods_without_radar": 2,
+    "periods_differing": 0
+  },
+  "case": "D7_p4"
+}

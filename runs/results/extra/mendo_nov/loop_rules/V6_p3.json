@@ -1,0 +1,27 @@
+{
+  "case_id": "V6_p3",
+  "choice": "repair",
+  "repair": {
+    "action": "rescale",
+    "param": 0.01
+  },
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.tests.speed_bound.speed_max = 100.1",
+    "check.tests.speed_bound.max_m_s = 3.0",
+    "check.tests.speed_ratio.speed_ratio_median = 102.8",
+    "check.tests.speed_ratio.min = 0.5",
+    "check.tests.speed_ratio.max = 2.0",
+    "repair1.rule = speed_bound -> rescale 0.01",
+    "check(repair1).result = pass"
+  ],
+  "reason": "check passes after 1 repair(s) chosen by the rule table.",
+  "reforecast": false,
+  "history": {
+    "periods_without_radar": 0,
+    "periods_differing": 0
+  },
+  "case": "V6_p3"
+}

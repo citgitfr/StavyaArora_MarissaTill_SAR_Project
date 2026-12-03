@@ -1,0 +1,14 @@
+{
+  "case_id": "V6_p1",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass"
+  ],
+  "reason": "check passes on the original radar.",
+  "reforecast": false,
+  "history": null,
+  "case": "V6_p1"
+}

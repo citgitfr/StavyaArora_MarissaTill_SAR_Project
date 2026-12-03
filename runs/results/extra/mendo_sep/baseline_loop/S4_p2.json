@@ -1,0 +1,33 @@
+{
+  "case_id": "S4_p2",
+  "choice": "model_only",
+  "repair": [
+    {
+      "action": "flip_sign",
+      "param": "u"
+    },
+    {
+      "action": "shift_time",
+      "param": -5.0
+    }
+  ],
+  "evidence": [
+    "check.result = fail",
+    "check.tests.correlation_sign.corr_u = -0.2031",
+    "check.tests.correlation_sign.corr_v = 0.2776",
+    "check.tests.correlation_sign.corr_swapped = 0.3298",
+    "check.tests.correlation_sign.min = 0.1",
+    "check.tests.lag.best_lag_hours = 4",
+    "check.tests.lag.max_abs_hours = 1",
+    "repair1.rule = correlation_sign -> flip_sign u",
+    "check(repair1).result = fail",
+    "check(repair1).tests.lag.best_lag_hours = 5",
+    "check(repair1).tests.lag.max_abs_hours = 1",
+    "repair2.rule = lag -> shift_time -5.0",
+    "check(repair2).result = fail",
+    "check(repair2).tests.time_axis.largest_gap_s = 3600",
+    "check(repair2).tests.time_axis.max_gap_s = 7200",
+    "check(repair2).tests.time_axis.inside_model_times = False"
+  ],
+  "reason": "check still fails after 2 repairs."
+}
