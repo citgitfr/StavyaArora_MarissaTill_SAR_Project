@@ -61,6 +61,8 @@ class Client:
         except requests.RequestException as e:
             r, msg = None, f"FAILED {type(e).__name__}"
         print(f"{msg:>28}  {url[:140]}")
+        if r is not None and r.status_code != 200:
+            print("      server said:", " ".join(r.text.split())[:300])
         self.log.write(f"{stamp}\t{msg}\t{url}\n")
         self.log.flush()
         return r if r is not None and r.status_code == 200 else None
@@ -176,7 +178,8 @@ def thredds(c, path):
 PLATFORM_SOURCES = [("https://erddap.aoml.noaa.gov/gdp/erddap", "drifter_6hour_qc", ["WMO", "wmo"]),
                     ("https://erddap.aoml.noaa.gov/gdp/erddap", "drifter_hourly_qc", ["WMO", "wmo"]),
                     ("https://osmc.noaa.gov/erddap", "OceanOPS_platform_metadata",
-                     ["wmo", "WMO", "platform_code", "ptf_code", "ref"])]
+                     ["WMO", "REF", "TELECOM_NUM", "PTF_ID"])]
+PLATFORM_BOX = [31.0, 34.0, -121.5, -117.0]                    # where 7810689 drifted (lat0 lat1 lon0 lon1)
 PLATFORM_COLS = ["ID", "WMO", "wmo", "expno", "typebuoy", "DeployingCountry", "deploy_date", "deploy_lat",
                  "deploy_lon", "start_date", "end_date", "drogue_lost_date", "typedeath"]
 
@@ -189,9 +192,9 @@ def platform(c, wmo):
         if info is None:
             continue
         names = list(info.loc[info["Row Type"] == "variable", "Variable Name"])
-        idvar = next((n for n in idnames if n in names), None)
-        if idvar is None:
-            print(f"no WMO variable; variables are {names}")
+        idvars = [n for n in idnames if n in names]
+        if not idvars:
+            print(f"no ID variable; variables are {names}")
             continue
         if dataset.startswith("drifter_"):
             cols = [n for n in PLATFORM_COLS if n in names]
@@ -199,12 +202,23 @@ def platform(c, wmo):
             cols = names
         base = f"{server}/tabledap/{dataset}.csv?{quote(','.join(cols))}"
         rows = None
-        for value in (wmo, f'"{wmo}"'):                            # numeric or text column
-            rows = c.csv(base + "&" + quote(f"{idvar}={value}", safe="=") + "&distinct()")
+        for idvar in idvars:                                       # the feed's ID may be any of these
+            for value in (wmo, f'"{wmo}"'):                        # numeric or text column
+                rows = c.csv(base + "&" + quote(f"{idvar}={value}", safe="=") + "&distinct()")
+                if rows is not None:
+                    break
             if rows is not None:
                 break
+        if rows is None and "LAST_LOC_LAT" in names:              # fall back: every platform last seen near it
+            lat0, lat1, lon0, lon1 = PLATFORM_BOX
+            want = [n for n in ("REF", "WMO", "PTF_MODEL", "PTF_TYPE", "PTF_FAMILY", "PROGRAM", "STATUS", "time",
+                                "DEPL_LAT", "DEPL_LON", "LAST_LOC_LAT", "LAST_LOC_LON", "LAST_LOC_DATE") if n in names]
+            where = (f"&LAST_LOC_LAT>={lat0}&LAST_LOC_LAT<={lat1}&LAST_LOC_LON>={lon0}&LAST_LOC_LON<={lon1}")
+            rows = c.csv(f"{server}/tabledap/{dataset}.csv?{quote(','.join(want))}{quote(where, safe='&=<>')}")
+            if rows is not None:
+                print(f"no ID match; platforms last seen in {PLATFORM_BOX}:")
         if rows is None or rows.empty:
-            print(f"no rows with {idvar} = {wmo}")
+            print(f"no rows for {wmo}")
             continue
         rows.to_csv(OUT / f"platform_{wmo}_{dataset}.csv", index=False)
         print(rows.T.to_string(header=False))
