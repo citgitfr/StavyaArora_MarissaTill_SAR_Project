@@ -120,7 +120,7 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
   highest-odds plan: 0, 0.801 (perfect radar: 0.806 with the highest-odds plan, 0.797 with the square). Most of the
   gap is the currents (no QC with the highest-odds plan: 0.784). In the two shift scenarios (L4, M5) the large
   IAMSAR square on faulty radar found the drifter more often than either of ours.
-- **Not done:** more than one drifter (all 14 scenarios share 4.5 days of October radar; the seed standard error
+- **Not done:** more than one drifter in the loop (all 14 scenarios share 4.5 days of October radar; the seed standard error
   covers forecast noise only). The blend recipe inside the loop was dropped: in Lab 4, recipes tuned on the
   drifter's past made the loop worse (0.846 and 0.840 vs 0.867), so the plain blend stays the default.
 
