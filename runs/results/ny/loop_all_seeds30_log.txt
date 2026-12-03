@@ -1,0 +1,287 @@
+  seed 0 N1 done
+  seed 0 N2 done
+  seed 0 N3 done
+  seed 0 N4 done
+  seed 0 N5 done
+  seed 0 N6 done
+  seed 0 N7 done
+  seed 0 N8 done
+  seed 1 N1 done
+  seed 1 N2 done
+  seed 1 N3 done
+  seed 1 N4 done
+  seed 1 N5 done
+  seed 1 N6 done
+  seed 1 N7 done
+  seed 1 N8 done
+  seed 2 N1 done
+  seed 2 N2 done
+  seed 2 N3 done
+  seed 2 N4 done
+  seed 2 N5 done
+  seed 2 N6 done
+  seed 2 N7 done
+  seed 2 N8 done
+  seed 3 N1 done
+  seed 3 N2 done
+  seed 3 N3 done
+  seed 3 N4 done
+  seed 3 N5 done
+  seed 3 N6 done
+  seed 3 N7 done
+  seed 3 N8 done
+  seed 4 N1 done
+  seed 4 N2 done
+  seed 4 N3 done
+  seed 4 N4 done
+  seed 4 N5 done
+  seed 4 N6 done
+  seed 4 N7 done
+  seed 4 N8 done
+  seed 5 N1 done
+  seed 5 N2 done
+  seed 5 N3 done
+  seed 5 N4 done
+  seed 5 N5 done
+  seed 5 N6 done
+  seed 5 N7 done
+  seed 5 N8 done
+  seed 6 N1 done
+  seed 6 N2 done
+  seed 6 N3 done
+  seed 6 N4 done
+  seed 6 N5 done
+  seed 6 N6 done
+  seed 6 N7 done
+  seed 6 N8 done
+  seed 7 N1 done
+  seed 7 N2 done
+  seed 7 N3 done
+  seed 7 N4 done
+  seed 7 N5 done
+  seed 7 N6 done
+  seed 7 N7 done
+  seed 7 N8 done
+  seed 8 N1 done
+  seed 8 N2 done
+  seed 8 N3 done
+  seed 8 N4 done
+  seed 8 N5 done
+  seed 8 N6 done
+  seed 8 N7 done
+  seed 8 N8 done
+  seed 9 N1 done
+  seed 9 N2 done
+  seed 9 N3 done
+  seed 9 N4 done
+  seed 9 N5 done
+  seed 9 N6 done
+  seed 9 N7 done
+  seed 9 N8 done
+  seed 10 N1 done
+  seed 10 N2 done
+  seed 10 N3 done
+  seed 10 N4 done
+  seed 10 N5 done
+  seed 10 N6 done
+  seed 10 N7 done
+  seed 10 N8 done
+  seed 11 N1 done
+  seed 11 N2 done
+  seed 11 N3 done
+  seed 11 N4 done
+  seed 11 N5 done
+  seed 11 N6 done
+  seed 11 N7 done
+  seed 11 N8 done
+  seed 12 N1 done
+  seed 12 N2 done
+  seed 12 N3 done
+  seed 12 N4 done
+  seed 12 N5 done
+  seed 12 N6 done
+  seed 12 N7 done
+  seed 12 N8 done
+  seed 13 N1 done
+  seed 13 N2 done
+  seed 13 N3 done
+  seed 13 N4 done
+  seed 13 N5 done
+  seed 13 N6 done
+  seed 13 N7 done
+  seed 13 N8 done
+  seed 14 N1 done
+  seed 14 N2 done
+  seed 14 N3 done
+  seed 14 N4 done
+  seed 14 N5 done
+  seed 14 N6 done
+  seed 14 N7 done
+  seed 14 N8 done
+  seed 15 N1 done
+  seed 15 N2 done
+  seed 15 N3 done
+  seed 15 N4 done
+  seed 15 N5 done
+  seed 15 N6 done
+  seed 15 N7 done
+  seed 15 N8 done
+  seed 16 N1 done
+  seed 16 N2 done
+  seed 16 N3 done
+  seed 16 N4 done
+  seed 16 N5 done
+  seed 16 N6 done
+  seed 16 N7 done
+  seed 16 N8 done
+  seed 17 N1 done
+  seed 17 N2 done
+  seed 17 N3 done
+  seed 17 N4 done
+  seed 17 N5 done
+  seed 17 N6 done
+  seed 17 N7 done
+  seed 17 N8 done
+  seed 18 N1 done
+  seed 18 N2 done
+  seed 18 N3 done
+  seed 18 N4 done
+  seed 18 N5 done
+  seed 18 N6 done
+  seed 18 N7 done
+  seed 18 N8 done
+  seed 19 N1 done
+  seed 19 N2 done
+  seed 19 N3 done
+  seed 19 N4 done
+  seed 19 N5 done
+  seed 19 N6 done
+  seed 19 N7 done
+  seed 19 N8 done
+  seed 20 N1 done
+  seed 20 N2 done
+  seed 20 N3 done
+  seed 20 N4 done
+  seed 20 N5 done
+  seed 20 N6 done
+  seed 20 N7 done
+  seed 20 N8 done
+  seed 21 N1 done
+  seed 21 N2 done
+  seed 21 N3 done
+  seed 21 N4 done
+  seed 21 N5 done
+  seed 21 N6 done
+  seed 21 N7 done
+  seed 21 N8 done
+  seed 22 N1 done
+  seed 22 N2 done
+  seed 22 N3 done
+  seed 22 N4 done
+  seed 22 N5 done
+  seed 22 N6 done
+  seed 22 N7 done
+  seed 22 N8 done
+  seed 23 N1 done
+  seed 23 N2 done
+  seed 23 N3 done
+  seed 23 N4 done
+  seed 23 N5 done
+  seed 23 N6 done
+  seed 23 N7 done
+  seed 23 N8 done
+  seed 24 N1 done
+  seed 24 N2 done
+  seed 24 N3 done
+  seed 24 N4 done
+  seed 24 N5 done
+  seed 24 N6 done
+  seed 24 N7 done
+  seed 24 N8 done
+  seed 25 N1 done
+  seed 25 N2 done
+  seed 25 N3 done
+  seed 25 N4 done
+  seed 25 N5 done
+  seed 25 N6 done
+  seed 25 N7 done
+  seed 25 N8 done
+  seed 26 N1 done
+  seed 26 N2 done
+  seed 26 N3 done
+  seed 26 N4 done
+  seed 26 N5 done
+  seed 26 N6 done
+  seed 26 N7 done
+  seed 26 N8 done
+  seed 27 N1 done
+  seed 27 N2 done
+  seed 27 N3 done
+  seed 27 N4 done
+  seed 27 N5 done
+  seed 27 N6 done
+  seed 27 N7 done
+  seed 27 N8 done
+  seed 28 N1 done
+  seed 28 N2 done
+  seed 28 N3 done
+  seed 28 N4 done
+  seed 28 N5 done
+  seed 28 N6 done
+  seed 28 N7 done
+  seed 28 N8 done
+  seed 29 N1 done
+  seed 29 N2 done
+  seed 29 N3 done
+  seed 29 N4 done
+  seed 29 N5 done
+  seed 29 N6 done
+  seed 29 N7 done
+  seed 29 N8 done
+           policy  radar_periods  silent_errors  false_alarms  escalations  reforecasts  reforecasts_unclean  mean_datum_to_truth_km  mean_p_found_24h
+            no_qc             32             18             0            0            0                    0                   9.873             0.819
+       model_only              0              0             0            0            0                    0                   7.203             0.854
+         scripted             30              5             0            0            0                    0                   4.601             0.857
+    loop_rules_ny             22              3             3            8            5                    3                   4.645             0.866
+agent_loopny_rep1             21              0             3            9            2                    0                   4.652             0.866
+agent_loopny_rep2             19              0             3           10            2                    0                   4.636             0.867
+          perfect             32              0             0            0            0                    0                   4.543             0.860
+
+P(found) by 24 h, per scenario (seed 0)
+policy    no_qc  model_only  scripted  loop_rules_ny  agent_loopny_rep1  agent_loopny_rep2  perfect
+scenario                                                                                           
+N1        0.717       0.820     0.717          0.717              0.717              0.717    0.717
+N2        0.647       0.789     0.808          0.808              0.808              0.808    0.808
+N3        0.882       0.923     0.882          0.912              0.912              0.920    0.904
+N4        0.885       0.786     0.922          0.922              0.922              0.922    0.922
+N5        0.907       0.919     0.921          0.919              0.919              0.919    0.915
+N6        0.923       0.875     0.920          0.920              0.920              0.920    0.922
+N7        0.829       0.845     0.846          0.848              0.848              0.848    0.854
+N8        0.763       0.877     0.841          0.877              0.877              0.877    0.841
+
+Over 30 seeds (mean, standard error over seeds)
+           policy  mean_p_found_24h  se_over_seeds
+            no_qc            0.8305         0.0024
+       model_only            0.8454         0.0023
+         scripted            0.8523         0.0024
+    loop_rules_ny            0.8564         0.0023
+agent_loopny_rep1            0.8562         0.0024
+agent_loopny_rep2            0.8578         0.0023
+          perfect            0.8528         0.0022
+
+Paired difference in P(found) by 24 h, policy - reference
+           policy         reference  mean_diff  se_over_seeds  share_runs_better  share_runs_worse
+            no_qc           perfect    -0.0222         0.0016             0.3375            0.5417
+       model_only           perfect    -0.0074         0.0018             0.5750            0.4250
+         scripted           perfect    -0.0004         0.0008             0.3875            0.3333
+    loop_rules_ny           perfect     0.0036         0.0008             0.4708            0.3500
+agent_loopny_rep1           perfect     0.0034         0.0009             0.4708            0.3500
+agent_loopny_rep2           perfect     0.0050         0.0009             0.5083            0.3125
+            no_qc agent_loopny_rep1    -0.0256         0.0017             0.3125            0.5625
+       model_only agent_loopny_rep1    -0.0107         0.0016             0.3833            0.3667
+         scripted agent_loopny_rep1    -0.0038         0.0009             0.2042            0.2958
+    loop_rules_ny agent_loopny_rep1     0.0002         0.0004             0.0625            0.0625
+agent_loopny_rep2 agent_loopny_rep1     0.0016         0.0003             0.1042            0.0208
+          perfect agent_loopny_rep1    -0.0034         0.0009             0.3500            0.4708
+
+wrote runs/results/ny/loop_all_seeds30/periods.csv, summary.json

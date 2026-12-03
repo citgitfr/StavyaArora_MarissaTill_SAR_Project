@@ -1,0 +1,448 @@
+{
+  "cases_dir": "runs/cases_loop_ny",
+  "clean": "data/hfr6_ny.nc",
+  "model": "data/espc_ny.nc",
+  "drifter": 7810651,
+  "K": 1600.0,
+  "spread": "random_walk",
+  "planner": "greedy",
+  "assets_per_period": 3,
+  "particles": 500,
+  "seeds": 30,
+  "policies": [
+    {
+      "policy": "no_qc",
+      "radar_periods": 32,
+      "silent_errors": 18,
+      "false_alarms": 0,
+      "escalations": 0,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 9.8734,
+      "mean_p_found_24h": 0.8191
+    },
+    {
+      "policy": "model_only",
+      "radar_periods": 0,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 7.2033,
+      "mean_p_found_24h": 0.8542
+    },
+    {
+      "policy": "scripted",
+      "radar_periods": 30,
+      "silent_errors": 5,
+      "false_alarms": 0,
+      "escalations": 0,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 4.6006,
+      "mean_p_found_24h": 0.8572
+    },
+    {
+      "policy": "loop_rules_ny",
+      "radar_periods": 22,
+      "silent_errors": 3,
+      "false_alarms": 3,
+      "escalations": 8,
+      "reforecasts": 5,
+      "reforecasts_unclean": 3,
+      "mean_datum_to_truth_km": 4.6454,
+      "mean_p_found_24h": 0.8655
+    },
+    {
+      "policy": "agent_loopny_rep1",
+      "radar_periods": 21,
+      "silent_errors": 0,
+      "false_alarms": 3,
+      "escalations": 9,
+      "reforecasts": 2,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 4.6517,
+      "mean_p_found_24h": 0.8656
+    },
+    {
+      "policy": "agent_loopny_rep2",
+      "radar_periods": 19,
+      "silent_errors": 0,
+      "false_alarms": 3,
+      "escalations": 10,
+      "reforecasts": 2,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 4.6359,
+      "mean_p_found_24h": 0.8666
+    },
+    {
+      "policy": "perfect",
+      "radar_periods": 32,
+      "silent_errors": 0,
+      "false_alarms": 0,
+      "escalations": 0,
+      "reforecasts": 0,
+      "reforecasts_unclean": 0,
+      "mean_datum_to_truth_km": 4.5433,
+      "mean_p_found_24h": 0.8604
+    }
+  ],
+  "p_found_24h_by_scenario": {
+    "N1": {
+      "no_qc": 0.7175,
+      "model_only": 0.8204,
+      "scripted": 0.7175,
+      "loop_rules_ny": 0.7175,
+      "agent_loopny_rep1": 0.7175,
+      "agent_loopny_rep2": 0.7175,
+      "perfect": 0.7175
+    },
+    "N2": {
+      "no_qc": 0.6473,
+      "model_only": 0.7888,
+      "scripted": 0.8084,
+      "loop_rules_ny": 0.8084,
+      "agent_loopny_rep1": 0.8084,
+      "agent_loopny_rep2": 0.8084,
+      "perfect": 0.8084
+    },
+    "N3": {
+      "no_qc": 0.882,
+      "model_only": 0.9226,
+      "scripted": 0.882,
+      "loop_rules_ny": 0.9118,
+      "agent_loopny_rep1": 0.9125,
+      "agent_loopny_rep2": 0.9205,
+      "perfect": 0.9036
+    },
+    "N4": {
+      "no_qc": 0.8845,
+      "model_only": 0.7856,
+      "scripted": 0.9219,
+      "loop_rules_ny": 0.9219,
+      "agent_loopny_rep1": 0.9219,
+      "agent_loopny_rep2": 0.9219,
+      "perfect": 0.9219
+    },
+    "N5": {
+      "no_qc": 0.9073,
+      "model_only": 0.9188,
+      "scripted": 0.921,
+      "loop_rules_ny": 0.9188,
+      "agent_loopny_rep1": 0.9188,
+      "agent_loopny_rep2": 0.9188,
+      "perfect": 0.9148
+    },
+    "N6": {
+      "no_qc": 0.923,
+      "model_only": 0.8749,
+      "scripted": 0.9203,
+      "loop_rules_ny": 0.9203,
+      "agent_loopny_rep1": 0.9203,
+      "agent_loopny_rep2": 0.9203,
+      "perfect": 0.9222
+    },
+    "N7": {
+      "no_qc": 0.8286,
+      "model_only": 0.845,
+      "scripted": 0.8456,
+      "loop_rules_ny": 0.8479,
+      "agent_loopny_rep1": 0.8479,
+      "agent_loopny_rep2": 0.8479,
+      "perfect": 0.8538
+    },
+    "N8": {
+      "no_qc": 0.7628,
+      "model_only": 0.8774,
+      "scripted": 0.8407,
+      "loop_rules_ny": 0.8774,
+      "agent_loopny_rep1": 0.8774,
+      "agent_loopny_rep2": 0.8774,
+      "perfect": 0.8407
+    }
+  },
+  "over_seeds": [
+    {
+      "policy": "no_qc",
+      "mean_p_found_24h": 0.8305421781885081,
+      "se_over_seeds": 0.0024438764289174777
+    },
+    {
+      "policy": "model_only",
+      "mean_p_found_24h": 0.8454081445787284,
+      "se_over_seeds": 0.002251346511058522
+    },
+    {
+      "policy": "scripted",
+      "mean_p_found_24h": 0.8523406992469365,
+      "se_over_seeds": 0.0024034067526766635
+    },
+    {
+      "policy": "loop_rules_ny",
+      "mean_p_found_24h": 0.8563603642518901,
+      "se_over_seeds": 0.0023035027639637475
+    },
+    {
+      "policy": "agent_loopny_rep1",
+      "mean_p_found_24h": 0.8561503264899758,
+      "se_over_seeds": 0.002394142674232829
+    },
+    {
+      "policy": "agent_loopny_rep2",
+      "mean_p_found_24h": 0.8577907100301739,
+      "se_over_seeds": 0.0023134714453806548
+    },
+    {
+      "policy": "perfect",
+      "mean_p_found_24h": 0.8527586867282521,
+      "se_over_seeds": 0.0022098531330194742
+    }
+  ],
+  "paired": [
+    {
+      "policy": "no_qc",
+      "reference": "perfect",
+      "mean_diff": -0.022216508539743923,
+      "se_over_seeds": 0.0015534737183357779,
+      "share_runs_better": 0.3375,
+      "share_runs_worse": 0.5416666666666666
+    },
+    {
+      "policy": "model_only",
+      "reference": "perfect",
+      "mean_diff": -0.007350542149523734,
+      "se_over_seeds": 0.0018077150412624584,
+      "share_runs_better": 0.575,
+      "share_runs_worse": 0.425
+    },
+    {
+      "policy": "scripted",
+      "reference": "perfect",
+      "mean_diff": -0.0004179874813154331,
+      "se_over_seeds": 0.000760374715593246,
+      "share_runs_better": 0.3875,
+      "share_runs_worse": 0.3333333333333333
+    },
+    {
+      "policy": "loop_rules_ny",
+      "reference": "perfect",
+      "mean_diff": 0.00360167752363821,
+      "se_over_seeds": 0.0007521985837663391,
+      "share_runs_better": 0.4708333333333333,
+      "share_runs_worse": 0.35
+    },
+    {
+      "policy": "agent_loopny_rep1",
+      "reference": "perfect",
+      "mean_diff": 0.0033916397617238525,
+      "se_over_seeds": 0.0008836048662339967,
+      "share_runs_better": 0.4708333333333333,
+      "share_runs_worse": 0.35
+    },
+    {
+      "policy": "agent_loopny_rep2",
+      "reference": "perfect",
+      "mean_diff": 0.005032023301921891,
+      "se_over_seeds": 0.0009345510087631172,
+      "share_runs_better": 0.5083333333333333,
+      "share_runs_worse": 0.3125
+    },
+    {
+      "policy": "no_qc",
+      "reference": "agent_loopny_rep1",
+      "mean_diff": -0.025608148301467775,
+      "se_over_seeds": 0.0017204195546090093,
+      "share_runs_better": 0.3125,
+      "share_runs_worse": 0.5625
+    },
+    {
+      "policy": "model_only",
+      "reference": "agent_loopny_rep1",
+      "mean_diff": -0.010742181911247588,
+      "se_over_seeds": 0.0015899349320722452,
+      "share_runs_better": 0.38333333333333336,
+      "share_runs_worse": 0.36666666666666664
+    },
+    {
+      "policy": "scripted",
+      "reference": "agent_loopny_rep1",
+      "mean_diff": -0.0038096272430392856,
+      "se_over_seeds": 0.0009183088142758973,
+      "share_runs_better": 0.20416666666666666,
+      "share_runs_worse": 0.29583333333333334
+    },
+    {
+      "policy": "loop_rules_ny",
+      "reference": "agent_loopny_rep1",
+      "mean_diff": 0.00021003776191435747,
+      "se_over_seeds": 0.0003665835522392938,
+      "share_runs_better": 0.0625,
+      "share_runs_worse": 0.0625
+    },
+    {
+      "policy": "agent_loopny_rep2",
+      "reference": "agent_loopny_rep1",
+      "mean_diff": 0.001640383540198039,
+      "se_over_seeds": 0.00034134824657343105,
+      "share_runs_better": 0.10416666666666667,
+      "share_runs_worse": 0.020833333333333332
+    },
+    {
+      "policy": "perfect",
+      "reference": "agent_loopny_rep1",
+      "mean_diff": -0.0033916397617238525,
+      "se_over_seeds": 0.0008836048662339967,
+      "share_runs_better": 0.35,
+      "share_runs_worse": 0.4708333333333333
+    }
+  ],
+  "p_found_24h_by_scenario_mean_over_seeds": {
+    "N1": {
+      "no_qc": 0.748,
+      "model_only": 0.7929,
+      "scripted": 0.748,
+      "loop_rules_ny": 0.748,
+      "agent_loopny_rep1": 0.748,
+      "agent_loopny_rep2": 0.748,
+      "perfect": 0.748
+    },
+    "N2": {
+      "no_qc": 0.6695,
+      "model_only": 0.7798,
+      "scripted": 0.7832,
+      "loop_rules_ny": 0.7832,
+      "agent_loopny_rep1": 0.7832,
+      "agent_loopny_rep2": 0.7832,
+      "perfect": 0.7832
+    },
+    "N3": {
+      "no_qc": 0.8924,
+      "model_only": 0.9136,
+      "scripted": 0.8924,
+      "loop_rules_ny": 0.9005,
+      "agent_loopny_rep1": 0.8989,
+      "agent_loopny_rep2": 0.912,
+      "perfect": 0.9025
+    },
+    "N4": {
+      "no_qc": 0.9115,
+      "model_only": 0.7858,
+      "scripted": 0.9123,
+      "loop_rules_ny": 0.9123,
+      "agent_loopny_rep1": 0.9123,
+      "agent_loopny_rep2": 0.9123,
+      "perfect": 0.9115
+    },
+    "N5": {
+      "no_qc": 0.897,
+      "model_only": 0.9037,
+      "scripted": 0.8989,
+      "loop_rules_ny": 0.9037,
+      "agent_loopny_rep1": 0.9037,
+      "agent_loopny_rep2": 0.9037,
+      "perfect": 0.8982
+    },
+    "N6": {
+      "no_qc": 0.9173,
+      "model_only": 0.878,
+      "scripted": 0.9061,
+      "loop_rules_ny": 0.9061,
+      "agent_loopny_rep1": 0.9061,
+      "agent_loopny_rep2": 0.9061,
+      "perfect": 0.9076
+    },
+    "N7": {
+      "no_qc": 0.8198,
+      "model_only": 0.8249,
+      "scripted": 0.82,
+      "loop_rules_ny": 0.8126,
+      "agent_loopny_rep1": 0.8126,
+      "agent_loopny_rep2": 0.8126,
+      "perfect": 0.8133
+    },
+    "N8": {
+      "no_qc": 0.7888,
+      "model_only": 0.8845,
+      "scripted": 0.8578,
+      "loop_rules_ny": 0.8845,
+      "agent_loopny_rep1": 0.8845,
+      "agent_loopny_rep2": 0.8845,
+      "perfect": 0.8578
+    }
+  },
+  "p_found_24h_by_scenario_std_over_seeds": {
+    "N1": {
+      "no_qc": 0.0355,
+      "model_only": 0.034,
+      "scripted": 0.0355,
+      "loop_rules_ny": 0.0355,
+      "agent_loopny_rep1": 0.0355,
+      "agent_loopny_rep2": 0.0355,
+      "perfect": 0.0355
+    },
+    "N2": {
+      "no_qc": 0.024,
+      "model_only": 0.0308,
+      "scripted": 0.0308,
+      "loop_rules_ny": 0.0308,
+      "agent_loopny_rep1": 0.0308,
+      "agent_loopny_rep2": 0.0308,
+      "perfect": 0.0308
+    },
+    "N3": {
+      "no_qc": 0.0177,
+      "model_only": 0.0154,
+      "scripted": 0.0177,
+      "loop_rules_ny": 0.0175,
+      "agent_loopny_rep1": 0.0142,
+      "agent_loopny_rep2": 0.0142,
+      "perfect": 0.0147
+    },
+    "N4": {
+      "no_qc": 0.0109,
+      "model_only": 0.0621,
+      "scripted": 0.0158,
+      "loop_rules_ny": 0.0158,
+      "agent_loopny_rep1": 0.0158,
+      "agent_loopny_rep2": 0.0158,
+      "perfect": 0.0162
+    },
+    "N5": {
+      "no_qc": 0.0133,
+      "model_only": 0.0184,
+      "scripted": 0.0169,
+      "loop_rules_ny": 0.0184,
+      "agent_loopny_rep1": 0.0184,
+      "agent_loopny_rep2": 0.0184,
+      "perfect": 0.0148
+    },
+    "N6": {
+      "no_qc": 0.0115,
+      "model_only": 0.0225,
+      "scripted": 0.0158,
+      "loop_rules_ny": 0.0158,
+      "agent_loopny_rep1": 0.0158,
+      "agent_loopny_rep2": 0.0158,
+      "perfect": 0.0137
+    },
+    "N7": {
+      "no_qc": 0.0286,
+      "model_only": 0.0243,
+      "scripted": 0.0257,
+      "loop_rules_ny": 0.0271,
+      "agent_loopny_rep1": 0.0271,
+      "agent_loopny_rep2": 0.0271,
+      "perfect": 0.0259
+    },
+    "N8": {
+      "no_qc": 0.0308,
+      "model_only": 0.0251,
+      "scripted": 0.0283,
+      "loop_rules_ny": 0.0251,
+      "agent_loopny_rep1": 0.0251,
+      "agent_loopny_rep2": 0.0251,
+      "perfect": 0.0283
+    }
+  }
+}
