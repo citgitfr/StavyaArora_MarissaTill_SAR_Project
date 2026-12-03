@@ -649,3 +649,22 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   stretches are 303 h (2026-10-19 17:00 to 11-01 07:00, 31.95-32.81 N, 118.83-118.31 W) and 119 h (11-25 14:00 to
   11-30 12:00). The footprint says radar is often there, not that it is there every hour. No other 2026 drifter
   enters it. Our tools and thresholds were set on 2 km radar; 6 km is the same network's coarser product.
+
+## 2026-12-03 (second drifter: 2026, buoy 7810689, branch claude/final)
+- Data (owner ran the downloads): 6 km radar `ucsdHfrW6` hourly 2026-10-17..12-02 (upwell mirror, 20 MB), ESPC-D-V02
+  u3z + v3z 2026 surface, 3-hourly (16 MB; `pull_fixtures.py --url-v` for the separate v dataset; the FMRC "Best Time
+  Series" answered HTTP 500), ERA5 wind 10-17..11-28 (ERA5 ends 2026-11-28 03:00). All in data/, not in git.
+  `src/drifters_2026.py` turned the buoy's 2,117 feed positions into an hourly track (no spikes, 3 hours missing).
+  Buoy type and drogue: not stated (OceanOPS has no row under that WMO number; GDP has no WMO column).
+- **The frozen check rejects clean 2026 radar.** On clean 6 km radar vs ESPC, 72 h windows every 6 h
+  (runs/results/y2026/clean_check_windows.csv): 26 of 157 pass, none ending 10-20..11-08. Failures: correlation
+  (108; corr_u and corr_v medians 0.05 and 0.07, against 0.5 and 0.39 in October 2021), coverage (14), lag (11).
+  The speed ratio passes (median 0.80). So every policy that uses the check would refuse this radar.
+- **24 h forecasts vs the drifter** (src/forecast_2026.py, 165 windows every 6 h, K = 0; runs/results/y2026/forecast):
+  mean miss at 24 h: no motion 11.2 km, clean radar blended with ESPC 15.0 km, ESPC alone 17.6 km. Radar is closer
+  than the model in 68% of windows, but beats no motion in only 31% (the model 28%). In the radar stretch
+  (10-19..11-01, 47 windows): no motion 11.1, radar 16.4, model 18.6 km. Wind makes every forecast worse (1%: +0.6
+  to +1.3 km; 3%: +3.9 to +5.3 km), as on Lab 4's 24 drifters. ESPC runs about 0.3 m/s where the drifter moves
+  0.18 m/s.
+- Stopped before the 2026 search loop to ask the owners (the plan's stop rule): the loop assumes clean radar passes
+  the checks, and here it does not.
