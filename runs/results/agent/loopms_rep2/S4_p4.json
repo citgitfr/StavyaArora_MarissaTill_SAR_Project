@@ -1,0 +1,27 @@
+{
+  "case_id": "S4_p4",
+  "choice": "model_only",
+  "repair": [
+    {"action": "flip_sign", "param": "u"},
+    {"action": "shift_time", "param": -4}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.correlation_sign.corr_u = -0.212",
+    "check.correlation_sign.corr_v = 0.2641",
+    "check.lag.best_lag_hours = -6",
+    "check(flip_sign u).result = fail",
+    "check(flip_sign u).correlation_sign.corr_u = 0.212",
+    "check(flip_sign u).lag.best_lag_hours = 4",
+    "repair(shift_time -4).repairs_left = 0",
+    "check(flip_sign u + shift_time -4).result = pass",
+    "check(flip_sign u + shift_time -4).lag.best_lag_hours = 0",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1, fused].rms_diff = 0.453",
+    "history.same_rms_m_s = 0.001"
+  ],
+  "reason": "The radar needed flip_sign u plus shift_time -4 to pass check, but history shows it differs from the clean fused radar of period 1 (rms_diff 0.453, same false), so the shift is likely off by about 1 h. Both repairs are used, so no extra +-1 h shift can be tried, and the loop-judge rule gives model_only. No radar is used now, so no re-forecast."
+}

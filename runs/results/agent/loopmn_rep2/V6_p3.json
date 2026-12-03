@@ -1,0 +1,28 @@
+{
+  "case_id": "V6_p3",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.tests.speed_bound.speed_max = 100.1",
+    "check.tests.speed_ratio.speed_ratio_median = 102.8",
+    "check.tests.correlation_sign.corr_u = 0.5783",
+    "check.tests.correlation_sign.corr_v = 0.5569",
+    "check.tests.correlation_sign.corr_swapped = -0.00405",
+    "check.tests.lag.best_lag_hours = -1 (pass)",
+    "qc.speed_median = 26.63",
+    "qc.units_attr = m s-1",
+    "repair.repairs_used = 1",
+    "check.result = pass (radar_rescaled.nc)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.028 (radar_rescaled.nc)",
+    "check.tests.speed_bound.speed_max = 1.001 (radar_rescaled.nc)",
+    "history.periods[1].same = true (period 1, fused), rms_diff = 6.425e-09, speed_ratio = 1.0",
+    "history.periods[2].same = true (period 2, repair), rms_diff = 0.0, speed_ratio = 1.0",
+    "history.summary.periods_without_radar = 0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passes check_model, and the radar fails only on speed (speed_ratio_median 102.8, speed_max 100.1) while correlations and lag pass, which matches a factor-100 scale error; one rescale by 0.01 makes check pass with speed_ratio_median 1.028. History shows the repaired radar is the same as the clean fused radar of period 1 and the repaired radar of period 2, which verifies the repair. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

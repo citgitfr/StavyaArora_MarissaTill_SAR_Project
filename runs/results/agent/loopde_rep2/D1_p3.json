@@ -1,0 +1,25 @@
+{
+  "case_id": "D1_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check(D1_p3 radar).result = pass",
+    "check(D1_p3 radar).speed_ratio.speed_ratio_median = 0.9985",
+    "check(D1_p3 radar).correlation_sign.corr_u = 0.4608",
+    "check(D1_p3 radar).correlation_sign.corr_v = 0.3234",
+    "check(D1_p3 radar).lag.best_lag_hours = -1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1].rms_diff = 0.0447",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 2].new_valid_fraction = 0.5897",
+    "check(D1_p1 radar).result = pass",
+    "check(D1_p1 radar).speed_ratio.speed_ratio_median = 0.8955",
+    "check(D1_p1 radar).correlation_sign.corr_u = 0.4703",
+    "check(D1_p1 radar).lag.best_lag_hours = 0"
+  ],
+  "reason": "The new radar passes check, but over period 1's hours it differs from the clean radar used then (same = false, speed_ratio 1.25), and no shift_time repair was made. Both deliveries pass check, with model speed ratios of 0.9985 and 0.8955, so the tool numbers cannot show whether the feed changed or the period-1 radar was wrong. A person should decide; no re-forecast is proposed until the radar is trusted."
+}

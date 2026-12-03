@@ -1,0 +1,20 @@
+{"case_id": "V5_p1", "choice": "fused",
+ "repair": null,
+ "criterion": null,
+ "reforecast": false,
+ "evidence": [
+  "check_model.result = pass",
+  "check_model.tests.speed_bound.speed_max = 1.101",
+  "check_model.tests.time_axis.largest_gap_s = 10800",
+  "check_model.tests.ocean_coverage.min_step_ocean_fraction = 0.99",
+  "check.result = pass",
+  "check.n_pairs = 50438",
+  "check.tests.speed_ratio.speed_ratio_median = 1.441",
+  "check.tests.correlation_sign.corr_u = 0.5209",
+  "check.tests.correlation_sign.corr_v = 0.4448",
+  "check.tests.correlation_sign.corr_swapped = -0.05932",
+  "check.tests.lag.best_lag_hours = -1",
+  "check.tests.coverage.hour_fraction_mean = 0.5033",
+  "check.tests.coverage.good_hours_fraction = 1.0"
+ ],
+ "reason": "check_model passed and check passed on the delivered radar with no repair, so the radar is used fused. This is period 1 with no earlier periods in state.json, so history was not run and there is nothing to re-forecast."}

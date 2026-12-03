@@ -1,0 +1,182 @@
+{
+  "run_id": "loopms_rep2",
+  "workspace": "/Users/marissatill/sar_eval/loopms_rep2",
+  "started_utc": "2026-12-03T12:32:55.219687+00:00",
+  "prompt_template": "Evaluation run, search loop. Use the loop-judge skill to decide runs/cases/{case} (its state is runs/cases/{case}/state.json). Write any repaired file under runs/work/agent/{case}/ and the decision to runs/results/agent/{case}.json. The output folders already exist. Do not edit memory. Do not commit.",
+  "flags": [
+    "--permission-mode",
+    "dontAsk",
+    "--settings",
+    ".claude/settings.json",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--disallowedTools",
+    "Edit(memory/**)"
+  ],
+  "cases": {
+    "S1_p1": {
+      "seconds": 23.8,
+      "exit_code": 0,
+      "turns": 9,
+      "cost_usd": 0.24500020000000003,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S1_p2": {
+      "seconds": 32.4,
+      "exit_code": 0,
+      "turns": 12,
+      "cost_usd": 0.27718220000000005,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S1_p3": {
+      "seconds": 35.8,
+      "exit_code": 0,
+      "turns": 11,
+      "cost_usd": 0.2791922,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S1_p4": {
+      "seconds": 28.4,
+      "exit_code": 0,
+      "turns": 10,
+      "cost_usd": 0.2690642,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S2_p1": {
+      "seconds": 19.9,
+      "exit_code": 0,
+      "turns": 8,
+      "cost_usd": 0.22104980000000002,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S2_p2": {
+      "seconds": 29.8,
+      "exit_code": 0,
+      "turns": 14,
+      "cost_usd": 0.29065599999999997,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S2_p3": {
+      "seconds": 31.1,
+      "exit_code": 0,
+      "turns": 14,
+      "cost_usd": 0.29625019999999996,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S2_p4": {
+      "seconds": 28.2,
+      "exit_code": 0,
+      "turns": 13,
+      "cost_usd": 0.3190046,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S3_p1": {
+      "seconds": 18.0,
+      "exit_code": 0,
+      "turns": 8,
+      "cost_usd": 0.21681099999999995,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S3_p2": {
+      "seconds": 22.5,
+      "exit_code": 0,
+      "turns": 9,
+      "cost_usd": 0.23217079999999998,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S3_p3": {
+      "seconds": 39.5,
+      "exit_code": 0,
+      "turns": 15,
+      "cost_usd": 0.34253939999999994,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S3_p4": {
+      "seconds": 37.7,
+      "exit_code": 0,
+      "turns": 16,
+      "cost_usd": 0.3408058000000001,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S4_p1": {
+      "seconds": 23.1,
+      "exit_code": 0,
+      "turns": 8,
+      "cost_usd": 0.22499360000000002,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S4_p2": {
+      "seconds": 59.6,
+      "exit_code": 0,
+      "turns": 19,
+      "cost_usd": 0.4315581999999999,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S4_p3": {
+      "seconds": 38.8,
+      "exit_code": 0,
+      "turns": 16,
+      "cost_usd": 0.3443784,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    },
+    "S4_p4": {
+      "seconds": 38.0,
+      "exit_code": 0,
+      "turns": 15,
+      "cost_usd": 0.3320786,
+      "decision_written": true,
+      "denials": [],
+      "critical_denials": 0,
+      "stderr_tail": "Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted. Run Claude Code interactively here once and accept the trust dialog, or set projects[\"/Users/marissatill/sar_eval/loopms_rep2\"].hasTrustDialogAccepted: true in /Users/marissatill/.claude.json.\nWarning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai BioRender, claude.ai Goodnotes"
+    }
+  },
+  "stopped_early": null,
+  "finished_utc": "2026-12-03T12:41:21.569976+00:00",
+  "total_cost_usd": 4.6627
+}

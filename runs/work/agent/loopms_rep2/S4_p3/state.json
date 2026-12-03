@@ -1,0 +1,37 @@
+{
+  "scenario": "S4",
+  "period": 3,
+  "t0": "2026-09-18 12:00:00",
+  "period_h": 6,
+  "t_start": "2026-09-19 00:00:00",
+  "t_end": "2026-09-19 06:00:00",
+  "history": [
+    {
+      "period": 1,
+      "t_start": "2026-09-18 12:00:00",
+      "t_end": "2026-09-18 18:00:00",
+      "choice": "fused",
+      "repair": null,
+      "reforecast": false,
+      "radar_file": "runs/cases/S4_p1/radar.nc"
+    },
+    {
+      "period": 2,
+      "t_start": "2026-09-18 18:00:00",
+      "t_end": "2026-09-19 00:00:00",
+      "choice": "model_only",
+      "repair": [
+        {
+          "action": "flip_sign",
+          "param": "u"
+        },
+        {
+          "action": "shift_time",
+          "param": -5
+        }
+      ],
+      "reforecast": false,
+      "radar_file": null
+    }
+  ]
+}

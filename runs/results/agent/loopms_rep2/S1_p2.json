@@ -1,0 +1,23 @@
+{
+  "case_id": "S1_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check(S1_p2 radar).result = pass",
+    "check(S1_p2 radar).speed_ratio.speed_ratio_median = 1.239",
+    "check(S1_p2 radar).lag.best_lag_hours = 1",
+    "check(S1_p2 radar).correlation_sign.corr_u = 0.476",
+    "check(S1_p2 radar).correlation_sign.corr_v = 0.2376",
+    "history.periods[period 1, choice fused].same = false",
+    "history.periods[period 1].rms_diff = 0.06365",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "check(S1_p1 radar).result = pass",
+    "check(S1_p1 radar).speed_ratio.speed_ratio_median = 0.9911",
+    "check(S1_p1 radar).lag.best_lag_hours = 0"
+  ],
+  "reason": "The new radar passes check with no repair, but history says it is not the same as the clean radar fused in period 1 on the shared hours (rms_diff 0.06365 against a same-threshold of 0.001, speed_ratio 1.25 new/earlier). Both deliveries pass every check test against their models (speed_ratio_median 1.239 now versus 0.9911 then), so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. Per loop-judge step 3 this goes to a person; no radar is used now, so reforecast is false."
+}

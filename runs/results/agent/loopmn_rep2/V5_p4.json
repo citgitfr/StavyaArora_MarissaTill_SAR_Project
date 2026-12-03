@@ -1,0 +1,24 @@
+{
+  "case_id": "V5_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.182",
+    "check.correlation_sign.corr_u = 0.5387",
+    "check.correlation_sign.corr_v = 0.4629",
+    "check.lag.best_lag_hours = 1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1].rms_diff = 0.1487",
+    "history.periods[period 1].speed_ratio = 1.03",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 2].new_valid_fraction = 0.5859",
+    "history.periods[period 3].new_valid_fraction = 0.5247",
+    "check(V5_p1 radar vs V5_p4 model).lag.best_lag_hours = -1",
+    "check(V5_p1 radar vs V5_p4 model).result = fail (time_axis only: inside_model_times = false)"
+  ],
+  "reason": "The new radar passes check, but history shows it differs from the clean radar fused in period 1 (rms_diff 0.1487 against a same threshold of 0.001) with no repair applied. Both radars agree with the model equally well on every test the tools can apply, so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. A person should decide; no re-forecast because no radar is approved now."
+}

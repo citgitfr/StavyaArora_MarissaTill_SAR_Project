@@ -1,0 +1,26 @@
+{
+  "case_id": "S3_p3",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "shift_time", "param": -3}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar.nc)",
+    "check.tests.speed_bound.speed_max = 99.72",
+    "check.tests.speed_ratio.speed_ratio_median = 84.32",
+    "check.tests.lag.best_lag_hours = 3",
+    "qc.speed_median = 27.8",
+    "compare.best_lag_hours = 3",
+    "repair rescale 0.01 -> check.tests.speed_ratio.speed_ratio_median = 0.8432, check.tests.lag.best_lag_hours = 3 (fail)",
+    "repair shift_time -3 -> check.result = pass, check.tests.lag.best_lag_hours = 0, check.tests.speed_ratio.speed_ratio_median = 0.8336",
+    "history.periods[1].same = true, rms_diff = 8.559e-09, speed_ratio = 1.0",
+    "history.periods[2].same = true, rms_diff = 7.056e-09, speed_ratio = 1.0",
+    "history.summary.periods_without_radar = 0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The delivered radar was about 100 times too fast (speed ratio 84.32, consistent with cm/s labelled m/s) and lagged 3 h, so it was rescaled by 0.01 and shifted by -3 h, after which check passes. Normally shift plus another repair escalates, but history shows the repaired radar is identical to the clean fused radar of periods 1 and 2, which verifies both repairs. No earlier period lacked radar or differs, so no re-forecast is needed."
+}

@@ -1,0 +1,24 @@
+{
+  "case_id": "V5_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.294",
+    "check.correlation_sign.corr_u = 0.5466",
+    "check.correlation_sign.corr_v = 0.4671",
+    "check.lag.best_lag_hours = 1",
+    "history.periods[period 1, choice fused].same = false",
+    "history.periods[period 1].rms_diff = 0.1487",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 1].speed_ratio = 1.03",
+    "compare(V5_p1 radar vs V5_p1 model).best_lag_hours = -1",
+    "compare(V5_p1 radar vs V5_p1 model).corr_u = 0.5209",
+    "compare(V5_p1 radar vs V5_p1 model).corr_v = 0.4448",
+    "compare(V5_p2 radar vs V5_p2 model).best_lag_hours = 1"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the period 1 radar that also passed check (rms_diff 0.1487 vs same threshold 0.001; speed_ratio 1.03), so the feed changed or the earlier radar was wrong. Both deliveries have similar correlations with the model and best lags (-1 h then +1 h) within the tool's +-1 h resolution, so the tool numbers cannot tell which radar is right. Per the loop-judge rules this goes to a person; no re-forecast because no radar is used now."
+}

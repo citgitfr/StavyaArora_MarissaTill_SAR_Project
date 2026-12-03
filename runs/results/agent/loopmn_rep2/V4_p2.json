@@ -1,0 +1,27 @@
+{
+  "case_id": "V4_p2",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.correlation_sign.corr_u = -0.1179",
+    "check.correlation_sign.corr_v = -0.04631",
+    "check.correlation_sign.corr_swapped = 0.429",
+    "check.lag.best_lag_hours = 4",
+    "compare.flags = swapped_corr_exceeds_direct",
+    "compare.corr_by_lag.4 = -0.05841",
+    "repair.action = swap_components",
+    "check(repaired).result = pass",
+    "check(repaired).correlation_sign.corr_u = 0.4444",
+    "check(repaired).correlation_sign.corr_v = 0.4137",
+    "check(repaired).correlation_sign.corr_swapped = -0.08213",
+    "check(repaired).lag.best_lag_hours = 0",
+    "history.periods[1].rms_diff = 0.0",
+    "history.periods[1].same = true",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passed check_model, but radar failed the correlation and lag tests with negative direct correlations and a positive swapped correlation (0.429), so u and v were swapped; all lag correlations were negative, so the lag failure was a side effect of the swap. After swap_components the radar passes check with best_lag_hours = 0, and history shows it is the same as the clean radar fused in period 1. No re-forecast is needed because period 1 already used identical radar."
+}

@@ -1,0 +1,31 @@
+{
+  "case_id": "V3_p4",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "shift_time", "param": -3}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.tests.speed_bound.speed_max = 100.4",
+    "check.tests.speed_ratio.speed_ratio_median = 144.4",
+    "check.tests.lag.best_lag_hours = 3",
+    "qc.speed_median = 29.15",
+    "compare.best_lag_hours = 3",
+    "check.tests.speed_ratio.speed_ratio_median = 1.444 (after rescale 0.01)",
+    "check.result = pass (radar_rescaled_shifted.nc)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.361 (final)",
+    "check.tests.correlation_sign.corr_u = 0.4409 (final)",
+    "check.tests.correlation_sign.corr_v = 0.4972 (final)",
+    "check.tests.lag.best_lag_hours = 0 (final)",
+    "history.periods[1].same = true (fused, rms_diff = 7.871e-09)",
+    "history.periods[2].same = true (fused, rms_diff = 9.034e-09)",
+    "history.periods[3].same = true (repair, rms_diff = 0.0)",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "The radar was about 100x too fast (speed ratio 144.4) and 3 h late, so I applied rescale 0.01 then shift_time -3, after which check passes. History shows the repaired radar is the same as the clean fused radar of periods 1 and 2, which verifies the shift-plus-repair, so it is used instead of escalating. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

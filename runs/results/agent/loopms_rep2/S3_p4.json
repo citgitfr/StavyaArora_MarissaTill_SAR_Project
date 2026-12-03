@@ -1,0 +1,31 @@
+{
+  "case_id": "S3_p4",
+  "choice": "repair",
+  "repair": [
+    {"action": "rescale", "param": 0.01},
+    {"action": "shift_time", "param": -3}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar.nc)",
+    "check.speed_bound.speed_max = 99.72",
+    "check.speed_ratio.speed_ratio_median = 85.28",
+    "check.lag.best_lag_hours = 3",
+    "qc.speed_median = 27.46",
+    "check(radar_rescaled.nc).speed_ratio.speed_ratio_median = 0.8528",
+    "check(radar_rescaled.nc).lag.best_lag_hours = 3",
+    "check(radar_rescaled_shifted.nc).result = pass",
+    "check(radar_rescaled_shifted.nc).lag.best_lag_hours = 0",
+    "check(radar_rescaled_shifted.nc).speed_ratio.speed_ratio_median = 0.8523",
+    "check(radar_rescaled_shifted.nc).correlation_sign.corr_u = 0.4878",
+    "check(radar_rescaled_shifted.nc).correlation_sign.corr_v = 0.2208",
+    "history.period1 (fused).same = true, rms_diff = 8.559e-09",
+    "history.period2 (fused).same = true, rms_diff = 7.056e-09",
+    "history.period3 (repair).same = true, rms_diff = 0.0",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "The model passes, and the radar failed speed and lag tests consistent with a 100x scale error and a 3 h time offset; rescale 0.01 then shift_time -3 makes check pass. History shows the repaired radar is identical to the clean fused radar of periods 1 and 2, which verifies the shift-plus-rescale combination, so repair is used instead of escalating. No earlier period lacked radar or used differing radar, so no re-forecast is needed."
+}

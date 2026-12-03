@@ -1,0 +1,25 @@
+{
+  "case_id": "S1_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.19",
+    "check.correlation_sign.corr_u = 0.4747",
+    "check.correlation_sign.corr_v = 0.1874",
+    "check.correlation_sign.corr_swapped = 0.1982",
+    "check.lag.best_lag_hours = 0",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1].rms_diff = 0.06365",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "check (S1_p1 radar vs S1_p1 model).result = pass",
+    "check (S1_p1 radar vs S1_p1 model).speed_ratio.speed_ratio_median = 0.9911",
+    "history.periods[period 2].new_valid_fraction = 0.3574",
+    "history.periods[period 3].new_valid_fraction = 0.4054"
+  ],
+  "reason": "The model passes and the new radar passes check with no repair, but over period 1's hours it differs from the clean radar used then (same = false, speed_ratio 1.25, rms_diff 0.06365 vs same_rms_m_s 0.001), with no time shift made. Both deliveries pass check against the model (speed ratio 1.19 now vs 0.9911 then), so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. Escalated to a person as contradictory; no re-forecast, since the radar now is not trusted over what was used before."
+}

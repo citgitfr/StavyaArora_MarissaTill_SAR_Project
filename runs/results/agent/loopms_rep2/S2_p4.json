@@ -1,0 +1,27 @@
+{
+  "case_id": "S2_p4",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": 2},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar.nc)",
+    "check.tests.lag.best_lag_hours = -2",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = -2",
+    "compare.speed_ratio_median = 0.9132",
+    "compare.corr_u = 0.5328",
+    "compare.corr_v = 0.1575",
+    "repair.repairs_used = 1",
+    "check.result = pass (radar_shift.nc)",
+    "check.tests.lag.best_lag_hours = 0 (radar_shift.nc)",
+    "check.tests.speed_ratio.speed_ratio_median = 0.8976 (radar_shift.nc)",
+    "history.periods[period 1, fused].same = true, rms_diff = 0.0, speed_ratio = 1.0",
+    "history.periods[period 2].same = true",
+    "history.periods[period 3].same = true",
+    "history.summary.periods_without_radar = 0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passed check_model, and the delivered radar failed only the lag test (best_lag_hours = -2), so I applied one shift_time of +2 h, after which check passes with best_lag_hours = 0. History shows the repaired radar is the same as the clean fused radar of period 1 and the radar used in periods 2 and 3, which confirms the shift. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

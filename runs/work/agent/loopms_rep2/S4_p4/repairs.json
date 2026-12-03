@@ -1,0 +1,14 @@
+[
+  {
+    "action": "flip_sign",
+    "param": "u",
+    "file": "runs/cases/S4_p4/radar.nc",
+    "out": "/Users/marissatill/sar_eval/loopms_rep2/runs/work/agent/S4_p4/radar_flipu.nc"
+  },
+  {
+    "action": "shift_time",
+    "param": -4.0,
+    "file": "runs/work/agent/S4_p4/radar_flipu.nc",
+    "out": "/Users/marissatill/sar_eval/loopms_rep2/runs/work/agent/S4_p4/radar_flipu_shift.nc"
+  }
+]

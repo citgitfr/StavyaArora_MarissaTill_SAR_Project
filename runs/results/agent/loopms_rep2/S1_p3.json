@@ -1,0 +1,25 @@
+{
+  "case_id": "S1_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.225",
+    "check.correlation_sign.corr_u = 0.4717",
+    "check.correlation_sign.corr_v = 0.2131",
+    "check.correlation_sign.corr_swapped = 0.1656",
+    "check.lag.best_lag_hours = 1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1].rms_diff = 0.06365",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 2].radar_used = false",
+    "history.periods[period 2].new_valid_fraction = 0.3574",
+    "compare(S1_p1 radar vs S1_p1 model).speed_ratio_median = 0.9911",
+    "compare(S1_p3 radar vs S1_p3 model).speed_ratio_median = 1.225"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it is not the same as the clean radar fused then (speed_ratio 1.25 new/earlier, rms_diff 0.06365 m/s), and no shift was made. Both feeds pass check against the model (radar/model speed ratio 0.9911 then, 1.225 now), so the tool numbers cannot show whether the feed changed or the earlier radar was wrong. Escalated as contradictory to a person, with no re-forecast."
+}

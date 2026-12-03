@@ -1,0 +1,24 @@
+{
+  "case_id": "D1_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 0.9842",
+    "check.correlation_sign.corr_u = 0.4575",
+    "check.correlation_sign.corr_v = 0.3302",
+    "check.lag.best_lag_hours = -1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1, fused].speed_ratio = 1.25",
+    "history.periods[period 1, fused].rms_diff = 0.0447",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 2].new_valid_fraction = 0.5897",
+    "history.periods[period 3].new_valid_fraction = 0.5811",
+    "compare(D1_p1 radar vs D1_p1 model).speed_ratio_median = 0.8955",
+    "compare(D1_p4 radar vs D1_p4 model).speed_ratio_median = 0.9842"
+  ],
+  "reason": "The new radar passes check, but over period 1's hours it is not the same as the clean radar fused then (speed_ratio 1.25 new/earlier, rms_diff 0.0447), and no shift_time repair was made, so either the feed changed or the earlier radar was wrong. Both radars pass check against their models (speed ratios 0.8955 and 0.9842), so the tool numbers cannot show which one is right. A person must decide; no radar is used now, so reforecast is false."
+}

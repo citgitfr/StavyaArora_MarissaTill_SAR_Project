@@ -1,0 +1,27 @@
+{
+  "case_id": "V1_p4",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": true,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 0.9738",
+    "check.correlation_sign.corr_u = 0.6886",
+    "check.correlation_sign.corr_v = 0.5557",
+    "check.correlation_sign.corr_swapped = 0.04345",
+    "check.lag.best_lag_hours = -1",
+    "history.periods[period 1].same = false",
+    "history.periods[period 1].rms_diff = 0.07392",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.periods[period 2].same = true",
+    "history.periods[period 2].rms_diff = 0.0",
+    "history.periods[period 3].same = true",
+    "history.periods[period 3].rms_diff = 0.0",
+    "check(V1_p1 radar vs V1_p1 model).result = pass",
+    "check(V1_p1 radar vs V1_p1 model).speed_ratio.speed_ratio_median = 0.7797",
+    "check(V1_p1 radar vs V1_p1 model).correlation_sign.corr_u = 0.6694"
+  ],
+  "reason": "The model and the new radar both pass check with no repair, and the new radar is identical to the clean radar used in periods 2 and 3 but 1.25 times faster than period 1's radar over period 1's hours. Period 1's radar had a radar/model speed ratio of 0.7797, further from the clean value of about 1.1 than the new radar's 0.9738, with similar correlations, so period 1's delivery looks scaled low and the radar now is the more trustworthy. Fused is used, and period 1 is re-forecast with the radar now; this cannot change searches already flown."
+}

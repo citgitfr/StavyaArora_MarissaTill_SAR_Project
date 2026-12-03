@@ -1,0 +1,25 @@
+{
+  "case_id": "D6_p3",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar)",
+    "check.speed_bound.speed_max = 99.04",
+    "check.speed_ratio.speed_ratio_median = 93.94",
+    "check.correlation_sign.corr_u = 0.5026",
+    "check.correlation_sign.corr_v = 0.3657",
+    "check.lag.best_lag_hours = 0",
+    "qc.speed_median = 16.4",
+    "check.result = pass (rescaled radar)",
+    "check.speed_ratio.speed_ratio_median = 0.9394 (rescaled radar)",
+    "check.speed_bound.speed_max = 0.9904 (rescaled radar)",
+    "history.periods[1].same = true (period 1, fused, rms_diff = 4.525e-09)",
+    "history.periods[2].same = true (period 2, repair, rms_diff = 0.0)",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "The model passes check_model, and the delivered radar fails only the speed bound and speed ratio (median ratio 93.94) while correlation and lag pass, which matches a uniform scale error. After rescale by 0.01 the check passes, and history shows the radar is the same as the clean fused radar of period 1 and the repaired radar of period 2. No earlier period had missing or differing radar, so there is no reforecast."
+}

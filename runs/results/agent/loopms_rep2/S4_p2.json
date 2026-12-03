@@ -1,0 +1,26 @@
+{
+  "case_id": "S4_p2",
+  "choice": "model_only",
+  "repair": [
+    {"action": "flip_sign", "param": "u"},
+    {"action": "shift_time", "param": -5}
+  ],
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.tests.correlation_sign.corr_u = -0.2031",
+    "check.tests.correlation_sign.corr_swapped = 0.3298",
+    "check.tests.lag.best_lag_hours = 4",
+    "compare.flags = [negative_corr_u, swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "after flip_sign u: check.tests.correlation_sign.corr_u = 0.2031, pass = true",
+    "after flip_sign u: check.tests.lag.best_lag_hours = 5, pass = false",
+    "after flip_sign u + shift_time -5: check.result = fail",
+    "after flip_sign u + shift_time -5: check.tests.time_axis.inside_model_times = false (hfr_times 2026-09-15T20:00 to 2026-09-18T19:00, model_times 2026-09-15T21:00 to 2026-09-19T06:00)",
+    "repair.repairs_left = 0",
+    "history (radar.nc) period 1 fused: rms_diff = 0.3635, same = false",
+    "history (radar_flipu.nc) period 1 fused: rms_diff = 0.5135, same = false"
+  ],
+  "reason": "The model passes check_model, but the delivered radar fails the correlation-sign and lag tests, and after the two allowed repairs (flip_sign u, then shift_time -5) check still fails on time_axis. Neither the delivered nor the flipped radar matches the clean radar fused in period 1 (history same = false), so there is no verified radar to use. Only radar is lost, so model_only is safe and no re-forecast is needed."
+}

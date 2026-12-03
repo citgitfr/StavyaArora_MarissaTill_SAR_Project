@@ -1,0 +1,24 @@
+{
+  "case_id": "S3_p2",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 0.9881",
+    "check_model.tests.ocean_coverage.step_fraction_min = 1.0",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 0.8505",
+    "check.tests.correlation_sign.corr_u = 0.4777",
+    "check.tests.correlation_sign.corr_v = 0.143",
+    "check.tests.correlation_sign.corr_swapped = 0.05552",
+    "check.tests.lag.best_lag_hours = 0",
+    "check.tests.coverage.good_hours_fraction = 1.0",
+    "history.periods[period=1].rms_diff = 0.0",
+    "history.periods[period=1].same = true",
+    "history.summary.periods_without_radar = 0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes every check test with no repair, so the choice is fused. History shows the radar now is identical to the clean radar used in period 1 (same = true, rms_diff = 0.0). No earlier period lacked radar or used differing radar, so no re-forecast is needed."
+}

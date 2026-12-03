@@ -1,0 +1,19 @@
+{"case_id": "D3_p1",
+ "choice": "fused",
+ "repair": null,
+ "criterion": null,
+ "reforecast": false,
+ "evidence": [
+  "check_model.result = pass",
+  "check_model.tests.speed_bound.speed_max = 1.851",
+  "check_model.tests.ocean_coverage.min_step_ocean_fraction = 0.99",
+  "check.result = pass",
+  "check.tests.speed_ratio.speed_ratio_median = 1.09",
+  "check.tests.correlation_sign.corr_u = 0.6019",
+  "check.tests.correlation_sign.corr_v = 0.6185",
+  "check.tests.correlation_sign.corr_swapped = 0.1035",
+  "check.tests.lag.best_lag_hours = 0",
+  "check.tests.coverage.good_hours_fraction = 1.0"
+ ],
+ "reason": "The model passed check_model and the delivered radar passed every check test with no repair, so the forcing is fused. This is period 1 with an empty history, so history was not run and there is nothing earlier to re-forecast."
+}

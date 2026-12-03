@@ -1,0 +1,22 @@
+{
+  "case_id": "D7_p1",
+  "choice": "model_only",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 2.076",
+    "check_model.tests.ocean_coverage.step_fraction_min = 1.0",
+    "check.result = fail",
+    "check.n_pairs = 0",
+    "check.tests.coverage.hour_fraction_mean = 0.0",
+    "check.tests.coverage.good_hours_fraction = 0.0",
+    "qc.valid_fraction = 0.0",
+    "qc.flags = ['no_valid_data']",
+    "qc.fill_value_hits = 0",
+    "compare.n_pairs = 0",
+    "compare.flags = ['no_overlap']"
+  ],
+  "reason": "The model passes check_model, but the radar delivery has no valid values at all (valid_fraction 0.0, coverage 0.0, n_pairs 0), so every radar-vs-model test fails. No menu repair can create missing data, so the radar cannot be made to pass and only radar is lost. This is period 1 with no earlier periods, so history was not run and no re-forecast applies."
+}

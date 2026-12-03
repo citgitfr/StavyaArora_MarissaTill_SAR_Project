@@ -1,0 +1,16 @@
+{"case_id": "V3_p1",
+ "choice": "fused",
+ "repair": null,
+ "criterion": null,
+ "reforecast": false,
+ "evidence": [
+  "check_model.result = pass",
+  "check.result = pass",
+  "check.tests.speed_ratio.speed_ratio_median = 1.103",
+  "check.tests.correlation_sign.corr_u = 0.4095",
+  "check.tests.correlation_sign.corr_v = 0.517",
+  "check.tests.correlation_sign.corr_swapped = -0.0317",
+  "check.tests.lag.best_lag_hours = 0",
+  "check.tests.coverage.good_hours_fraction = 1.0"
+ ],
+ "reason": "The model passed check_model and the delivered radar passed every check test without repair, so the fused forcing is used. This is period 1, so state.json has no earlier periods to compare with history and nothing to re-forecast."}

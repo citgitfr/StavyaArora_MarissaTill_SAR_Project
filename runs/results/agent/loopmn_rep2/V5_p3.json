@@ -1,0 +1,24 @@
+{
+  "case_id": "V5_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.lag.best_lag_hours = 1",
+    "check.speed_ratio.speed_ratio_median = 1.229",
+    "check.correlation_sign.corr_u = 0.5529",
+    "check.correlation_sign.corr_v = 0.4721",
+    "history.periods[period 1, choice fused].same = false",
+    "history.periods[period 1].rms_diff = 0.1487",
+    "history.periods[period 1].speed_ratio = 1.03",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 2, no radar].new_valid_fraction = 0.5859",
+    "compare(V5_p3 radar vs V5_p3 model).best_lag_hours = 1",
+    "compare(V5_p1 radar vs V5_p3 model).best_lag_hours = -1",
+    "compare(V5_p1 radar vs V5_p3 model).speed_ratio_median = 1.381"
+  ],
+  "reason": "The delivered radar passes check with no repair, but it differs from the clean radar used in period 1 over the same hours (same = false, rms_diff = 0.1487) and no shift was applied. The two feeds lean in opposite lag directions (best_lag_hours +1 now vs -1 for the period 1 radar), both inside the about 1 h the tools cannot resolve, so the tool numbers cannot say whether the feed changed or the earlier radar was wrong. A person should decide; no re-forecast is requested because no radar is approved now."
+}
