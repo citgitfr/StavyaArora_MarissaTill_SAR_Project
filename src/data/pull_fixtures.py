@@ -37,11 +37,14 @@ def find_var(ds, names, std):
     sys.exit(f"Could not find {std}. Variables: {list(ds.data_vars)}")
 
 
-def pull_hycom(t0, t1, box, url, out):
+def pull_hycom(t0, t1, box, url, out, url_v=None):
     if os.path.exists(out):
         sys.exit(f"{out} already exists; not overwriting. Remove it yourself to rebuild.")
     lat0, lat1, lon0, lon1 = box
     ds = xr.open_dataset(url, drop_variables=["tau"])
+    if url_v:                                  # u and v in separate datasets (ESPC-D-V02 u3z / v3z)
+        dv = xr.open_dataset(url_v, drop_variables=["tau"])
+        ds = ds.merge(dv[[v for v in dv.data_vars if v not in ds.data_vars]], join="inner")
     print("HYCOM raw dims:", dict(ds.sizes), "| variables:", list(ds.data_vars))
     print("HYCOM time range:", ds["time"].values[0], "->", ds["time"].values[-1])
     un = find_var(ds, ("water_u", "u"), "eastward_sea_water_velocity")
@@ -70,12 +73,13 @@ def main(argv=None):
     ap.add_argument("--box", nargs=4, type=float, default=[32.8, 34.2, -120.0, -117.5],
                     metavar=("LAT0", "LAT1", "LON0", "LON1"), help="degrees, longitudes -180..180")
     ap.add_argument("--url", help="OPeNDAP URL (default: GLBy0.08 expt_93.0 uv3z for the start year)")
+    ap.add_argument("--url-v", help="second OPeNDAP URL when v is in its own dataset (ESPC-D-V02 v3z)")
     ap.add_argument("--out", default="fixtures/hycom_uv_slice.nc")
     a = ap.parse_args(argv)
     y0, y1 = pd.Timestamp(a.start).year, pd.Timestamp(a.end).year
     if a.url is None and y0 != y1:
         sys.exit("window spans two years; pull each year separately or pass --url")
-    pull_hycom(a.start, a.end, a.box, a.url or URL.format(year=y0), a.out)
+    pull_hycom(a.start, a.end, a.box, a.url or URL.format(year=y0), a.out, a.url_v)
 
 
 if __name__ == "__main__":

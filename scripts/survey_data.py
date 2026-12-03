@@ -8,6 +8,7 @@ the network. It asks servers only for catalogs, dataset descriptions and, for dr
   python scripts/survey_data.py list --server <url>   # every dataset on one ERDDAP server (id, title), one request
   python scripts/survey_data.py thredds       # list HYCOM's catalog (which model runs exist; dates are in names)
   python scripts/survey_data.py thredds --path ESPC-D-V02/catalog.xml   # look one level down
+  python scripts/survey_data.py platform --wmo 7810689   # what one buoy is: GDP 6-hourly QC and OceanOPS metadata
 Add --dry-run to print the requests without sending them. Every request and its HTTP status is logged to
 data/survey/requests.log. A server that does not answer is logged and skipped.
 """
@@ -172,15 +173,53 @@ def thredds(c, path):
     print(f"\n{len(df)} entries -> {OUT / f'thredds_{name}.csv'}")
 
 
+PLATFORM_SOURCES = [("https://erddap.aoml.noaa.gov/gdp/erddap", "drifter_6hour_qc", ["WMO", "wmo"]),
+                    ("https://erddap.aoml.noaa.gov/gdp/erddap", "drifter_hourly_qc", ["WMO", "wmo"]),
+                    ("https://osmc.noaa.gov/erddap", "OceanOPS_platform_metadata",
+                     ["wmo", "WMO", "platform_code", "ptf_code", "ref"])]
+PLATFORM_COLS = ["ID", "WMO", "wmo", "expno", "typebuoy", "DeployingCountry", "deploy_date", "deploy_lat",
+                 "deploy_lon", "start_date", "end_date", "drogue_lost_date", "typedeath"]
+
+
+def platform(c, wmo):
+    """One buoy's metadata: every distinct row of the descriptive variables whose WMO number matches."""
+    for server, dataset, idnames in PLATFORM_SOURCES:
+        print(f"\n== {dataset} ({server})")
+        info = c.csv(f"{server}/info/{dataset}/index.csv")
+        if info is None:
+            continue
+        names = list(info.loc[info["Row Type"] == "variable", "Variable Name"])
+        idvar = next((n for n in idnames if n in names), None)
+        if idvar is None:
+            print(f"no WMO variable; variables are {names}")
+            continue
+        if dataset.startswith("drifter_"):
+            cols = [n for n in PLATFORM_COLS if n in names]
+        else:                                                      # metadata table: every column, it is one row
+            cols = names
+        base = f"{server}/tabledap/{dataset}.csv?{quote(','.join(cols))}"
+        rows = None
+        for value in (wmo, f'"{wmo}"'):                            # numeric or text column
+            rows = c.csv(base + "&" + quote(f"{idvar}={value}", safe="=") + "&distinct()")
+            if rows is not None:
+                break
+        if rows is None or rows.empty:
+            print(f"no rows with {idvar} = {wmo}")
+            continue
+        rows.to_csv(OUT / f"platform_{wmo}_{dataset}.csv", index=False)
+        print(rows.T.to_string(header=False))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["catalog", "drifters", "list", "thredds"])
+    ap.add_argument("what", choices=["catalog", "drifters", "list", "thredds", "platform"])
     ap.add_argument("--server", default="https://erddap.aoml.noaa.gov/gdp/erddap")
     ap.add_argument("--dataset", default="drifter_hourly_qc")
     ap.add_argument("--start", default="2023-01-01T00:00:00Z")
     ap.add_argument("--end", default="2026-12-31T00:00:00Z")
     ap.add_argument("--box", nargs=4, type=float, default=BOX, metavar=("LAT0", "LAT1", "LON0", "LON1"))
     ap.add_argument("--path", default="catalog.xml")
+    ap.add_argument("--wmo", default="7810689")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     c = Client(a.dry_run)
@@ -190,6 +229,8 @@ def main(argv=None):
         drifters(c, a.server.rstrip("/"), a.dataset, a.start, a.end, a.box)
     elif a.what == "list":
         list_all(c, a.server.rstrip("/"))
+    elif a.what == "platform":
+        platform(c, a.wmo)
     else:
         thredds(c, a.path)
 
