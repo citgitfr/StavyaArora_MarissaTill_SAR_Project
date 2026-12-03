@@ -1,6 +1,6 @@
 # Final project demo: v2 skill and rule table (core 4), agent judgement in the search loop (core 1)
 
-Written by `python src/run_final_demo.py` at commit `d356c1f`. No Claude calls: the agents' saved decisions are replayed and their repaired files rebuilt with the frozen tool. All cases were generated after the code that makes and judges them was committed.
+Written by `python src/run_final_demo.py` at commit `d9c823f`. No Claude calls: the agents' saved decisions are replayed and their repaired files rebuilt with the frozen tool. All cases were generated after the code that makes and judges them was committed.
 
 ## Checks
 | Check | Result | Detail |
@@ -28,6 +28,13 @@ Written by `python src/run_final_demo.py` at commit `d356c1f`. No Claude calls: 
 | loop v2 reproduces runs/results/v2/loop_v2_seeds30 for seeds 0-2 | PASS | 504 rows compared |
 | loop v3 reproduces runs/results/v2/loop_v3_seeds30 for seeds 0-2 | PASS | 672 rows compared |
 | simulation's highest-odds runs equal runs/results/v2/loop_all_seeds30 | PASS | 672/672 rows matched |
+| regenerated loop deliveries N equal runs/cases_loop_ny | PASS | 64/64 radar and model files identical in value |
+| rerun baseline_loop_ny equals runs/results/ny/baseline_loop_ny | PASS | 32/32 identical |
+| rerun loop_rules_ny equals runs/results/ny/loop_rules_ny | PASS | 32/32 identical |
+| agent loopny_rep1: repaired files reproduce with the frozen tool | PASS | 10/10 identical in value |
+| agent loopny_rep2: repaired files reproduce with the frozen tool | PASS | 8/8 identical in value |
+| loop N reproduces runs/results/ny/loop_all_seeds30 for seeds 0-2 | PASS | 672 rows compared |
+| New York simulation's highest-odds runs equal runs/results/ny/loop_all_seeds30 | PASS | 384/384 rows matched |
 
 ## What the final project adds
 - **Core 4, v2 of the skill and rule table.** v2 first checks the model on its own (`check_model`) and escalates to a person on four stated criteria: the model fails its check (`model_fails`), a time shift combined with another repair (`shift_plus_repair`), contradictory evidence, or a tool error. It does not try to correct the time-shift bias, because the clean radar's own best lag drifts (figure below).
@@ -200,10 +207,67 @@ Hour by hour: ![M5 hourly](final_sim/sim_M5_hourly.gif)
 
 Hour by hour: ![M7 hourly](final_sim/sim_M7_hourly.gif)
 
+## A second drifter in the loop: New York Bight, 2026
+Why: NOAA NCEI's radar archive is offline through 2026-12-31, and NOAA CoastWatch keeps only the last 3 months. Of the near-real-time drifters off the US West and East Coasts in 2026-09..12, buoy 7810651 had radar at or next to it in 97% of its hours (6 km product, 2026-09-23..12-02). Model: HYCOM ESPC-D-V02; wind: ERA5. Buoy type and drogue: not stated. The data are in data/ (not in git; docs/data_sources.md).
+
+**24 h forecasts vs the drifter** (mean miss, km; `src/forecast_2026.py`). A second 2026 drifter off San Diego is shown for contrast: there, the frozen check rejects clean radar in 131 of 157 windows.
+
+| Drifter | Radar + model | Model only | No motion | Radar + model, 1% wind | 3% wind |
+|---|---|---|---|---|---|
+| New York 7810651 (261 windows) | 6.7 | 11.7 | 9.2 | 10.9 | 21.8 |
+| San Diego 7810689 (165 windows) | 15.0 | 17.5 | 11.2 | 15.6 | 18.9 |
+
+**The search loop on New York** (8 scenarios N1-N8 x 4 periods, seed 1211, generated after `src/make_loop_cases_ny.py` was committed; 30 forecast seeds). *False alarm* = clean radar not used.
+
+| Policy | Silent errors | Escalations | False alarms | Re-forecasts (with faulty radar) | Mean P(found by 24 h) | Paired difference vs perfect (SE) |
+|---|---|---|---|---|---|---|
+| No QC | 18/32 | 0 | 0 | 0 (0) | 0.831 | -0.0222 (0.0016) |
+| Model only | 0/32 | 0 | 0 | 0 (0) | 0.845 | -0.0074 (0.0018) |
+| Rule table v1 | 5/32 | 0 | 0 | 0 (0) | 0.852 | -0.0004 (0.0008) |
+| Loop rules v2 | 3/32 | 8 | 3 | 5 (3) | 0.856 | +0.0036 (0.0008) |
+| Loop agent (repeat 1) | 0/32 | 9 | 3 | 2 (0) | 0.856 | +0.0034 (0.0009) |
+| Loop agent (repeat 2) | 0/32 | 10 | 3 | 2 (0) | 0.858 | +0.0050 (0.0009) |
+| Perfect radar (reference) | 0/32 | 0 | 0 | 0 (0) | 0.853 | — |
+
+The three false alarms of the v2 rules and of both agent runs are the same deliveries (N5_p1, N8_p1, N8_p2): the real ESPC model exceeds the frozen 3.0 m/s speed bound (set on October 2021 Pacific data) at 7 of 562 time steps east of Nantucket, so `check_model` fails and v2 escalates (`model_fails`). In N3 (radar x1.25) the agent's two runs differed: repeat 1 rescaled by 0.8 and checked it against period 1's radar; repeat 2 escalated. Both made no silent error; the rule tables used the faulty radar.
+
+**Mean P(found by 24 h) per scenario**
+
+| Scenario | Fault | No QC | Model only | Rule table v1 | Loop rules v2 | Loop agent | Perfect radar (reference) |
+|---|---|---|---|---|---|---|---|
+| N1 | clean | 0.748 | 0.793 | 0.748 | 0.748 | 0.748 | 0.748 |
+| N2 | x100 in periods 2-3 | 0.669 | 0.780 | 0.783 | 0.783 | 0.783 | 0.783 |
+| N3 | x1.25 from period 2 | 0.892 | 0.914 | 0.892 | 0.900 | 0.899 | 0.902 |
+| N4 | +2 h shift from period 2 | 0.911 | 0.786 | 0.912 | 0.912 | 0.912 | 0.911 |
+| N5 | -2 h shift from period 2 | 0.897 | 0.904 | 0.899 | 0.904 | 0.904 | 0.898 |
+| N6 | swap from period 2 | 0.917 | 0.878 | 0.906 | 0.906 | 0.906 | 0.908 |
+| N7 | outage in periods 1-2 | 0.820 | 0.825 | 0.820 | 0.813 | 0.813 | 0.813 |
+| N8 | x100 + 3 h shift from period 3 | 0.789 | 0.884 | 0.858 | 0.884 | 0.884 | 0.858 |
+
+![New York: forcing x planner](final_sim_ny/sim_grid.png)
+
+![New York by scenario](final_sim_ny/sim_by_scenario.png)
+
+### New York N2: x100 in periods 2-3
+![N2 maps](final_sim_ny/sim_N2_maps.png)
+
+Hour by hour: ![N2 hourly](final_sim_ny/sim_N2_hourly.gif)
+
+### New York N3: x1.25 from period 2
+![N3 maps](final_sim_ny/sim_N3_maps.png)
+
+Hour by hour: ![N3 hourly](final_sim_ny/sim_N3_hourly.gif)
+
+### New York N5: -2 h shift from period 2
+![N5 maps](final_sim_ny/sim_N5_maps.png)
+
+Hour by hour: ![N5 hourly](final_sim_ny/sim_N5_hourly.gif)
+
 ## What the demo shows, and its limits
 - **Decisions:** v2 made the rule table and the agent safer on fresh cases (more broken models escalated, every shift + fault case handled). In the loop the agent with memory made no silent errors in 56 periods; the rule tables made 13 (v1) and 11 (v2 loop rules). Its two repeats made the same decisions.
 - **Searches:** finding the drifter does not reward correct decisions here. The agent scores slightly below perfect radar and the rule tables: its escalations hand the period to the model (in reality a person would decide), and faulty radar sometimes lands closer to this one drifter than clean radar (L3, M4, M5, M6). Silent errors stay the measure of decision quality.
 - **The agent's reasons sometimes cite a number no tool gave** ("the clean value of about 1.1", L3 and M4), against its own rule; the decisions did not depend on it.
-- **Not tested:** more than one drifter (all 14 scenarios share 4.5 days of October radar, and the seed standard error covers forecast noise only), and the v2 skill on different data.
+- **A second drifter (New York 2026)** repeats the decision result on new data: the loop agent made no silent errors, the rule tables did. There radar helps the search (model only is 0.007 below perfect radar), but faulty radar again sometimes lands closer to the drifter. The frozen thresholds do not all carry over: v2 escalates clean deliveries because the real model is faster than the October-based bound.
+- **Not tested:** more drifters than these two in the loop (the seed standard error covers forecast noise only), and the core-4 benchmark on new data.
 
-Commands: docs/pipeline.md (F1-F18). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`.
+Commands: docs/pipeline.md (F1-F23). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`.

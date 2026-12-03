@@ -1,5 +1,8 @@
 {
   "cases_dir": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/cases_loop_v2",
+  "clean": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/fixtures/hfr_20211018.nc",
+  "model": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/fixtures/hycom_20211018.nc",
+  "drifter": 300534061399950,
   "K": 1600.0,
   "spread": "random_walk",
   "planner": "greedy",
