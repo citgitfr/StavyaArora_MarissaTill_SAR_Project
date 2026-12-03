@@ -16,15 +16,16 @@ No Claude calls: the agents' saved decisions are replayed and their repaired fil
   6. simulation before us / rule table / agent, side by side (src/final_sim_viz.py, --sim-seeds, default 3): maps,
                 hour-by-hour GIFs, currents, and forcing x planner over all 14 scenarios; its highest-odds runs are
                 checked against the committed loop
-  7. New York   a second drifter (2026, New York Bight, 6 km radar, ESPC model): if its data/ files exist
-                (docs/data_sources.md), regenerate its deliveries (N1-N8), rerun both rule tables, replay the agents'
-                repairs, rerun the loop for the same seeds and the visual simulation, each checked against the
-                committed results; without the data, the report uses the committed results only
+  7-10. 2026    four 2026 drifters (6 km radar, ESPC model): New York (N1-N8), Delmarva (D1-D8), Mendocino in
+                September (S1-S4) and November (V1-V6). For each whose data/ files exist (docs/data_sources.md):
+                regenerate its deliveries, rerun both rule tables, replay the agents' repairs, rerun the loop for the
+                same seeds and the visual simulation, each checked against the committed results; without the data,
+                the report uses the committed results only
 
-  python src/run_final_demo.py              (about 40 min with the New York data, 25 without)
+  python src/run_final_demo.py              (about 70 min with the 2026 data, 25 without)
   python src/run_final_demo.py --seeds 30   (about 90 min)
 Outputs (regenerated each run): demo_results/final_demo.md, final_run_log.txt, final_scores/, final_loop/,
-final_figures/, final_sim/, final_sim_ny/, final_loop/ny/. Work folders: runs/results/_replay_*, runs/work/_replay_*.
+final_figures/, final_sim/, final_sim_<2026 drifter>/, final_loop/<N|D|S|V>/. Work folders: runs/results/_replay_*, runs/work/_replay_*.
 """
 import argparse
 import hashlib
@@ -62,8 +63,6 @@ NY_CASES = REPO / "runs" / "cases_loop_ny"
 NY_RUNS = ["loopny_rep1", "loopny_rep2"]
 NY_DATA = {"clean": REPO / "data" / "hfr6_ny.nc", "model": REPO / "data" / "espc_ny.nc",
            "drifters": REPO / "data" / "drifters" / "drifter_7810651_2026.csv"}
-NY_LOOP_ARGS = ["--clean", NY_DATA["clean"], "--model", NY_DATA["model"], "--drifters", NY_DATA["drifters"],
-                "--drifter-id", "7810651", "--track", "2026-09-23 00:00", "2026-12-02 00:00"]
 SIM_NY = OUT / "final_sim_ny"
 NY_FAULTS = {"N1": "clean", "N2": "x100 in periods 2-3", "N3": "x1.25 from period 2", "N4": "+2 h shift from period 2",
              "N5": "-2 h shift from period 2", "N6": "swap from period 2", "N7": "outage in periods 1-2",
@@ -245,60 +244,96 @@ def sim_section():
     return L
 
 
-def ny_stage(demo, seeds, sim_seeds):
-    """Second drifter (New York 2026): rerun and check everything that can be rerun without Claude."""
-    missing = [str(f.relative_to(REPO)) for f in NY_DATA.values() if not f.exists()]
+def drifter_cfg(name, letter, gen, cases, results, base, rules, runs, data, did, track, region, sim, loop_work):
+    return dict(name=name, letter=letter, gen=gen, cases=cases, results=results, base=base, rules=rules, runs=runs,
+                data=data, id=did, track=track, region=region, sim=sim, loop_work=loop_work)
+
+
+DRIFTERS_2026 = [drifter_cfg("New York", "N", ["src/make_loop_cases_ny.py"], NY_CASES, NY, "baseline_loop_ny",
+                             "loop_rules_ny", NY_RUNS, NY_DATA, 7810651, ("2026-09-23 00:00", "2026-12-02 00:00"),
+                             "ny2026", SIM_NY, REPO / "runs" / "work" / "ny" / "loop")]
+for _name, _reg, _l, _runs, _id, _track, _key in (
+        ("Delmarva", "delmarva", "D", ["loopde_rep1", "loopde_rep2"], 7810640, ("2026-09-02 00:00", "2026-09-24 00:00"),
+         "delmarva2026"),
+        ("Mendocino, September", "mendo_sep", "S", ["loopms_rep1", "loopms_rep2"], 7810648,
+         ("2026-09-08 00:00", "2026-09-23 00:00"), "mendosep2026"),
+        ("Mendocino, November", "mendo_nov", "V", ["loopmn_rep1", "loopmn_rep2"], 7810647,
+         ("2026-11-15 00:00", "2026-12-02 00:00"), "mendonov2026")):
+    DRIFTERS_2026.append(drifter_cfg(
+        _name, _l, ["src/make_loop_cases_extra.py", "--region", _reg], REPO / "runs" / f"cases_loop_{_reg}",
+        REPO / "runs" / "results" / "extra" / _reg, "baseline_loop", "loop_rules", _runs,
+        {"clean": REPO / "data" / f"hfr6_{_reg}.nc", "model": REPO / "data" / f"espc_{_reg}.nc",
+         "drifters": REPO / "data" / "drifters" / f"drifter_{_id}_2026.csv"}, _id, _track, _key,
+        OUT / f"final_sim_{_reg}", REPO / "runs" / "work" / "extra" / _reg / "loop"))
+# The OSMC feed has no positions 2026-09-10 22:00..09-11 00:00 (every buoy): D3's search cannot be scored.
+DRIFTERS_2026[1]["scenarios"] = ["D1", "D2", "D4", "D5", "D6", "D7", "D8"]
+
+
+def loop_args(d):
+    return ["--clean", d["data"]["clean"], "--model", d["data"]["model"], "--drifters", d["data"]["drifters"],
+            "--drifter-id", str(d["id"]), "--track", *d["track"],
+            *(["--scenarios", *d["scenarios"]] if d.get("scenarios") else [])]
+
+
+def drifter_stage(demo, d, seeds, sim_seeds):
+    """A 2026 drifter (New York, Delmarva, Mendocino): rerun and check everything that can be rerun without Claude."""
+    L, res, cases = d["letter"], d["results"], d["cases"]
+    missing = [str(f.relative_to(REPO)) for f in d["data"].values() if not f.exists()]
     if missing:
         demo.say(f"  skipped: {', '.join(missing)} not found (docs/data_sources.md); the report uses the committed "
-                 "New York results")
+                 f"{d['name']} results")
         return False
-    tmp = Path(tempfile.mkdtemp(prefix="sar_ny_"))
+    if not (res / "loop_all_seeds30" / "periods.csv").exists():
+        demo.say(f"  skipped: {d['name']} has no committed 30-seed loop yet")
+        return False
+    tmp = Path(tempfile.mkdtemp(prefix="sar_2026_"))
     try:
-        demo.run(REPO / "src" / "make_loop_cases_ny.py", "--out", tmp / "ny", label="loop deliveries N")
-        ids = sorted(p.name for p in (tmp / "ny").iterdir() if p.is_dir())
-        if not any((NY_CASES / c / "radar.nc").exists() for c in ids):
-            shutil.copytree(tmp / "ny", NY_CASES, dirs_exist_ok=True)
-            demo.say(f"  New York deliveries were missing; written to {NY_CASES.relative_to(REPO)}")
+        demo.run(REPO / d["gen"][0], *d["gen"][1:], "--out", tmp / "c", label=f"loop deliveries {L}")
+        ids = sorted(p.name for p in (tmp / "c").iterdir() if p.is_dir())
+        if not any((cases / c / "radar.nc").exists() for c in ids):
+            shutil.copytree(tmp / "c", cases, dirs_exist_ok=True)
+            demo.say(f"  {d['name']} deliveries were missing; written to {cases.relative_to(REPO)}")
         else:
-            n = sum(rd.drift.forcing_hash(tmp / "ny" / c / f, None) == rd.drift.forcing_hash(NY_CASES / c / f, None)
+            n = sum(rd.drift.forcing_hash(tmp / "c" / c / f, None) == rd.drift.forcing_hash(cases / c / f, None)
                     for c in ids for f in ("radar.nc", "model.nc"))
-            demo.check("regenerated loop deliveries N equal runs/cases_loop_ny", n == 2 * len(ids),
+            demo.check(f"regenerated loop deliveries {L} equal {cases.relative_to(REPO)}", n == 2 * len(ids),
                        f"{n}/{2 * len(ids)} radar and model files identical in value")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    ids = sorted(p.name for p in NY_CASES.iterdir() if p.is_dir())
-    bl = rerun(demo, "baseline_loop_ny", "src/baseline.py", NY_CASES, NY / "baseline_loop_ny", ["--cases", *ids])
-    lr = rerun(demo, "loop_rules_ny", "src/loop_rules_v2.py", NY_CASES, NY / "loop_rules_ny")
-    for r in NY_RUNS:
-        replay_repairs(demo, r, NY_CASES)
-    n_same, n, _ = rd.same_decisions(*[decisions(REPO / "runs/results/agent" / r) for r in NY_RUNS])
-    demo.say(f"  agent repeat agreement {NY_RUNS[0]} vs {NY_RUNS[1]}: {n_same}/{n} identical decisions")
-    out = LOOP / "ny"
-    demo.run(REPO / "src" / "sar_loop_v2.py", "--cases-dir", NY_CASES, *NY_LOOP_ARGS, "--baseline", bl[0],
-             "--baseline-work", bl[1], "--decisions", f"loop_rules_ny={lr[0].relative_to(REPO)}:{lr[1].relative_to(REPO)}",
-             *[x for r in NY_RUNS for x in ("--decisions", f"agent_{r}=runs/results/agent/{r}:runs/work/agent/{r}")],
-             "--work", REPO / "runs" / "work" / "ny" / "loop", "--seeds", seeds, "--refs", "perfect", "agent_loopny_rep1",
-             "--out", out, label="loop N")
+    ids = sorted(p.name for p in cases.iterdir() if p.is_dir())
+    bl = rerun(demo, f"{d['base']}_{L}", "src/baseline.py", cases, res / d["base"], ["--cases", *ids])
+    lr = rerun(demo, f"{d['rules']}_{L}", "src/loop_rules_v2.py", cases, res / d["rules"])
+    for r in d["runs"]:
+        replay_repairs(demo, r, cases)
+    n_same, n, _ = rd.same_decisions(*[decisions(REPO / "runs/results/agent" / r) for r in d["runs"]])
+    demo.say(f"  agent repeat agreement {d['runs'][0]} vs {d['runs'][1]}: {n_same}/{n} identical decisions")
+    out = LOOP / L
+    demo.run(REPO / "src" / "sar_loop_v2.py", "--cases-dir", cases, *loop_args(d), "--baseline", bl[0],
+             "--baseline-work", bl[1], "--decisions", f"{d['rules']}={lr[0].relative_to(REPO)}:{lr[1].relative_to(REPO)}",
+             *[x for r in d["runs"] for x in ("--decisions", f"agent_{r}=runs/results/agent/{r}:runs/work/agent/{r}")],
+             "--work", d["loop_work"], "--seeds", seeds, "--refs", "perfect", f"agent_{d['runs'][0]}",
+             "--out", out, label=f"loop {L}")
     cols = ["scenario", "policy", "period", "seed", "choice", "silent_error", "pod_truth", "p_found_cum"]
+    committed = res / "loop_all_seeds30"
     new = pd.read_csv(out / "periods.csv")[cols].sort_values(cols[:4]).reset_index(drop=True)
-    old = pd.read_csv(NY / "loop_all_seeds30" / "periods.csv")[cols]
+    old = pd.read_csv(committed / "periods.csv")[cols]
     old = old[old["seed"] < seeds].sort_values(cols[:4]).reset_index(drop=True)
     ok = len(new) == len(old) and (new[cols[:6]].astype(str) == old[cols[:6]].astype(str)).all().all() and \
         ((new["p_found_cum"] - old["p_found_cum"]).abs().max() < 1e-9)
-    demo.check(f"loop N reproduces runs/results/ny/loop_all_seeds30 for seeds 0-{seeds - 1}", ok,
+    demo.check(f"loop {L} reproduces {committed.relative_to(REPO)} for seeds 0-{seeds - 1}", ok,
                f"{len(new)} rows compared")
     if sim_seeds:
-        demo.run(REPO / "src" / "final_sim_viz.py", "--region", "ny2026", "--seeds", sim_seeds, "--out", SIM_NY,
-                 "--work", REPO / "runs" / "work" / "ny" / "loop", "--rules", f"N={lr[0]}:{lr[1]}",
-                 label="simulation N")
-        sim = pd.read_csv(SIM_NY / "sim_runs.csv")
-        sim = sim[sim["planner"] == "greedy"].assign(policy=lambda d: d["forcing"].map(
-            {"no_qc": "no_qc", "rules": "loop_rules_ny", "agent": "agent_loopny_rep1", "perfect": "perfect"}))
-        old = pd.read_csv(NY / "loop_all_seeds30" / "periods.csv")
+        shutil.rmtree(d["sim"], ignore_errors=True)
+        demo.run(REPO / "src" / "final_sim_viz.py", "--region", d["region"], "--seeds", sim_seeds, "--out", d["sim"],
+                 "--work", d["loop_work"], "--rules", f"{L}={lr[0]}:{lr[1]}", label=f"simulation {L}")
+        sim = pd.read_csv(d["sim"] / "sim_runs.csv")
+        sim = sim[sim["planner"] == "greedy"].assign(policy=lambda x: x["forcing"].map(
+            {"no_qc": "no_qc", "rules": d["rules"], "agent": f"agent_{d['runs'][0]}", "perfect": "perfect"}))
+        old = pd.read_csv(committed / "periods.csv")
         key = ["scenario", "policy", "period", "seed"]
         m = sim.merge(old[old["seed"] < sim_seeds], on=key, suffixes=("", "_old"))
         ok = len(m) == len(sim) > 0 and (m["p_found_cum"] - m["p_found_cum_old"]).abs().max() < 1e-9
-        demo.check("New York simulation's highest-odds runs equal runs/results/ny/loop_all_seeds30", ok,
+        demo.check(f"{d['name']} simulation's highest-odds runs equal {committed.relative_to(REPO)}", ok,
                    f"{len(m)}/{len(sim)} rows matched")
     return True
 
@@ -602,9 +637,9 @@ def main(argv=None):
             (m["choice"].astype(str) == m["choice_old"].astype(str)).all()
         demo.check("simulation's highest-odds runs equal runs/results/v2/loop_all_seeds30", ok,
                    f"{len(m)}/{len(sim)} rows matched")
-    demo.say("\n=== 7. Second drifter: New York 2026 ===")
-    shutil.rmtree(SIM_NY, ignore_errors=True)
-    ny_stage(demo, a.seeds, a.sim_seeds)
+    for k, d in enumerate(DRIFTERS_2026, 7):
+        demo.say(f"\n=== {k}. A 2026 drifter: {d['name']} ===")
+        drifter_stage(demo, d, a.seeds, a.sim_seeds)
     report(demo, commit, a.seeds, all_dir)
     failed = [c for c in demo.checks if not c[1]]
     demo.say(f"\nwrote demo_results/final_demo.md; checks {len(demo.checks) - len(failed)}/{len(demo.checks)} pass")

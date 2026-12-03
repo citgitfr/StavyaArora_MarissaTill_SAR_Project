@@ -1,0 +1,95 @@
+blend: {"out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/extra_delmarva/blend_clean_hard_switch.nc", "spec": {"method": "hard_switch", "taper_km": null, "radar_weight": null, "gap_fill_hours": 0, "trust_min_coverage": null, "trust_max_rms": null}, "check": "not run (r
+70 windows of 24 h every 6 h
+  window 1/70 2026-09-03 00:00:00
+  window 2/70 2026-09-04 18:00:00
+  window 3/70 2026-09-05 00:00:00
+  window 4/70 2026-09-05 06:00:00
+  window 5/70 2026-09-05 12:00:00
+  window 6/70 2026-09-05 18:00:00
+  window 7/70 2026-09-06 00:00:00
+  window 8/70 2026-09-06 06:00:00
+  window 9/70 2026-09-06 12:00:00
+  window 10/70 2026-09-06 18:00:00
+  window 11/70 2026-09-07 00:00:00
+  window 12/70 2026-09-07 06:00:00
+  window 13/70 2026-09-07 12:00:00
+  window 14/70 2026-09-07 18:00:00
+  window 15/70 2026-09-08 00:00:00
+  window 16/70 2026-09-08 06:00:00
+  window 17/70 2026-09-08 12:00:00
+  window 18/70 2026-09-08 18:00:00
+  window 19/70 2026-09-09 00:00:00
+  window 20/70 2026-09-09 06:00:00
+  window 21/70 2026-09-09 12:00:00
+  window 22/70 2026-09-09 18:00:00
+  window 23/70 2026-09-11 06:00:00
+  window 24/70 2026-09-11 12:00:00
+  window 25/70 2026-09-11 18:00:00
+  window 26/70 2026-09-12 00:00:00
+  window 27/70 2026-09-12 06:00:00
+  window 28/70 2026-09-12 12:00:00
+  window 29/70 2026-09-12 18:00:00
+  window 30/70 2026-09-13 00:00:00
+  window 31/70 2026-09-13 06:00:00
+  window 32/70 2026-09-13 12:00:00
+  window 33/70 2026-09-13 18:00:00
+  window 34/70 2026-09-14 00:00:00
+  window 35/70 2026-09-14 06:00:00
+  window 36/70 2026-09-14 12:00:00
+  window 37/70 2026-09-14 18:00:00
+  window 38/70 2026-09-15 00:00:00
+  window 39/70 2026-09-15 06:00:00
+  window 40/70 2026-09-15 12:00:00
+  window 41/70 2026-09-15 18:00:00
+  window 42/70 2026-09-16 00:00:00
+  window 43/70 2026-09-16 06:00:00
+  window 44/70 2026-09-16 12:00:00
+  window 45/70 2026-09-16 18:00:00
+  window 46/70 2026-09-17 00:00:00
+  window 47/70 2026-09-17 06:00:00
+  window 48/70 2026-09-17 12:00:00
+  window 49/70 2026-09-17 18:00:00
+  window 50/70 2026-09-18 00:00:00
+  window 51/70 2026-09-18 06:00:00
+  window 52/70 2026-09-18 12:00:00
+  window 53/70 2026-09-18 18:00:00
+  window 54/70 2026-09-19 00:00:00
+  window 55/70 2026-09-19 06:00:00
+  window 56/70 2026-09-19 12:00:00
+  window 57/70 2026-09-19 18:00:00
+  window 58/70 2026-09-20 00:00:00
+  window 59/70 2026-09-20 06:00:00
+  window 60/70 2026-09-20 12:00:00
+  window 61/70 2026-09-20 18:00:00
+  window 62/70 2026-09-21 00:00:00
+  window 63/70 2026-09-21 06:00:00
+  window 64/70 2026-09-21 12:00:00
+  window 65/70 2026-09-21 18:00:00
+  window 66/70 2026-09-22 00:00:00
+  window 67/70 2026-09-22 06:00:00
+  window 68/70 2026-09-22 12:00:00
+  window 69/70 2026-09-22 18:00:00
+  window 70/70 2026-09-23 00:00:00
+
+== all
+                     windows  mean_sep_km_24h  median_sep_km_24h  mean_sep_km_12h  mean_skill
+forcing     windage                                                                          
+model_only  0.00          70            10.85              10.67             6.12        0.42
+            0.01          70            12.14              11.02             6.92        0.39
+            0.03          70            17.22              16.42             9.87        0.23
+no_motion   0.00          70            13.99              11.67             7.01        0.33
+radar_blend 0.00          70             7.77               7.37             4.38        0.55
+            0.01          70             9.17               7.87             5.12        0.50
+            0.03          70            15.36              16.10             8.54        0.27
+
+== radar_stretch
+                     windows  mean_sep_km_24h  median_sep_km_24h  mean_sep_km_12h  mean_skill
+forcing     windage                                                                          
+model_only  0.00          68            10.97              10.83             6.13        0.41
+            0.01          68            12.09              10.87             6.82        0.39
+            0.03          68            17.16              16.42             9.60        0.24
+no_motion   0.00          68            13.34              11.03             6.80        0.34
+radar_blend 0.00          68             7.78               7.37             4.34        0.55
+            0.01          68             9.03               7.78             4.97        0.50
+            0.03          68            15.22              15.96             8.23        0.28
+wrote /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/results/extra/forecast_delmarva

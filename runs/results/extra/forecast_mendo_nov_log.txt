@@ -1,0 +1,60 @@
+blend: {"out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/extra_mendo_nov/blend_clean_hard_switch.nc", "spec": {"method": "hard_switch", "taper_km": null, "radar_weight": null, "gap_fill_hours": 0, "trust_min_coverage": null, "trust_max_rms": null}, "check": "not run (
+35 windows of 24 h every 6 h
+  window 1/35 2026-11-19 00:00:00
+  window 2/35 2026-11-19 06:00:00
+  window 3/35 2026-11-19 12:00:00
+  window 4/35 2026-11-19 18:00:00
+  window 5/35 2026-11-20 00:00:00
+  window 6/35 2026-11-20 06:00:00
+  window 7/35 2026-11-20 12:00:00
+  window 8/35 2026-11-20 18:00:00
+  window 9/35 2026-11-21 00:00:00
+  window 10/35 2026-11-21 06:00:00
+  window 11/35 2026-11-21 12:00:00
+  window 12/35 2026-11-21 18:00:00
+  window 13/35 2026-11-22 00:00:00
+  window 14/35 2026-11-22 06:00:00
+  window 15/35 2026-11-22 12:00:00
+  window 16/35 2026-11-22 18:00:00
+  window 17/35 2026-11-23 00:00:00
+  window 18/35 2026-11-23 06:00:00
+  window 19/35 2026-11-23 12:00:00
+  window 20/35 2026-11-23 18:00:00
+  window 21/35 2026-11-24 00:00:00
+  window 22/35 2026-11-24 06:00:00
+  window 23/35 2026-11-24 12:00:00
+  window 24/35 2026-11-24 18:00:00
+  window 25/35 2026-11-25 00:00:00
+  window 26/35 2026-11-25 06:00:00
+  window 27/35 2026-11-25 12:00:00
+  window 28/35 2026-11-25 18:00:00
+  window 29/35 2026-11-26 00:00:00
+  window 30/35 2026-11-26 06:00:00
+  window 31/35 2026-11-26 12:00:00
+  window 32/35 2026-11-26 18:00:00
+  window 33/35 2026-11-27 00:00:00
+  window 34/35 2026-11-27 06:00:00
+  window 35/35 2026-11-27 12:00:00
+
+== all
+                     windows  mean_sep_km_24h  median_sep_km_24h  mean_sep_km_12h  mean_skill
+forcing     windage                                                                          
+model_only  0.00          35            13.98              15.29             7.77        0.37
+            0.01          35            14.71              15.63             8.28        0.28
+            0.03          35            19.51              19.31            11.16        0.16
+no_motion   0.00          35            13.23               9.49             7.35        0.27
+radar_blend 0.00          35            13.55              13.62             7.50        0.22
+            0.01          35            15.68              16.19             8.65        0.20
+            0.03          35            23.06              20.94            12.26        0.12
+
+== radar_stretch
+                     windows  mean_sep_km_24h  median_sep_km_24h  mean_sep_km_12h  mean_skill
+forcing     windage                                                                          
+model_only  0.00          31            13.68               9.61             7.38        0.36
+            0.01          31            14.68              15.63             8.07        0.26
+            0.03          31            19.69              19.31            11.16        0.13
+no_motion   0.00          31            10.81               8.92             6.03        0.30
+radar_blend 0.00          31            13.13              13.54             7.04        0.19
+            0.01          31            15.72              16.19             8.45        0.16
+            0.03          31            23.70              20.94            12.40        0.09
+wrote /Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/results/extra/forecast_mendo_nov

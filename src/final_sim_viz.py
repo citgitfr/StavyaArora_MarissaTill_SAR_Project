@@ -67,7 +67,21 @@ REGIONS = {
                "clean": REPO / "data" / "hfr6_ny.nc", "model": REPO / "data" / "espc_ny.nc",
                "drifters": REPO / "data" / "drifters" / "drifter_7810651_2026.csv", "id": 7810651,
                "track": ("2026-09-23 00:00", "2026-12-02 00:00"), "root": "ny", "showcase": ["N2", "N5", "N3"]}}
-FAULTS = {"N1": "clean", "N2": "radar 100x too fast in periods 2-3", "N3": "radar 25% too fast from period 2",
+for _key, _reg, _p, _run, _id, _track, _show in (    # three more 2026 drifters (src/make_loop_cases_extra.py)
+        ("delmarva2026", "delmarva", "D", "loopde_rep1", 7810640, ("2026-09-02 00:00", "2026-09-24 00:00"), ["D1", "D2", "D3"]),
+        ("mendosep2026", "mendo_sep", "S", "loopms_rep1", 7810648, ("2026-09-08 00:00", "2026-09-23 00:00"), ["S1", "S2", "S3"]),
+        ("mendonov2026", "mendo_nov", "V", "loopmn_rep1", 7810647, ("2026-11-15 00:00", "2026-12-02 00:00"), ["V1", "V2", "V3"])):
+    REGIONS[_key] = {"sets": {_p: {"cases": REPO / "runs" / f"cases_loop_{_reg}", "rules": "loop_rules",
+                                   "agent": _run}},
+                     "clean": REPO / "data" / f"hfr6_{_reg}.nc", "model": REPO / "data" / f"espc_{_reg}.nc",
+                     "drifters": REPO / "data" / "drifters" / f"drifter_{_id}_2026.csv", "id": _id, "track": _track,
+                     "root": f"extra/{_reg}", "showcase": _show}
+# The OSMC feed has no positions 2026-09-10 22:00..09-11 00:00 (every buoy): D3's 24 h search cannot be scored.
+REGIONS["delmarva2026"]["scenarios"] = ["D1", "D2", "D4", "D5", "D6", "D7", "D8"]
+_EXTRA = ["radar 25% too fast from period 2", "radar shifted -2 h from period 2", "100x + 3 h shift from period 3",
+          "u and v swapped from period 2", "radar shifted +2 h from period 2", "radar 100x too fast in periods 2-3",
+          "radar outage in periods 1-2", "clean"]
+FAULTS = {**{f"{p}{i}": f for p in "DSV" for i, f in enumerate(_EXTRA, 1)}, "N1": "clean", "N2": "radar 100x too fast in periods 2-3", "N3": "radar 25% too fast from period 2",
           "N4": "radar shifted +2 h from period 2", "N5": "radar shifted -2 h from period 2",
           "N6": "u and v swapped from period 2", "N7": "radar outage in periods 1-2",
           "N8": "100x + 3 h shift from period 3", "L1": "clean", "L2": "radar 100x too fast in periods 2-3", "L3": "radar 25% too fast from period 3",
@@ -300,7 +314,7 @@ def main(argv=None):
         res, _, work = dirs.partition(":")
         sets[k]["rules_dirs"] = (Path(res), Path(work))
     scen = scenarios(sets)
-    todo = a.scenarios or sorted(scen, key=lambda s: (s[0], int(s[1:])))
+    todo = a.scenarios or reg.get("scenarios") or sorted(scen, key=lambda s: (s[0], int(s[1:])))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     track = de.drifter_track(reg["drifters"], reg["id"], pd.Timestamp(reg["track"][0]), pd.Timestamp(reg["track"][1]))
