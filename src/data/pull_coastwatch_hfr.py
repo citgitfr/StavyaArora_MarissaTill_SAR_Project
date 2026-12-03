@@ -8,7 +8,8 @@ CoastWatch keeps only the last ~3 months.
   python src/data/pull_coastwatch_hfr.py --start ... --end ... --box ... --out data/hfr_<date>.nc   # full detail
 
 --every N keeps every Nth hour; --step N every Nth grid point (coverage checks only). Requests: the dataset
-description, the first and last latitude (to get the axis order), then one file. Logged to data/survey/requests.log.
+description, the first and last latitude (to get the axis order), the first and last time (the asked dates are
+clipped to them), then one file. A refused request prints the server's reason. Logged to data/survey/requests.log.
 Never overwrites --out.
 """
 import argparse
@@ -39,6 +40,8 @@ def get(url, dry):
     except requests.RequestException as e:
         r, msg = None, f"FAILED {type(e).__name__}"
     print(f"{msg:>28}  {url[:140]}")
+    if r is not None and r.status_code != 200:
+        print("server said:", r.text[:500])                         # ERDDAP explains a 404 in the body
     LOG.parent.mkdir(parents=True, exist_ok=True)
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M:%SZ}\t{msg}\t{url}\n")
@@ -48,6 +51,15 @@ def get(url, dry):
 def csv(url, dry):
     r = get(url, dry)
     return None if r is None else pd.read_csv(io.StringIO(r.text), skiprows=[1])
+
+
+def clip(start, end, first, last):
+    """Clip the asked window to the dataset's first and last time (ISO strings); stop if they do not overlap."""
+    ts, te, tf, tl = (pd.Timestamp(x) for x in (start, end, first, last))
+    if te < tf or ts > tl:
+        sys.exit(f"asked {start}..{end}, but the dataset has only {first}..{last}")
+    iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+    return iso(max(ts, tf)), iso(min(te, tl))
 
 
 def main(argv=None):
@@ -86,9 +98,15 @@ def main(argv=None):
     first = csv(f"{SERVER}/griddap/{a.dataset}.csv?{latn}[0]", a.dry_run)
     last = csv(f"{SERVER}/griddap/{a.dataset}.csv?{latn}[last]", a.dry_run)
     descending = (first is not None and last is not None and float(first.iloc[0, 0]) > float(last.iloc[0, 0]))
+    start, end = a.start, a.end
+    t_first = csv(f"{SERVER}/griddap/{a.dataset}.csv?time[0]", a.dry_run)    # the window rolls: clip to what exists
+    t_last = csv(f"{SERVER}/griddap/{a.dataset}.csv?time[last]", a.dry_run)
+    if t_first is not None and t_last is not None:
+        start, end = clip(a.start, a.end, str(t_first.iloc[0, 0]), str(t_last.iloc[0, 0]))
+        print(f"dataset times {t_first.iloc[0, 0]} .. {t_last.iloc[0, 0]}; asking {start} .. {end}")
     lat0, lat1, lon0, lon1 = a.box
     lat = f"[({lat1}):{a.step}:({lat0})]" if descending else f"[({lat0}):{a.step}:({lat1})]"
-    sub = {"time": f"[({a.start}):{a.every}:({a.end})]", latn: lat, lonn: f"[({lon0}):{a.step}:({lon1})]"}
+    sub = {"time": f"[({start}):{a.every}:({end})]", latn: lat, lonn: f"[({lon0}):{a.step}:({lon1})]"}
     idx = "".join(sub.get(d, "[0]") for d in dims)                 # any other dimension (e.g. depth): first level
     r = get(f"{SERVER}/griddap/{a.dataset}.nc?{pick['u']}{idx},{pick['v']}{idx}", a.dry_run)
     if a.dry_run:
@@ -110,7 +128,7 @@ def main(argv=None):
             sys.exit(f"{k} units are {units!r}, not m/s; stopping rather than guessing")
         ds[k].attrs.update(standard_name=STD[k], units="m s-1")
     ds.attrs.update(source="surface ocean velocity field from hf-radar", erddap_dataset=a.dataset,
-                    erddap_server=SERVER, subset=f"{a.start}..{a.end}, box {a.box}, every {a.every} h, step {a.step}")
+                    erddap_server=SERVER, subset=f"{start}..{end}, box {a.box}, every {a.every} h, step {a.step}")
     out.parent.mkdir(parents=True, exist_ok=True)
     ds.to_netcdf(out)
     print(f"{dict(ds.sizes)} -> {out}")
