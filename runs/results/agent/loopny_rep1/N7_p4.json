@@ -1,0 +1,25 @@
+{
+  "case_id": "N7_p4",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": true,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 0.9458",
+    "check.correlation_sign.corr_u = 0.6868",
+    "check.correlation_sign.corr_v = 0.6619",
+    "check.correlation_sign.corr_swapped = 0.06325",
+    "check.lag.best_lag_hours = -1",
+    "check.coverage.good_hours_fraction = 0.9861",
+    "history.period3.same = true",
+    "history.period3.rms_diff = 0.0",
+    "history.period1.radar_used = false",
+    "history.period1.new_valid_fraction = 0.3625",
+    "history.period2.radar_used = false",
+    "history.period2.new_valid_fraction = 0.3426",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes check with no repair, so the choice is fused. History shows the radar now is identical to the clean fused radar used in period 3, and periods 1 and 2 used no radar while the radar now covers part of their hours. Reforecast is set true per the loop-judge rule; note that period 3 already requested a reforecast with radar identical over its own hours, so this one may add little."
+}

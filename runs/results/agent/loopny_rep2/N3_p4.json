@@ -1,0 +1,25 @@
+{
+  "case_id": "N3_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check(N3_p4 radar).result = pass",
+    "check(N3_p4 radar).speed_ratio.speed_ratio_median = 1.328",
+    "check(N3_p4 radar).correlation_sign.corr_u = 0.527",
+    "check(N3_p4 radar).correlation_sign.corr_v = 0.5629",
+    "check(N3_p4 radar).lag.best_lag_hours = -1",
+    "history.periods[1].choice = fused",
+    "history.periods[1].same = false",
+    "history.periods[1].speed_ratio = 1.25",
+    "history.periods[1].rms_diff = 0.05504",
+    "history.same_rms_m_s = 0.001",
+    "check(N3_p1 radar vs N3_p1 model).result = pass",
+    "check(N3_p1 radar vs N3_p1 model).speed_ratio.speed_ratio_median = 1.078",
+    "history.periods[2].new_valid_fraction = 0.5",
+    "history.periods[3].new_valid_fraction = 0.5104"
+  ],
+  "reason": "The model passes check_model and the new radar passes check, but over period 1's hours it is 1.25 times as fast as the clean radar used then (same = false), and no shift_time was applied. Both radars pass check on their own (speed_ratio_median 1.328 now vs 1.078 then), so the tool numbers cannot settle whether the feed changed or the earlier radar was wrong, and the repair menu does not apply to radar that passes. A person should decide; no re-forecast, because no radar is being used now."
+}

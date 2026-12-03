@@ -1,0 +1,27 @@
+{
+  "case_id": "N6_p2",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (correlation_sign, lag)",
+    "check.correlation_sign.corr_u = 0.004482",
+    "check.correlation_sign.corr_v = 0.08258",
+    "check.correlation_sign.corr_swapped = 0.5787",
+    "check.lag.best_lag_hours = -3",
+    "compare.flags = [swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "repair.action = swap_components, repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).correlation_sign.corr_u = 0.5357",
+    "check(repaired).correlation_sign.corr_v = 0.6218",
+    "check(repaired).correlation_sign.corr_swapped = 0.04353",
+    "check(repaired).lag.best_lag_hours = 0",
+    "history.periods[1].rms_diff = 0.0",
+    "history.periods[1].speed_ratio = 1.0",
+    "history.periods[1].same = true",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passed check_model, but the delivered radar failed check with corr_swapped = 0.5787 far above corr_u and corr_v, so u and v were swapped. After one swap_components repair check passes (lag 0), and history shows the repaired radar is identical to the clean fused radar of period 1, which verifies the repair. Period 1 already used the same radar, so no re-forecast is needed."
+}

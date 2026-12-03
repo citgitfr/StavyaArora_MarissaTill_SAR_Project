@@ -1,0 +1,23 @@
+{
+  "case_id": "N3_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass (runs/cases/N3_p2/radar.nc)",
+    "check.tests.speed_ratio.speed_ratio_median = 1.354",
+    "check.tests.correlation_sign.corr_u = 0.457",
+    "check.tests.correlation_sign.corr_v = 0.5706",
+    "check.tests.lag.best_lag_hours = -1",
+    "history.periods[period 1].choice = fused",
+    "history.periods[period 1].same = false",
+    "history.periods[period 1].rms_diff = 0.05504",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "check(N3_p1 radar vs N3_p1 model).result = pass",
+    "check(N3_p1 radar vs N3_p1 model).tests.speed_ratio.speed_ratio_median = 1.078"
+  ],
+  "reason": "The new radar passes check, but over the period-1 hours it differs from the clean radar used then (same = false, speed_ratio new/earlier = 1.25) and no shift_time was applied. Both deliveries pass check (radar/model speed ratio 1.354 now vs 1.078 for period 1), so the tools cannot say whether the feed changed or the earlier radar was wrong, and no menu repair applies to a file that passes check. A person should decide; no re-forecast is requested because the radar now is not trusted over the earlier radar."
+}

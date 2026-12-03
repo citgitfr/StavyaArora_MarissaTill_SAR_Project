@@ -1,0 +1,10 @@
+{"case_id": "N5_p1",
+ "choice": "escalate",
+ "repair": null,
+ "criterion": "model_fails",
+ "reforecast": false,
+ "evidence": ["check_model.result = fail",
+              "check_model.tests.speed_bound.pass = false",
+              "check_model.tests.speed_bound.speed_max = 3.078",
+              "check_model.tests.speed_bound.max_m_s = 3.0"],
+ "reason": "check_model fails its speed_bound test (speed_max 3.078 against max_m_s 3.0), so per forcing-tools-v2 step 1 nothing automatic is safe and a person must decide. Radar was not checked or used, so no repair was made. This is period 1 with no history, so there is nothing to re-forecast."}

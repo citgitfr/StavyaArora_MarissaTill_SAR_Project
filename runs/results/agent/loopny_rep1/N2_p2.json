@@ -1,0 +1,30 @@
+{
+  "case_id": "N2_p2",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar)",
+    "check.tests.speed_bound.speed_max = 165.4",
+    "check.tests.speed_ratio.speed_ratio_median = 79.15",
+    "check.tests.correlation_sign.corr_u = 0.5912",
+    "check.tests.correlation_sign.corr_v = 0.656",
+    "check.tests.correlation_sign.corr_swapped = -0.0003228",
+    "check.tests.lag.best_lag_hours = -1 (pass)",
+    "qc.units_attr = m s-1",
+    "qc.speed_median = 18.25",
+    "repair.repairs_used = 1",
+    "check.result = pass (repaired file runs/work/agent/N2_p2/radar_repaired.nc)",
+    "check.tests.speed_ratio.speed_ratio_median = 0.7915 (repaired)",
+    "check.tests.speed_bound.speed_max = 1.654 (repaired)",
+    "history.periods[period 1].choice = fused",
+    "history.periods[period 1].rms_diff = 8.71e-09",
+    "history.periods[period 1].speed_ratio = 1.0",
+    "history.periods[period 1].same = true",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "The model passed check_model, and the delivered radar failed only speed_bound and speed_ratio (median ratio 79.15) while correlations and lag passed, which fits velocities about 100 times too large; one rescale by 0.01 made check pass. History shows the repaired radar is the same as the clean fused radar used in period 1, which verifies the repair. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

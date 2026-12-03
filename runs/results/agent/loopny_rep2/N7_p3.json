@@ -1,0 +1,22 @@
+{
+  "case_id": "N7_p3",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": true,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 0.949",
+    "check.correlation_sign.corr_u = 0.6804",
+    "check.correlation_sign.corr_v = 0.6954",
+    "check.correlation_sign.corr_swapped = 0.09297",
+    "check.lag.best_lag_hours = -1",
+    "check.coverage.good_hours_fraction = 0.9861",
+    "history.periods[period 1].radar_used = false, new_valid_fraction = 0.3625",
+    "history.periods[period 2].radar_used = false, new_valid_fraction = 0.3426",
+    "history.summary.periods_without_radar = 2",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes check with no repair, so the choice is fused. Periods 1 and 2 used no radar, and the new radar covers part of their hours (new_valid_fraction 0.3625 and 0.3426). Radar that passed check is trusted more than no radar, so the earlier periods should be re-forecast."
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "N7_p2",
+  "choice": "model_only",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.n_pairs = 0",
+    "check.tests.coverage.good_hours_fraction = 0.0",
+    "check.tests.coverage.hour_fraction_mean = 0.0",
+    "check.tests.speed_ratio.speed_ratio_median = null",
+    "check.tests.correlation_sign.corr_u = null",
+    "qc.valid_fraction = 0.0",
+    "qc.n_time = 72",
+    "qc.flags = [\"no_valid_data\"]"
+  ],
+  "reason": "The model passes check_model, but the delivered radar has no valid values at all (qc.valid_fraction = 0.0, flag no_valid_data), so check fails on coverage and every comparison test. No repair on the menu can create missing data, so the radar is dropped and the model is used alone. No radar is used now, so history was not run and there is nothing to re-forecast."
+}

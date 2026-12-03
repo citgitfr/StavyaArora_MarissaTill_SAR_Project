@@ -1,0 +1,18 @@
+{
+  "case_id": "N5_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.speed_bound.pass = false",
+    "check_model.tests.speed_bound.speed_max = 3.078",
+    "check_model.tests.speed_bound.max_m_s = 3.0",
+    "check_model.tests.units.pass = true",
+    "check_model.tests.fill_values.model_hits = 0",
+    "check_model.tests.time_axis.pass = true",
+    "check_model.tests.ocean_coverage.pass = true"
+  ],
+  "reason": "check_model fails its speed_bound test (speed_max 3.078 against max_m_s 3.0), and every other choice depends on the model, so a person has to decide. I did not use any radar this period, so there is nothing to re-forecast. Period 1 was also escalated with no radar file, so history was not run."
+}

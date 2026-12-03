@@ -1,0 +1,18 @@
+{
+  "case_id": "N8_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.speed_bound.pass = false",
+    "check_model.tests.speed_bound.speed_max = 3.048",
+    "check_model.tests.speed_bound.max_m_s = 3.0",
+    "check.result = fail",
+    "check.tests.speed_bound.speed_max = 167.5",
+    "check.tests.speed_ratio.speed_ratio_median = 72.64",
+    "check.tests.lag.best_lag_hours = 3"
+  ],
+  "reason": "check_model fails its speed_bound test (speed_max 3.048 above max_m_s 3.0), so every automatic choice that relies on the model is unsafe and the delivery goes to a person. The radar also fails check (speed_bound, speed_ratio, lag), but no repair was attempted because the rules stop at a model failure. No radar is used now, so there is nothing to re-forecast earlier periods with."
+}

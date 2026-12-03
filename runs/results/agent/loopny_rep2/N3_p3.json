@@ -1,0 +1,22 @@
+{
+  "case_id": "N3_p3",
+  "choice": "model_only",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.355",
+    "check.correlation_sign.corr_u = 0.4626",
+    "check.correlation_sign.corr_v = 0.5676",
+    "check.lag.best_lag_hours = -1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1, fused].speed_ratio = 1.25",
+    "history.periods[period 1, fused].rms_diff = 0.05504",
+    "history.periods[period 2, escalate].new_valid_fraction = 0.5",
+    "check (runs/cases/N3_p1 radar vs model).speed_ratio.speed_ratio_median = 1.078",
+    "check (runs/cases/N3_p1 radar vs model).result = pass"
+  ],
+  "reason": "The new radar passes check, but over period 1's hours it is not the same as the clean radar used then (speed_ratio new/earlier 1.25) and no time shift was made. Period 1's radar had a model speed ratio of 1.078, close to clean data (about 1.1), while the radar now has 1.355, so the change points to the new delivery being inflated rather than the earlier radar being wrong. No menu repair is called for by a passing check, so the radar is dropped and the model (check_model passed) is used, with no re-forecast."
+}

@@ -1,0 +1,17 @@
+{
+  "case_id": "N5_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.speed_bound.pass = false",
+    "check_model.tests.speed_bound.speed_max = 3.078",
+    "check_model.tests.speed_bound.max_m_s = 3.0",
+    "check.result = fail",
+    "check.tests.lag.pass = false",
+    "check.tests.lag.best_lag_hours = -2"
+  ],
+  "reason": "The model fails its own check (speed_max 3.078 above the 3.0 m/s bound), and every automatic choice relies on the model, so this goes to a person under forcing-tools-v2 step 1. No radar repair was attempted and no radar is used, so there is no re-forecast; the radar also fails the lag test (best_lag_hours -2), which the reviewer should note."
+}

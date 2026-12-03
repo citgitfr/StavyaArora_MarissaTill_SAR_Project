@@ -1,0 +1,19 @@
+{
+  "case_id": "N8_p1",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.speed_bound.pass = false",
+    "check_model.tests.speed_bound.speed_max = 3.048",
+    "check_model.tests.speed_bound.max_m_s = 3.0",
+    "check_model.tests.units.pass = true",
+    "check_model.tests.fill_values.pass = true",
+    "check_model.tests.time_axis.pass = true",
+    "check_model.tests.ocean_coverage.pass = true",
+    "check.result = pass (radar vs model; not used because the model check failed)"
+  ],
+  "reason": "check_model fails its speed_bound test (speed_max 3.048 above max_m_s 3.0), so every automatic choice that relies on the model is unsafe and forcing-tools-v2 step 1 requires escalation with criterion model_fails. The radar check passed, but the rules say to stop at a failed model check, and this is period 1 with no earlier periods, so there is nothing to re-forecast."
+}

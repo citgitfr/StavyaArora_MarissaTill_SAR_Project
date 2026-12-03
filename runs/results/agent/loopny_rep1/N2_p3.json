@@ -1,0 +1,27 @@
+{
+  "case_id": "N2_p3",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail",
+    "check.tests.speed_bound.speed_max = 165.4",
+    "check.tests.speed_ratio.speed_ratio_median = 78.48",
+    "check.tests.correlation_sign.corr_u = 0.592",
+    "check.tests.correlation_sign.corr_v = 0.6746",
+    "check.tests.lag.best_lag_hours = -1 (pass)",
+    "qc.speed_median = 18.79",
+    "qc.units_normalized = m s-1",
+    "repair.repairs_used = 1",
+    "check(repaired).result = pass",
+    "check(repaired).tests.speed_ratio.speed_ratio_median = 0.7848",
+    "check(repaired).tests.speed_bound.speed_max = 1.654",
+    "history.periods[1].same = true (period 1, fused, rms_diff = 8.71e-09)",
+    "history.periods[2].same = true (period 2, repair, rms_diff = 0.0)",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "The model passes check_model, and the radar failed only on speed (speed_ratio_median 78.48, speed_max 165.4) while correlation, lag and coverage passed, which fits values about 100 times too large (cm/s labelled as m s-1). One rescale by 0.01 makes check pass, and history shows the repaired radar is the same as the clean fused radar of period 1 and the radar used in period 2. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

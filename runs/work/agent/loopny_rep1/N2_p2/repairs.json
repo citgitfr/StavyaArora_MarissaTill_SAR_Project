@@ -1,0 +1,8 @@
+[
+  {
+    "action": "rescale",
+    "param": 0.01,
+    "file": "runs/cases/N2_p2/radar.nc",
+    "out": "/Users/marissatill/sar_eval/loopny_rep1/runs/work/agent/N2_p2/radar_repaired.nc"
+  }
+]

@@ -1,0 +1,18 @@
+{"case_id": "N3_p1",
+ "choice": "fused",
+ "repair": null,
+ "criterion": null,
+ "reforecast": false,
+ "evidence": [
+  "check_model.result = pass",
+  "check_model.tests.speed_bound.speed_max = 2.665",
+  "check.result = pass",
+  "check.n_pairs = 132691",
+  "check.tests.speed_ratio.speed_ratio_median = 1.078",
+  "check.tests.correlation_sign.corr_u = 0.455",
+  "check.tests.correlation_sign.corr_v = 0.5638",
+  "check.tests.correlation_sign.corr_swapped = 0.0887",
+  "check.tests.lag.best_lag_hours = -1",
+  "check.tests.coverage.good_hours_fraction = 0.9583"
+ ],
+ "reason": "The model passes check_model and the delivered radar passes every check test with no repair, so the forecast uses fused forcing. This is period 1 with no earlier periods in state.json, so history was not run and there is nothing to re-forecast."}

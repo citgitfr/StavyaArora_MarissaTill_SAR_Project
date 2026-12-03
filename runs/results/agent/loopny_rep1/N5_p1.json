@@ -1,0 +1,18 @@
+{
+  "case_id": "N5_p1",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.speed_bound.pass = false",
+    "check_model.tests.speed_bound.speed_max = 3.078",
+    "check_model.tests.speed_bound.max_m_s = 3.0",
+    "check_model.tests.units.pass = true",
+    "check_model.tests.fill_values.pass = true",
+    "check_model.tests.time_axis.pass = true",
+    "check_model.tests.ocean_coverage.pass = true"
+  ],
+  "reason": "check_model failed its speed_bound test (speed_max 3.078 above max_m_s 3.0), so the model cannot be relied on and every automatic choice depends on it. Per the forcing-tools-v2 rules the delivery goes to a person (model_fails) and the radar was not checked. This is period 1 with no earlier periods, so there is nothing to re-forecast."
+}

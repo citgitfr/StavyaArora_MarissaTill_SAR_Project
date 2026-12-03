@@ -1,0 +1,25 @@
+{
+  "case_id": "N3_p3",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.8},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check(radar.nc).result = pass",
+    "check(radar.nc).speed_ratio.speed_ratio_median = 1.355",
+    "check(N3_p1/radar.nc).speed_ratio.speed_ratio_median = 1.078",
+    "history(radar.nc).period1.speed_ratio = 1.25",
+    "history(radar.nc).period1.same = false",
+    "history(radar.nc).period1.rms_diff = 0.05504",
+    "history(radar.nc).period2.speed_ratio = 1.25",
+    "repair.action = rescale, repair.param = 0.8, repairs_used = 1",
+    "check(radar_rescaled.nc).result = pass",
+    "check(radar_rescaled.nc).speed_ratio.speed_ratio_median = 1.084",
+    "history(radar_rescaled.nc).period1.same = true",
+    "history(radar_rescaled.nc).period1.rms_diff = 5.357e-09",
+    "history(radar_rescaled.nc).period2.same = true",
+    "history(radar_rescaled.nc).summary.periods_differing = 0"
+  ],
+  "reason": "The new radar passed check, but history showed it ran at speed_ratio 1.25 against period 1's clean fused radar over the same hours with unchanged correlations, and its model speed ratio (1.355) sat above period 1's clean 1.078, pointing to a gain fault in this delivery rather than a feed change. Rescaling by 0.8 passes check (speed_ratio_median 1.084) and history now reports the radar identical to both earlier periods, which verifies the repair. No reforecast because, after repair, no earlier period differs from or lacks the radar used now."
+}

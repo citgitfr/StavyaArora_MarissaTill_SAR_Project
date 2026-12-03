@@ -1,0 +1,27 @@
+{
+  "case_id": "N6_p3",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar.nc)",
+    "check.correlation_sign.corr_u = 0.005245",
+    "check.correlation_sign.corr_v = 0.08224",
+    "check.correlation_sign.corr_swapped = 0.5754",
+    "check.lag.best_lag_hours = -3",
+    "compare.flags = [swapped_corr_exceeds_direct, best_lag_nonzero]",
+    "repair.action = swap_components, repairs_used = 1",
+    "check.result = pass (radar_swap.nc)",
+    "check.correlation_sign.corr_u = 0.5191",
+    "check.correlation_sign.corr_v = 0.6317",
+    "check.correlation_sign.corr_swapped = 0.04374",
+    "check.lag.best_lag_hours = 0",
+    "check.speed_ratio.speed_ratio_median = 0.9944",
+    "history.period1 (fused).same = true, rms_diff = 0.0",
+    "history.period2 (repair).same = true, rms_diff = 0.0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The delivered radar had u and v swapped (corr_swapped 0.5754 vs corr_u 0.005245); the apparent -3 h lag was a side effect and disappeared after one swap_components repair, and check then passed with best_lag_hours 0. History shows the repaired radar is identical to the clean fused radar of period 1 and to period 2's radar, which verifies the repair. No earlier period lacked radar or differs, so no re-forecast is needed."
+}

@@ -1,0 +1,24 @@
+{
+  "case_id": "N3_p2",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.8},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check(radar.nc).result = pass",
+    "check(radar.nc).speed_ratio.speed_ratio_median = 1.354",
+    "history(radar.nc).periods[1].same = false",
+    "history(radar.nc).periods[1].speed_ratio = 1.25",
+    "history(radar.nc).periods[1].rms_diff = 0.05504",
+    "compare(N3_p1 radar).speed_ratio_median = 1.078",
+    "compare(N3_p2 radar).corr_u = 0.457",
+    "compare(N3_p2 radar).corr_v = 0.5706",
+    "repair.repairs_used = 1",
+    "check(radar_rescaled.nc).result = pass",
+    "check(radar_rescaled.nc).speed_ratio.speed_ratio_median = 1.084",
+    "history(radar_rescaled.nc).periods[1].same = true",
+    "history(radar_rescaled.nc).periods[1].rms_diff = 5.357e-09"
+  ],
+  "reason": "The new delivery passes check, but over period 1's hours its speeds are 1.25 times those of period 1's clean radar (speed ratio to the model 1.354, compared with 1.078 for period 1), and its correlations and lag are unchanged, which points to a gain change in the new feed. Rescaling it by 0.8 still passes check, and history then finds it identical to period 1's radar, which verifies the repair. Period 1 already used this same radar, so no re-forecast is needed."
+}

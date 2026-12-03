@@ -1,0 +1,14 @@
+{
+  "case_id": "N8_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.speed_bound.pass = false",
+    "check_model.tests.speed_bound.speed_max = 3.048",
+    "check_model.tests.speed_bound.max_m_s = 3.0"
+  ],
+  "reason": "check_model fails its speed_bound test (speed_max 3.048 above max_m_s 3.0), so the model cannot be trusted and nothing automatic is safe. Following forcing-tools-v2 step 1, the radar was not checked or repaired and the case goes to a person. No radar is used, so there is no re-forecast."
+}

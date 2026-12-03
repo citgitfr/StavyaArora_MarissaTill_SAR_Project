@@ -1,0 +1,23 @@
+{
+  "case_id": "N3_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.328",
+    "check.correlation_sign.corr_u = 0.527",
+    "check.correlation_sign.corr_v = 0.5629",
+    "check.correlation_sign.corr_swapped = 0.08913",
+    "check.lag.best_lag_hours = -1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1, fused].rms_diff = 0.05504",
+    "history.periods[period 1, fused].speed_ratio = 1.25",
+    "history.periods[period 2, repair].speed_ratio = 1.25",
+    "history.periods[period 3, repair].speed_ratio = 1.25",
+    "history.summary.periods_differing = 3"
+  ],
+  "reason": "The new radar passes check, but over period 1's hours it differs from the clean radar used then (same = false, speed_ratio = 1.25) and no time shift was made, so either the feed changed or the earlier radar was wrong. The tool numbers do not settle which: check passes for the new delivery, so no menu repair is justified by check, yet it is uniformly 1.25 times every earlier period's radar. A person should decide whether the feed has gained a scale error (a 0.8 rescale would reconcile it) before radar is used again; the model passed check_model and is a safe fallback meanwhile."
+}
