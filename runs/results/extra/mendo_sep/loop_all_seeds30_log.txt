@@ -1,0 +1,163 @@
+  seed 0 S1 done
+  seed 0 S2 done
+  seed 0 S3 done
+  seed 0 S4 done
+  seed 1 S1 done
+  seed 1 S2 done
+  seed 1 S3 done
+  seed 1 S4 done
+  seed 2 S1 done
+  seed 2 S2 done
+  seed 2 S3 done
+  seed 2 S4 done
+  seed 3 S1 done
+  seed 3 S2 done
+  seed 3 S3 done
+  seed 3 S4 done
+  seed 4 S1 done
+  seed 4 S2 done
+  seed 4 S3 done
+  seed 4 S4 done
+  seed 5 S1 done
+  seed 5 S2 done
+  seed 5 S3 done
+  seed 5 S4 done
+  seed 6 S1 done
+  seed 6 S2 done
+  seed 6 S3 done
+  seed 6 S4 done
+  seed 7 S1 done
+  seed 7 S2 done
+  seed 7 S3 done
+  seed 7 S4 done
+  seed 8 S1 done
+  seed 8 S2 done
+  seed 8 S3 done
+  seed 8 S4 done
+  seed 9 S1 done
+  seed 9 S2 done
+  seed 9 S3 done
+  seed 9 S4 done
+  seed 10 S1 done
+  seed 10 S2 done
+  seed 10 S3 done
+  seed 10 S4 done
+  seed 11 S1 done
+  seed 11 S2 done
+  seed 11 S3 done
+  seed 11 S4 done
+  seed 12 S1 done
+  seed 12 S2 done
+  seed 12 S3 done
+  seed 12 S4 done
+  seed 13 S1 done
+  seed 13 S2 done
+  seed 13 S3 done
+  seed 13 S4 done
+  seed 14 S1 done
+  seed 14 S2 done
+  seed 14 S3 done
+  seed 14 S4 done
+  seed 15 S1 done
+  seed 15 S2 done
+  seed 15 S3 done
+  seed 15 S4 done
+  seed 16 S1 done
+  seed 16 S2 done
+  seed 16 S3 done
+  seed 16 S4 done
+  seed 17 S1 done
+  seed 17 S2 done
+  seed 17 S3 done
+  seed 17 S4 done
+  seed 18 S1 done
+  seed 18 S2 done
+  seed 18 S3 done
+  seed 18 S4 done
+  seed 19 S1 done
+  seed 19 S2 done
+  seed 19 S3 done
+  seed 19 S4 done
+  seed 20 S1 done
+  seed 20 S2 done
+  seed 20 S3 done
+  seed 20 S4 done
+  seed 21 S1 done
+  seed 21 S2 done
+  seed 21 S3 done
+  seed 21 S4 done
+  seed 22 S1 done
+  seed 22 S2 done
+  seed 22 S3 done
+  seed 22 S4 done
+  seed 23 S1 done
+  seed 23 S2 done
+  seed 23 S3 done
+  seed 23 S4 done
+  seed 24 S1 done
+  seed 24 S2 done
+  seed 24 S3 done
+  seed 24 S4 done
+  seed 25 S1 done
+  seed 25 S2 done
+  seed 25 S3 done
+  seed 25 S4 done
+  seed 26 S1 done
+  seed 26 S2 done
+  seed 26 S3 done
+  seed 26 S4 done
+  seed 27 S1 done
+  seed 27 S2 done
+  seed 27 S3 done
+  seed 27 S4 done
+  seed 28 S1 done
+  seed 28 S2 done
+  seed 28 S3 done
+  seed 28 S4 done
+  seed 29 S1 done
+  seed 29 S2 done
+  seed 29 S3 done
+  seed 29 S4 done
+           policy  radar_periods  silent_errors  false_alarms  escalations  reforecasts  reforecasts_unclean  mean_datum_to_truth_km  mean_p_found_24h
+            no_qc             16             11             0            0            0                    0                  15.133             0.693
+       model_only              0              0             0            0            0                    0                   8.508             0.748
+         scripted             15              5             0            0            0                    0                  10.494             0.715
+       loop_rules             11              3             0            4            3                    3                   9.363             0.720
+agent_loopms_rep1             13              0             0            3            0                    0                  12.004             0.705
+agent_loopms_rep2             10              0             0            3            0                    0                  10.798             0.706
+          perfect             16              0             0            0            0                    0                  11.325             0.714
+
+P(found) by 24 h, per scenario (seed 0)
+policy    no_qc  model_only  scripted  loop_rules  agent_loopms_rep1  agent_loopms_rep2  perfect
+scenario                                                                                        
+S1        0.834       0.743     0.834       0.840              0.785              0.785    0.823
+S2        0.665       0.710     0.672       0.672              0.672              0.672    0.672
+S3        0.616       0.733     0.637       0.637              0.637              0.637    0.637
+S4        0.657       0.808     0.715       0.731              0.724              0.731    0.724
+
+Over 30 seeds (mean, standard error over seeds)
+           policy  mean_p_found_24h  se_over_seeds
+            no_qc            0.7533         0.0037
+       model_only            0.7635         0.0041
+         scripted            0.7611         0.0037
+       loop_rules            0.7789         0.0046
+agent_loopms_rep1            0.7541         0.0040
+agent_loopms_rep2            0.7561         0.0043
+          perfect            0.7632         0.0039
+
+Paired difference in P(found) by 24 h, policy - reference
+           policy         reference  mean_diff  se_over_seeds  share_runs_better  share_runs_worse
+            no_qc           perfect    -0.0099         0.0020             0.3417            0.5167
+       model_only           perfect     0.0003         0.0036             0.4750            0.5250
+         scripted           perfect    -0.0021         0.0010             0.3083            0.2083
+       loop_rules           perfect     0.0157         0.0017             0.6500            0.1000
+agent_loopms_rep1           perfect    -0.0091         0.0004             0.0083            0.2583
+agent_loopms_rep2           perfect    -0.0071         0.0013             0.1667            0.3500
+            no_qc agent_loopms_rep1    -0.0007         0.0020             0.3500            0.5083
+       model_only agent_loopms_rep1     0.0095         0.0035             0.4750            0.5250
+         scripted agent_loopms_rep1     0.0070         0.0009             0.3083            0.1917
+       loop_rules agent_loopms_rep1     0.0248         0.0016             0.6583            0.0917
+agent_loopms_rep2 agent_loopms_rep1     0.0020         0.0011             0.1583            0.0917
+          perfect agent_loopms_rep1     0.0091         0.0004             0.2583            0.0083
+
+wrote runs/results/extra/mendo_sep/loop_all_seeds30/periods.csv, summary.json
