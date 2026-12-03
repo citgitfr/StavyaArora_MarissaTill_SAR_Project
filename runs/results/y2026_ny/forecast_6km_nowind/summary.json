@@ -1,0 +1,48 @@
+{
+  "all": {
+    "model_only|0": {
+      "windows": 277.0,
+      "mean_sep_km_24h": 11.309,
+      "median_sep_km_24h": 10.42,
+      "mean_sep_km_12h": 5.907,
+      "mean_skill": 0.271
+    },
+    "no_motion|0": {
+      "windows": 277.0,
+      "mean_sep_km_24h": 8.857,
+      "median_sep_km_24h": 7.298,
+      "mean_sep_km_12h": 4.793,
+      "mean_skill": 0.36
+    },
+    "radar_blend|0": {
+      "windows": 277.0,
+      "mean_sep_km_24h": 6.647,
+      "median_sep_km_24h": 6.68,
+      "mean_sep_km_12h": 3.813,
+      "mean_skill": 0.441
+    }
+  },
+  "radar_stretch": {
+    "model_only|0": {
+      "windows": 277.0,
+      "mean_sep_km_24h": 11.309,
+      "median_sep_km_24h": 10.42,
+      "mean_sep_km_12h": 5.907,
+      "mean_skill": 0.271
+    },
+    "no_motion|0": {
+      "windows": 277.0,
+      "mean_sep_km_24h": 8.857,
+      "median_sep_km_24h": 7.298,
+      "mean_sep_km_12h": 4.793,
+      "mean_skill": 0.36
+    },
+    "radar_blend|0": {
+      "windows": 277.0,
+      "mean_sep_km_24h": 6.647,
+      "median_sep_km_24h": 6.68,
+      "mean_sep_km_12h": 3.813,
+      "mean_skill": 0.441
+    }
+  }
+}
