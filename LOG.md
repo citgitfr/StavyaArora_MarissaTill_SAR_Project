@@ -633,3 +633,13 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   status not stated.
 - A slip: while testing, the agent tried to delete a line from data/survey/requests.log; the safety check blocked it
   and the log is unchanged.
+- 2026 radar vs 2026 drifters: the owner downloaded the OSMC tracks (`src/data/pull_osmc_drifters.py`) and a coarse
+  radar coverage file (`src/data/pull_coastwatch_hfr.py --server upwell`, every 12 h, every 3rd grid point, box
+  30.5-34 N, 123-116.5 W; 10 MB). CoastWatch's own server first refused the request (start before the rolling
+  window's first time), then stopped listing ucsdHfrW2; its mirror upwell answered. The script now clips the dates to
+  the window and prints the server's reason on a refusal.
+- **No 2026 drifter passes through radar coverage.** Radar in the box reaches only 32.3 N and 121.1 W (nothing off
+  Baja). The closest track (7810689, Ensenada to San Diego) comes within 9 km of a cell that ever had radar, 19 km of
+  one covered at least a quarter of the time, and never within 6 km. Eleven IDs sit at 32.867 N, 117.25 W for 2 h on
+  2026-10-29 (and one on 09-03): a fixed spot near the Scripps pier, not drift. One buoy north of 34 N stays at
+  124.5-125 W, more than 300 km from radar. So the 2026 radar loop is not possible with these drifters.

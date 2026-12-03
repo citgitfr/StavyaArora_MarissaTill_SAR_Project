@@ -42,5 +42,9 @@ model; positions are not quality-checked. Other platforms in the box: ships, moo
 | 2022-11..2025-06 | none reachable | GLBy / ESPC | ERA5 | 105 (6-hourly QC), 10 undrogued | wind (drogued vs undrogued), spread |
 | **2026-09..12** | **CoastWatch, live** | **ESPC** | **ERA5** | **16 (near real time)** | **everything, if the tracks pass through radar coverage** |
 
-Not checked yet: whether the 2026 drifters pass through radar coverage; their buoy type and drogue (OceanOPS platform
-metadata may say); how clean the real-time positions are.
+**Checked 2026-12-02: no 2026 drifter passes through radar coverage**, so the 2026 row is "everything" only in
+principle. Coverage file: `src/data/pull_coastwatch_hfr.py --server upwell` (every 12 h, every 3rd grid point,
+30.5-34 N, 123-116.5 W). Radar there reaches only 32.3 N and 121.1 W; the closest track (7810689, Ensenada to San
+Diego) comes within 9 km of a cell that ever had radar and 19 km of one covered a quarter of the time. Eleven IDs that
+sit near the Scripps pier for 2 h on 2026-10-29 are not drift. North of 34 N only one buoy, far offshore (124.5-125 W).
+Still not stated: buoy type and drogue (the OceanOPS metadata request returned 404); how clean the positions are.
