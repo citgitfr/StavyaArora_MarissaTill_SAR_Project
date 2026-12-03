@@ -6,6 +6,7 @@ CoastWatch keeps only the last ~3 months.
   python src/data/pull_coastwatch_hfr.py --start 2026-09-01T00:00:00Z --end 2026-12-02T00:00:00Z \\
       --box 30.5 34 -123 -116.5 --every 12 --step 3 --out data/hfr_cov_2026.nc     # coverage check, ~10 MB
   python src/data/pull_coastwatch_hfr.py --start ... --end ... --box ... --out data/hfr_<date>.nc   # full detail
+Add --server upwell to use the mirror when CoastWatch does not know the dataset (it sometimes drops one while reloading).
 
 --every N keeps every Nth hour; --step N every Nth grid point (coverage checks only). Requests: the dataset
 description, the first and last latitude (to get the axis order), the first and last time (the asked dates are
@@ -24,7 +25,7 @@ import requests
 import xarray as xr
 
 REPO = Path(__file__).resolve().parents[2]
-SERVER = "https://coastwatch.pfeg.noaa.gov/erddap"
+SERVERS = {"coastwatch": "https://coastwatch.pfeg.noaa.gov/erddap", "upwell": "https://upwell.pfeg.noaa.gov/erddap"}  # upwell = mirror
 LOG = REPO / "data" / "survey" / "requests.log"
 STD = {"u": "surface_eastward_sea_water_velocity", "v": "surface_northward_sea_water_velocity"}
 TIMEOUT = 900
@@ -64,6 +65,7 @@ def clip(start, end, first, last):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--server", choices=SERVERS, default="coastwatch")
     ap.add_argument("--dataset", default="ucsdHfrW2")
     ap.add_argument("--start", required=True)
     ap.add_argument("--end", required=True)
@@ -73,10 +75,11 @@ def main(argv=None):
     ap.add_argument("--out", required=True)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
+    server = SERVERS[a.server]
     out = Path(a.out)
     if out.exists():
         sys.exit(f"{out} exists; not overwriting")
-    info = csv(f"{SERVER}/info/{a.dataset}/index.csv", a.dry_run)
+    info = csv(f"{server}/info/{a.dataset}/index.csv", a.dry_run)
     if a.dry_run:
         info = pd.DataFrame({"Row Type": ["dimension"] * 3 + ["variable"] * 2, "Variable Name":
                              ["time", "latitude", "longitude", "water_u", "water_v"], "Attribute Name": [""] * 5,
@@ -95,12 +98,12 @@ def main(argv=None):
     latn = next(d for d in dims if d.lower().startswith("lat"))
     lonn = next(d for d in dims if d.lower().startswith("lon"))
     print(f"dims {dims}, using {pick}")
-    first = csv(f"{SERVER}/griddap/{a.dataset}.csv?{latn}[0]", a.dry_run)
-    last = csv(f"{SERVER}/griddap/{a.dataset}.csv?{latn}[last]", a.dry_run)
+    first = csv(f"{server}/griddap/{a.dataset}.csv?{latn}[0]", a.dry_run)
+    last = csv(f"{server}/griddap/{a.dataset}.csv?{latn}[last]", a.dry_run)
     descending = (first is not None and last is not None and float(first.iloc[0, 0]) > float(last.iloc[0, 0]))
     start, end = a.start, a.end
-    t_first = csv(f"{SERVER}/griddap/{a.dataset}.csv?time[0]", a.dry_run)    # the window rolls: clip to what exists
-    t_last = csv(f"{SERVER}/griddap/{a.dataset}.csv?time[last]", a.dry_run)
+    t_first = csv(f"{server}/griddap/{a.dataset}.csv?time[0]", a.dry_run)    # the window rolls: clip to what exists
+    t_last = csv(f"{server}/griddap/{a.dataset}.csv?time[last]", a.dry_run)
     if t_first is not None and t_last is not None:
         start, end = clip(a.start, a.end, str(t_first.iloc[0, 0]), str(t_last.iloc[0, 0]))
         print(f"dataset times {t_first.iloc[0, 0]} .. {t_last.iloc[0, 0]}; asking {start} .. {end}")
@@ -108,7 +111,7 @@ def main(argv=None):
     lat = f"[({lat1}):{a.step}:({lat0})]" if descending else f"[({lat0}):{a.step}:({lat1})]"
     sub = {"time": f"[({start}):{a.every}:({end})]", latn: lat, lonn: f"[({lon0}):{a.step}:({lon1})]"}
     idx = "".join(sub.get(d, "[0]") for d in dims)                 # any other dimension (e.g. depth): first level
-    r = get(f"{SERVER}/griddap/{a.dataset}.nc?{pick['u']}{idx},{pick['v']}{idx}", a.dry_run)
+    r = get(f"{server}/griddap/{a.dataset}.nc?{pick['u']}{idx},{pick['v']}{idx}", a.dry_run)
     if a.dry_run:
         return 0
     if r is None:
@@ -128,7 +131,7 @@ def main(argv=None):
             sys.exit(f"{k} units are {units!r}, not m/s; stopping rather than guessing")
         ds[k].attrs.update(standard_name=STD[k], units="m s-1")
     ds.attrs.update(source="surface ocean velocity field from hf-radar", erddap_dataset=a.dataset,
-                    erddap_server=SERVER, subset=f"{start}..{end}, box {a.box}, every {a.every} h, step {a.step}")
+                    erddap_server=server, subset=f"{start}..{end}, box {a.box}, every {a.every} h, step {a.step}")
     out.parent.mkdir(parents=True, exist_ok=True)
     ds.to_netcdf(out)
     print(f"{dict(ds.sizes)} -> {out}")
