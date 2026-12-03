@@ -1,0 +1,22 @@
+{
+  "case_id": "V4_p1",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 1.034",
+    "check_model.tests.ocean_coverage.step_fraction_min = 1.0",
+    "check.result = pass",
+    "check.n_pairs = 48827",
+    "check.tests.coverage.hour_fraction_mean = 0.4872",
+    "check.tests.speed_ratio.speed_ratio_median = 1.559",
+    "check.tests.correlation_sign.corr_u = 0.4254",
+    "check.tests.correlation_sign.corr_v = 0.4564",
+    "check.tests.correlation_sign.corr_swapped = -0.07754",
+    "check.tests.lag.best_lag_hours = 0",
+    "state.history = [] (period 1)"
+  ],
+  "reason": "The model passed check_model and the delivered radar passed every check test with no repair, so the forcing is fused. This is period 1 with no earlier periods, so history was not run and there is nothing to re-forecast."
+}

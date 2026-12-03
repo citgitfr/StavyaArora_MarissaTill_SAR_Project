@@ -1,0 +1,27 @@
+{
+  "case_id": "S1_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check(S1_p4 radar).result = pass",
+    "check(S1_p4 radar).speed_ratio.speed_ratio_median = 1.19",
+    "check(S1_p4 radar).correlation_sign.corr_u = 0.4747",
+    "check(S1_p4 radar).correlation_sign.corr_v = 0.1874",
+    "check(S1_p4 radar).correlation_sign.corr_swapped = 0.1982",
+    "check(S1_p4 radar).lag.best_lag_hours = 0",
+    "history.periods[1].choice = fused",
+    "history.periods[1].same = false",
+    "history.periods[1].rms_diff = 0.06365",
+    "history.periods[1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[2].new_valid_fraction = 0.3574",
+    "history.periods[3].new_valid_fraction = 0.4054",
+    "check(S1_p1 radar, S1_p1 model).result = pass",
+    "check(S1_p1 radar, S1_p1 model).speed_ratio.speed_ratio_median = 0.9911",
+    "check(S1_p1 radar, S1_p4 model).speed_ratio.speed_ratio_median = 0.951"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it is not the same as the period-1 radar that was used fused (speed_ratio 1.25, rms_diff 0.06365 vs same threshold 0.001), and no shift was made. Both deliveries pass check against the model (speed ratios 1.19 and 0.9911, both inside the 0.5-2.0 bounds), so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. A person should decide; no re-forecast because the new radar is not trusted over what was used then."
+}

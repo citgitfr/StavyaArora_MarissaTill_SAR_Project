@@ -1,0 +1,28 @@
+{
+  "case_id": "V4_p3",
+  "choice": "repair",
+  "repair": {"action": "swap_components", "param": null},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (runs/cases/V4_p3/radar.nc)",
+    "check.correlation_sign.corr_u = -0.1009",
+    "check.correlation_sign.corr_v = -0.04581",
+    "check.correlation_sign.corr_swapped = 0.4163",
+    "check.lag.best_lag_hours = 3",
+    "compare.flags = negative_corr_u, negative_corr_v, swapped_corr_exceeds_direct, best_lag_nonzero",
+    "repair.action = swap_components, repairs_used = 1",
+    "check.result = pass (runs/work/agent/V4_p3/radar_swap.nc)",
+    "check.correlation_sign.corr_u = 0.4404",
+    "check.correlation_sign.corr_v = 0.3923",
+    "check.correlation_sign.corr_swapped = -0.07335",
+    "check.lag.best_lag_hours = 0",
+    "check.speed_ratio.speed_ratio_median = 1.686",
+    "history.periods[1].same = true (period 1, fused), rms_diff = 0.0, speed_ratio = 1.0",
+    "history.periods[2].same = true (period 2, repair), rms_diff = 0.0, speed_ratio = 1.0",
+    "history.summary.periods_without_radar = 0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The delivered radar failed the correlation and lag tests with corr_swapped positive, so u and v were swapped, after which check passes with lag 0. History shows the repaired radar is the same as the clean fused radar of period 1 and the radar used in period 2, which verifies the repair. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

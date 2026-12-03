@@ -1,0 +1,8 @@
+[
+  {
+    "action": "shift_time",
+    "param": -2.0,
+    "file": "runs/cases/D5_p4/radar.nc",
+    "out": "/Users/marissatill/sar_eval/loopde_rep1/runs/work/agent/D5_p4/radar_shift.nc"
+  }
+]

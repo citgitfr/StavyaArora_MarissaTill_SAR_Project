@@ -1,0 +1,24 @@
+{
+  "case_id": "D1_p4",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check(D1_p4).result = pass",
+    "check(D1_p4).speed_ratio.speed_ratio_median = 0.9842",
+    "check(D1_p4).correlation_sign.corr_u = 0.4575",
+    "check(D1_p4).correlation_sign.corr_v = 0.3302",
+    "check(D1_p4).lag.best_lag_hours = -1",
+    "history.periods[period 1].rms_diff = 0.0447",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.periods[period 1].same = false",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 2].new_valid_fraction = 0.5897",
+    "history.periods[period 3].new_valid_fraction = 0.5811",
+    "check(D1_p1).result = pass",
+    "check(D1_p1).speed_ratio.speed_ratio_median = 0.8955"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the clean radar fused then (same = false, speed_ratio 1.25) and no time shift was applied. Both deliveries pass check against their models (speed_ratio_median 0.9842 now vs 0.8955 then), so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. A person should decide before this radar is used or the earlier periods are re-forecast."
+}

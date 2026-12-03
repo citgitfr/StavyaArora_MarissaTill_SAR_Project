@@ -1,0 +1,25 @@
+{
+  "case_id": "D1_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check(D1_p2 radar).result = pass",
+    "check(D1_p2 radar).speed_ratio.speed_ratio_median = 1.046",
+    "check(D1_p2 radar).correlation_sign.corr_u = 0.5169",
+    "check(D1_p2 radar).correlation_sign.corr_v = 0.3249",
+    "check(D1_p2 radar).lag.best_lag_hours = -1",
+    "history.periods[period 1].choice = fused",
+    "history.periods[period 1].rms_diff = 0.0447",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.periods[period 1].same = false",
+    "history.same_rms_m_s = 0.001",
+    "check(D1_p1 radar).result = pass",
+    "check(D1_p1 radar).speed_ratio.speed_ratio_median = 0.8955",
+    "check(D1_p1 radar).correlation_sign.corr_u = 0.4703",
+    "check(D1_p1 radar).correlation_sign.corr_v = 0.3572"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the clean radar fused in period 1 (history same = false, speed_ratio new/earlier = 1.25), and no shift was applied. Both deliveries pass check on their own (speed_ratio_median 1.046 now vs 0.8955 in period 1), so the tool numbers cannot say whether the feed changed now or the earlier radar was scaled wrong. A person should decide which radar to trust; no re-forecast is set because no radar is approved now."
+}

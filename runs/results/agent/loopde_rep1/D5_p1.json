@@ -1,0 +1,21 @@
+{
+  "case_id": "D5_p1",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 2.148",
+    "check.result = pass",
+    "check.n_pairs = 60271",
+    "check.tests.speed_ratio.speed_ratio_median = 1.098",
+    "check.tests.correlation_sign.corr_u = 0.6742",
+    "check.tests.correlation_sign.corr_v = 0.5967",
+    "check.tests.correlation_sign.corr_swapped = 0.1511",
+    "check.tests.lag.best_lag_hours = 0",
+    "check.tests.coverage.good_hours_fraction = 1.0",
+    "state.period = 1 (history empty)"
+  ],
+  "reason": "check_model passed, so the model can be relied on. The delivered radar passed every check test with no repair, so it is used fused. This is period 1 with no earlier periods, so history was not run and no re-forecast is needed."
+}

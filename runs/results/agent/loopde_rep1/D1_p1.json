@@ -1,0 +1,22 @@
+{
+  "case_id": "D1_p1",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 2.359",
+    "check_model.tests.ocean_coverage.step_fraction_min = 1.0",
+    "check.result = pass",
+    "check.n_pairs = 47558",
+    "check.tests.speed_ratio.speed_ratio_median = 0.8955",
+    "check.tests.correlation_sign.corr_u = 0.4703",
+    "check.tests.correlation_sign.corr_v = 0.3572",
+    "check.tests.correlation_sign.corr_swapped = 0.02441",
+    "check.tests.lag.best_lag_hours = 0",
+    "check.tests.coverage.good_hours_fraction = 0.9306",
+    "state.history = [] (period 1)"
+  ],
+  "reason": "check_model passed, and check on the delivered radar passed every test, so the radar is used fused without repair. This is period 1 with no earlier periods, so history was not run and there is nothing to re-forecast."
+}

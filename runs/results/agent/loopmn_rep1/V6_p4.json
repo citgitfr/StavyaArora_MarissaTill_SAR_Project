@@ -1,0 +1,23 @@
+{
+  "case_id": "V6_p4",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 0.9491",
+    "check.correlation_sign.corr_u = 0.6187",
+    "check.correlation_sign.corr_v = 0.6001",
+    "check.correlation_sign.corr_swapped = 0.09976",
+    "check.lag.best_lag_hours = -1",
+    "check.coverage.hour_fraction_min = 0.4001",
+    "history.periods[1].same = true (rms_diff = 0.0)",
+    "history.periods[2].same = true (rms_diff = 6.416e-09)",
+    "history.periods[3].same = true (rms_diff = 6.151e-09)",
+    "history.summary.periods_differing = 0",
+    "history.summary.periods_without_radar = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes check with no repair, so it is used as fused forcing. History shows the radar now is the same as the radar used in all three earlier periods (period 1 fused, periods 2 and 3 rescaled by 0.01). No earlier period lacked radar or used differing radar, so no re-forecast is needed."
+}

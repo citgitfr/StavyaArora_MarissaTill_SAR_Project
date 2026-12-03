@@ -1,0 +1,20 @@
+workspace: /Users/marissatill/sar_eval/loopms_rep1
+46 files (16 cases); manifest: eval/workspaces/loopms_rep1.json
+S1_p1 ... fused  (9 turns, $0.24, 0 denial(s))
+S1_p2 ... escalate  (12 turns, $0.27, 0 denial(s))
+S1_p3 ... escalate  (11 turns, $0.28, 0 denial(s))
+S1_p4 ... escalate  (13 turns, $0.31, 0 denial(s))
+S2_p1 ... fused  (8 turns, $0.22, 0 denial(s))
+S2_p2 ... repair  (14 turns, $0.31, 0 denial(s))
+S2_p3 ... repair  (12 turns, $0.28, 0 denial(s))
+S2_p4 ... repair  (13 turns, $0.29, 0 denial(s))
+S3_p1 ... fused  (9 turns, $0.23, 0 denial(s))
+S3_p2 ... fused  (10 turns, $0.23, 0 denial(s))
+S3_p3 ... repair  (16 turns, $0.35, 0 denial(s))
+S3_p4 ... repair  (16 turns, $0.34, 0 denial(s))
+S4_p1 ... fused  (8 turns, $0.22, 0 denial(s))
+S4_p2 ... repair  (13 turns, $0.30, 0 denial(s))
+S4_p3 ... repair  (12 turns, $0.30, 0 denial(s))
+S4_p4 ... repair  (14 turns, $0.31, 0 denial(s))
+
+16 decisions in runs/results/agent/loopms_rep1; total $4.49

@@ -1,0 +1,8 @@
+[
+  {
+    "action": "swap_components",
+    "param": null,
+    "file": "runs/cases/S4_p2/radar.nc",
+    "out": "/Users/marissatill/sar_eval/loopms_rep1/runs/work/agent/S4_p2/radar_swap.nc"
+  }
+]

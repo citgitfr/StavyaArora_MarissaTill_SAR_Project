@@ -1,0 +1,24 @@
+{
+  "case_id": "V5_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.lag.best_lag_hours = 1",
+    "check.speed_ratio.speed_ratio_median = 1.229",
+    "check.correlation_sign.corr_u = 0.5529",
+    "check.correlation_sign.corr_v = 0.4721",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1].rms_diff = 0.1487",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 1].speed_ratio = 1.03",
+    "history.periods[period 2].new_valid_fraction = 0.5859",
+    "compare(V5_p3).best_lag_hours = 1",
+    "compare(V5_p1).best_lag_hours = -1",
+    "compare(V5_p1).speed_ratio_median = 1.441"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the clean radar used then (rms_diff 0.1487 against a same-threshold of 0.001), so either the feed changed or the earlier radar was wrong. Both files pass check and compare against the model about equally well (best lag +1 h now vs -1 h then, both within tolerance), so the tool numbers cannot say which one is right. A person should decide; no re-forecast is requested because the radar now is not trusted over what was used."
+}

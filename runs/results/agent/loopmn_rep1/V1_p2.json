@@ -1,0 +1,22 @@
+{
+  "case_id": "V1_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass (runs/cases/V1_p2/radar.nc)",
+    "check.speed_ratio.speed_ratio_median = 0.9607 (V1_p2)",
+    "check.correlation_sign.corr_u = 0.6806, corr_v = 0.5426, corr_swapped = 0.05924 (V1_p2)",
+    "check.lag.best_lag_hours = -1 (V1_p2)",
+    "history.periods[period 1].choice = fused",
+    "history.periods[period 1].same = false",
+    "history.periods[period 1].rms_diff = 0.07392",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "check.result = pass (runs/cases/V1_p1/radar.nc)",
+    "check.speed_ratio.speed_ratio_median = 0.7797 (V1_p1)"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the clean radar used then (same = false, speed_ratio = 1.25, rms_diff = 0.07392), and no time shift was made. Both deliveries pass check against their models (speed_ratio_median 0.9607 now vs 0.7797 then), so the tool numbers cannot say whether the feed changed or the earlier radar was wrong. A person should decide which radar to trust before it is used or earlier periods are re-forecast."
+}

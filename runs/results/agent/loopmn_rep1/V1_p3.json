@@ -1,0 +1,24 @@
+{
+  "case_id": "V1_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass (runs/cases/V1_p3/radar.nc)",
+    "check.speed_ratio.speed_ratio_median = 0.922 (V1_p3)",
+    "check.correlation_sign.corr_u = 0.6923, corr_v = 0.5595, corr_swapped = 0.06128 (V1_p3)",
+    "check.lag.best_lag_hours = -1 (V1_p3)",
+    "history.periods[period 1].choice = fused",
+    "history.periods[period 1].same = false",
+    "history.periods[period 1].rms_diff = 0.07392",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 2].radar_used = false, new_valid_fraction = 0.4866",
+    "check.result = pass (runs/cases/V1_p1/radar.nc)",
+    "check.speed_ratio.speed_ratio_median = 0.7797 (V1_p1)",
+    "check.correlation_sign.corr_u = 0.6694, corr_v = 0.5351 (V1_p1)"
+  ],
+  "reason": "The new radar passes check, but over period 1's hours it differs from the clean radar used then (same = false, speed_ratio = 1.25), and no shift_time repair was made. The period 1 radar also passes check (speed_ratio_median 0.7797 against 0.922 now), so the tool numbers do not show whether the feed changed or the earlier radar was wrong. Per loop-judge step 3 this goes to a person as contradictory; no radar is used now, so no re-forecast."
+}

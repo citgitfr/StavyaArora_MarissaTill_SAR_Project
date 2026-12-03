@@ -1,0 +1,20 @@
+{
+  "case_id": "V2_p1",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 1.127",
+    "check.result = pass",
+    "check.n_pairs = 54357",
+    "check.tests.speed_ratio.speed_ratio_median = 0.9456",
+    "check.tests.correlation_sign.corr_u = 0.3737",
+    "check.tests.correlation_sign.corr_v = 0.4449",
+    "check.tests.correlation_sign.corr_swapped = -0.05438",
+    "check.tests.lag.best_lag_hours = -1",
+    "check.tests.coverage.hour_fraction_mean = 0.5424"
+  ],
+  "reason": "check_model passed, so the model is usable, and check on the delivered radar passed every test with no repair, so the choice is fused. This is period 1 with an empty history, so history was not run and there are no earlier periods to re-forecast."
+}

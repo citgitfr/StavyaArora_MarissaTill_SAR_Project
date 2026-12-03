@@ -1,0 +1,22 @@
+{
+  "case_id": "V3_p1",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check_model.tests.speed_bound.speed_max = 1.127",
+    "check_model.tests.time_axis.largest_gap_s = 10800",
+    "check.result = pass",
+    "check.n_pairs = 52961",
+    "check.tests.coverage.hour_fraction_mean = 0.5284",
+    "check.tests.speed_ratio.speed_ratio_median = 1.103",
+    "check.tests.correlation_sign.corr_u = 0.4095",
+    "check.tests.correlation_sign.corr_v = 0.517",
+    "check.tests.correlation_sign.corr_swapped = -0.0317",
+    "check.tests.lag.best_lag_hours = 0",
+    "state.period = 1; state.history = [] (no earlier periods, history not run)"
+  ],
+  "reason": "check_model passed and check on the delivered radar passed every test with no repair, so the radar is used as delivered (fused). This is period 1 with no earlier periods, so history does not apply and there is nothing to re-forecast."
+}

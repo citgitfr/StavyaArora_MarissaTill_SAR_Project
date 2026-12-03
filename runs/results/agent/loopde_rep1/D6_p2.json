@@ -1,0 +1,27 @@
+{
+  "case_id": "D6_p2",
+  "choice": "repair",
+  "repair": {"action": "rescale", "param": 0.01},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (radar.nc)",
+    "check.tests.speed_bound.speed_max = 99.04",
+    "check.tests.speed_ratio.speed_ratio_median = 91.59",
+    "qc.speed_median = 17.0",
+    "compare.corr_u = 0.5224",
+    "compare.corr_v = 0.3266",
+    "compare.corr_swapped = 0.06769",
+    "compare.best_lag_hours = 0",
+    "repair.repairs_used = 1",
+    "check.result = pass (radar_rescaled.nc)",
+    "check.tests.speed_ratio.speed_ratio_median = 0.9159",
+    "check.tests.speed_bound.speed_max = 0.9904",
+    "history.periods[period 1].same = true",
+    "history.periods[period 1].rms_diff = 4.525e-09",
+    "history.periods[period 1].speed_ratio = 1.0",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The delivered radar was about 100 times too fast (speed ratio 91.59, median speed 17.0 m/s) while correlation and lag were normal, which matches a cm/s-labelled-as-m/s scaling fault, so it was rescaled by 0.01 and then passed check. History shows the repaired radar is identical to the clean radar used as fused in period 1, which verifies the repair. No earlier period lacked radar or differed, so no re-forecast is needed."
+}

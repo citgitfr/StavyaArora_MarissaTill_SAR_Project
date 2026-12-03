@@ -1,0 +1,23 @@
+{
+  "case_id": "D7_p4",
+  "choice": "fused",
+  "repair": null,
+  "criterion": null,
+  "reforecast": true,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 0.8242",
+    "check.correlation_sign.corr_u = 0.5357",
+    "check.correlation_sign.corr_v = 0.4183",
+    "check.lag.best_lag_hours = -1",
+    "check.coverage.good_hours_fraction = 0.9861",
+    "history.periods[3].same = true",
+    "history.periods[3].rms_diff = 0.0",
+    "history.periods[1].new_valid_fraction = 0.4245",
+    "history.periods[2].new_valid_fraction = 0.504",
+    "history.summary.periods_without_radar = 2",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The model passes check_model and the delivered radar passes check with no repair, so the choice is fused. History shows the radar now is identical to the clean radar fused in period 3. Periods 1 and 2 used no radar and the radar now covers part of those hours, so a re-forecast with this checked radar is set."
+}

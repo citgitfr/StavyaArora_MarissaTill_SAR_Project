@@ -1,0 +1,26 @@
+{
+  "case_id": "V2_p2",
+  "choice": "repair",
+  "repair": {"action": "shift_time", "param": 2},
+  "criterion": null,
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = fail (delivered radar.nc)",
+    "check.tests.lag.best_lag_hours = -2",
+    "check.tests.lag.max_abs_hours = 1",
+    "compare.best_lag_hours = -2",
+    "compare.corr_by_lag.-2 = 0.4127",
+    "compare.corr_by_lag.0 = 0.3939",
+    "repair.action = shift_time, repair.param = 2.0, repair.repairs_used = 1",
+    "check.result = pass (radar_shift2.nc)",
+    "check.tests.lag.best_lag_hours = 0",
+    "check.tests.speed_ratio.speed_ratio_median = 0.9672",
+    "check.tests.correlation_sign.corr_u = 0.365",
+    "check.tests.correlation_sign.corr_v = 0.4605",
+    "history.periods[period 1, fused].rms_diff = 0.0",
+    "history.periods[period 1, fused].same = true",
+    "history.summary.periods_differing = 0"
+  ],
+  "reason": "The delivered radar failed only the lag test (best_lag_hours = -2), so one shift_time of +2 h was applied and the repaired file passes check. History shows the repaired radar is identical to the clean radar used in period 1, which verifies the shift. No earlier period lacked radar or used different radar, so no re-forecast is needed."
+}

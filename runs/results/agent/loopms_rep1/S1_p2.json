@@ -1,0 +1,22 @@
+{
+  "case_id": "S1_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.speed_ratio.speed_ratio_median = 1.239",
+    "check.lag.best_lag_hours = 1",
+    "history.periods[period 1, choice fused].same = false",
+    "history.periods[period 1].rms_diff = 0.06365",
+    "history.periods[period 1].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "compare(S1_p1 radar vs S1_p1 model).speed_ratio_median = 0.9911",
+    "compare(S1_p2 radar vs S1_p2 model).speed_ratio_median = 1.239",
+    "compare(S1_p1).corr_u = 0.4618",
+    "compare(S1_p2).corr_u = 0.476"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it is not the same as the clean radar used then (speed_ratio 1.25 new/earlier, rms_diff 0.06365 m/s against a same-threshold of 0.001). Both deliveries pass check, with model speed ratios of 0.9911 and 1.239 and similar correlations, so the tool numbers cannot show whether the feed changed or the earlier radar was wrong. Under loop-judge step 3 this goes to a person as contradictory; reforecast is false because the radar now is not trusted more than the radar used earlier."
+}

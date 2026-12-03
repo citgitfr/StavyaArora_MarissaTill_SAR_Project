@@ -1,0 +1,14 @@
+[
+  {
+    "action": "rescale",
+    "param": 0.01,
+    "file": "runs/cases/S3_p4/radar.nc",
+    "out": "/Users/marissatill/sar_eval/loopms_rep1/runs/work/agent/S3_p4/radar_rescaled.nc"
+  },
+  {
+    "action": "shift_time",
+    "param": -3.0,
+    "file": "runs/work/agent/S3_p4/radar_rescaled.nc",
+    "out": "/Users/marissatill/sar_eval/loopms_rep1/runs/work/agent/S3_p4/radar_rescaled_shifted.nc"
+  }
+]

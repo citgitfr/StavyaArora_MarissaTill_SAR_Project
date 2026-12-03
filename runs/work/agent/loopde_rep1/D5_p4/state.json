@@ -1,0 +1,43 @@
+{
+  "scenario": "D5",
+  "period": 4,
+  "t0": "2026-09-15 06:00:00",
+  "period_h": 6,
+  "t_start": "2026-09-16 00:00:00",
+  "t_end": "2026-09-16 06:00:00",
+  "history": [
+    {
+      "period": 1,
+      "t_start": "2026-09-15 06:00:00",
+      "t_end": "2026-09-15 12:00:00",
+      "choice": "fused",
+      "repair": null,
+      "reforecast": false,
+      "radar_file": "runs/cases/D5_p1/radar.nc"
+    },
+    {
+      "period": 2,
+      "t_start": "2026-09-15 12:00:00",
+      "t_end": "2026-09-15 18:00:00",
+      "choice": "repair",
+      "repair": {
+        "action": "shift_time",
+        "param": -2
+      },
+      "reforecast": false,
+      "radar_file": "runs/work/agent/D5_p2/radar_shift.nc"
+    },
+    {
+      "period": 3,
+      "t_start": "2026-09-15 18:00:00",
+      "t_end": "2026-09-16 00:00:00",
+      "choice": "repair",
+      "repair": {
+        "action": "shift_time",
+        "param": -2
+      },
+      "reforecast": false,
+      "radar_file": "runs/work/agent/D5_p3/radar_shift.nc"
+    }
+  ]
+}

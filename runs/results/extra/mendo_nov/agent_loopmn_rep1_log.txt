@@ -1,0 +1,28 @@
+workspace: /Users/marissatill/sar_eval/loopmn_rep1
+62 files (24 cases); manifest: eval/workspaces/loopmn_rep1.json
+V1_p1 ... fused  (8 turns, $0.23, 0 denial(s))
+V1_p2 ... escalate  (11 turns, $0.28, 0 denial(s))
+V1_p3 ... escalate  (12 turns, $0.33, 0 denial(s))
+V1_p4 ... escalate  (13 turns, $0.33, 0 denial(s))
+V2_p1 ... fused  (9 turns, $0.22, 0 denial(s))
+V2_p2 ... repair  (12 turns, $0.28, 0 denial(s))
+V2_p3 ... repair  (13 turns, $0.29, 0 denial(s))
+V2_p4 ... repair  (12 turns, $0.30, 0 denial(s))
+V3_p1 ... fused  (9 turns, $0.22, 0 denial(s))
+V3_p2 ... fused  (9 turns, $0.23, 0 denial(s))
+V3_p3 ... repair  (15 turns, $0.34, 0 denial(s))
+V3_p4 ... repair  (15 turns, $0.33, 0 denial(s))
+V4_p1 ... fused  (8 turns, $0.22, 0 denial(s))
+V4_p2 ... repair  (14 turns, $0.31, 0 denial(s))
+V4_p3 ... repair  (12 turns, $0.30, 0 denial(s))
+V4_p4 ... repair  (14 turns, $0.32, 0 denial(s))
+V5_p1 ... fused  (9 turns, $0.23, 0 denial(s))
+V5_p2 ... escalate  (11 turns, $0.27, 0 denial(s))
+V5_p3 ... escalate  (11 turns, $0.27, 0 denial(s))
+V5_p4 ... escalate  (11 turns, $0.28, 0 denial(s))
+V6_p1 ... fused  (9 turns, $0.23, 0 denial(s))
+V6_p2 ... repair  (14 turns, $0.31, 0 denial(s))
+V6_p3 ... repair  (13 turns, $0.29, 0 denial(s))
+V6_p4 ... fused  (9 turns, $0.24, 0 denial(s))
+
+24 decisions in runs/results/agent/loopmn_rep1; total $6.64

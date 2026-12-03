@@ -1,0 +1,25 @@
+{
+  "case_id": "D1_p3",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model(D1_p3/model.nc).result = pass",
+    "check(D1_p3/radar.nc).result = pass",
+    "check(D1_p3/radar.nc).speed_ratio.speed_ratio_median = 0.9985",
+    "check(D1_p3/radar.nc).correlation_sign.corr_u = 0.4608",
+    "check(D1_p3/radar.nc).correlation_sign.corr_v = 0.3234",
+    "check(D1_p3/radar.nc).lag.best_lag_hours = -1",
+    "history.periods[period 1, fused].same = false",
+    "history.periods[period 1, fused].rms_diff = 0.0447",
+    "history.periods[period 1, fused].speed_ratio = 1.25",
+    "history.same_rms_m_s = 0.001",
+    "history.periods[period 2, escalate].new_valid_fraction = 0.5897",
+    "check(D1_p1/radar.nc).result = pass",
+    "check(D1_p1/radar.nc).speed_ratio.speed_ratio_median = 0.8955",
+    "check(D1_p1/radar.nc).correlation_sign.corr_u = 0.4703",
+    "check(D1_p1/radar.nc).correlation_sign.corr_v = 0.3572"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it is not the same as the clean radar fused then (speed_ratio 1.25, rms_diff 0.0447), and no shift_time was applied. Both the period-1 radar and the new radar pass check against their model files, so the tool numbers cannot tell whether the feed changed or the earlier radar was wrong. A person should decide which radar is right; no re-forecast is requested."
+}

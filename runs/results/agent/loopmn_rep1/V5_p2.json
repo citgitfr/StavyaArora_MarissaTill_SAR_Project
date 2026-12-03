@@ -1,0 +1,24 @@
+{
+  "case_id": "V5_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "contradictory",
+  "reforecast": false,
+  "evidence": [
+    "check_model.result = pass",
+    "check.result = pass",
+    "check.tests.speed_ratio.speed_ratio_median = 1.294",
+    "check.tests.correlation_sign.corr_u = 0.5466",
+    "check.tests.correlation_sign.corr_v = 0.4671",
+    "check.tests.lag.best_lag_hours = 1",
+    "history.periods[period 1].choice = fused",
+    "history.periods[period 1].same = false",
+    "history.periods[period 1].rms_diff = 0.1487",
+    "history.periods[period 1].speed_ratio = 1.03",
+    "history.same_rms_m_s = 0.001",
+    "compare(V5_p2).best_lag_hours = 1",
+    "compare(V5_p1).best_lag_hours = -1",
+    "compare(V5_p1).speed_ratio_median = 1.441"
+  ],
+  "reason": "The new radar passes check with no repair, but over period 1's hours it differs from the clean radar used then (same = false, rms_diff 0.1487 vs same_rms 0.001), and no shift was applied. Both deliveries pass the tools, and their best lags (+1 h now, -1 h then) are within the range check cannot resolve, so the tool numbers cannot say whether the feed changed or the earlier radar was wrong. A person must decide; no re-forecast is proposed because the radar now is not trusted over the earlier radar."
+}
