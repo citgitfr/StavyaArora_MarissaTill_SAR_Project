@@ -68,9 +68,9 @@ REGIONS = {
                "drifters": REPO / "data" / "drifters" / "drifter_7810651_2026.csv", "id": 7810651,
                "track": ("2026-09-23 00:00", "2026-12-02 00:00"), "root": "ny", "showcase": ["N2", "N5", "N3"]}}
 for _key, _reg, _p, _run, _id, _track, _show in (    # three more 2026 drifters (src/make_loop_cases_extra.py)
-        ("delmarva2026", "delmarva", "D", "loopde_rep1", 7810640, ("2026-09-02 00:00", "2026-09-24 00:00"), ["D1", "D2", "D3"]),
+        ("delmarva2026", "delmarva", "D", "loopde_rep1", 7810640, ("2026-09-02 00:00", "2026-09-24 00:00"), ["D1", "D2", "D7"]),
         ("mendosep2026", "mendo_sep", "S", "loopms_rep1", 7810648, ("2026-09-08 00:00", "2026-09-23 00:00"), ["S1", "S2", "S4"]),
-        ("mendonov2026", "mendo_nov", "V", "loopmn_rep1", 7810647, ("2026-11-15 00:00", "2026-12-02 00:00"), ["V1", "V2", "V3"])):
+        ("mendonov2026", "mendo_nov", "V", "loopmn_rep1", 7810647, ("2026-11-15 00:00", "2026-12-02 00:00"), ["V1", "V5", "V2"])):
     REGIONS[_key] = {"sets": {_p: {"cases": REPO / "runs" / f"cases_loop_{_reg}", "rules": "loop_rules",
                                    "agent": _run}},
                      "clean": REPO / "data" / f"hfr6_{_reg}.nc", "model": REPO / "data" / f"espc_{_reg}.nc",

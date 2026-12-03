@@ -1,0 +1,37 @@
+  seed 0 V1 done
+  seed 0 V2 done
+  seed 0 V3 done
+  seed 0 V4 done
+  seed 0 V5 done
+  seed 0 V6 done
+  seed 1 V1 done
+  seed 1 V2 done
+  seed 1 V3 done
+  seed 1 V4 done
+  seed 1 V5 done
+  seed 1 V6 done
+  seed 2 V1 done
+  seed 2 V2 done
+  seed 2 V3 done
+  seed 2 V4 done
+  seed 2 V5 done
+  seed 2 V6 done
+  figures for V1 done
+  figures for V2 done
+  figures for V5 done
+forcing planner  mean_p_found_24h  se_over_seeds  seeds
+  agent  greedy            0.7382         0.0219      3
+  agent  iamsar            0.7180         0.0122      3
+  no_qc  greedy            0.7099         0.0209      3
+  no_qc  iamsar            0.6860         0.0092      3
+perfect  greedy            0.7230         0.0218      3
+perfect  iamsar            0.7199         0.0121      3
+  rules  greedy            0.7262         0.0214      3
+  rules  iamsar            0.7200         0.0113      3
+forcing  periods  silent_errors  escalations  reforecasts
+  agent       24              0            6            0
+  no_qc       24             16            0            0
+perfect       24              0            0            0
+  rules       24              6            2            6
+
+wrote demo_results/final_sim_mendo_nov

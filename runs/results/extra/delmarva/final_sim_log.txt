@@ -1,0 +1,40 @@
+  seed 0 D1 done
+  seed 0 D2 done
+  seed 0 D4 done
+  seed 0 D5 done
+  seed 0 D6 done
+  seed 0 D7 done
+  seed 0 D8 done
+  seed 1 D1 done
+  seed 1 D2 done
+  seed 1 D4 done
+  seed 1 D5 done
+  seed 1 D6 done
+  seed 1 D7 done
+  seed 1 D8 done
+  seed 2 D1 done
+  seed 2 D2 done
+  seed 2 D4 done
+  seed 2 D5 done
+  seed 2 D6 done
+  seed 2 D7 done
+  seed 2 D8 done
+  figures for D1 done
+  figures for D2 done
+  figures for D7 done
+forcing planner  mean_p_found_24h  se_over_seeds  seeds
+  agent  greedy            0.8762         0.0025      3
+  agent  iamsar            0.8439         0.0018      3
+  no_qc  greedy            0.8474         0.0076      3
+  no_qc  iamsar            0.8032         0.0024      3
+perfect  greedy            0.8830         0.0037      3
+perfect  iamsar            0.8452         0.0050      3
+  rules  greedy            0.8871         0.0015      3
+  rules  iamsar            0.8464         0.0043      3
+forcing  periods  silent_errors  escalations  reforecasts
+  agent       28              0            3            2
+  no_qc       28             16            0            0
+perfect       28              0            0            0
+  rules       28              3            0            5
+
+wrote demo_results/final_sim_delmarva

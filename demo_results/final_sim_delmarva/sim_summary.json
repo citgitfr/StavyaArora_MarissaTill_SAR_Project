@@ -1,0 +1,117 @@
+{
+  "seeds": 3,
+  "scenarios": [
+    "D1",
+    "D2",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8"
+  ],
+  "tiers": {
+    "before": {
+      "forcing": "no_qc",
+      "planner": "iamsar",
+      "name": "Before: radar as delivered + IAMSAR square"
+    },
+    "script": {
+      "forcing": "rules",
+      "planner": "greedy",
+      "name": "Rule table (script) + highest-odds plan"
+    },
+    "agent": {
+      "forcing": "agent",
+      "planner": "greedy",
+      "name": "Loop agent + highest-odds plan"
+    }
+  },
+  "grid": [
+    {
+      "forcing": "agent",
+      "planner": "greedy",
+      "mean_p_found_24h": 0.8762,
+      "se_over_seeds": 0.0025,
+      "seeds": 3
+    },
+    {
+      "forcing": "agent",
+      "planner": "iamsar",
+      "mean_p_found_24h": 0.8439,
+      "se_over_seeds": 0.0018,
+      "seeds": 3
+    },
+    {
+      "forcing": "no_qc",
+      "planner": "greedy",
+      "mean_p_found_24h": 0.8474,
+      "se_over_seeds": 0.0076,
+      "seeds": 3
+    },
+    {
+      "forcing": "no_qc",
+      "planner": "iamsar",
+      "mean_p_found_24h": 0.8032,
+      "se_over_seeds": 0.0024,
+      "seeds": 3
+    },
+    {
+      "forcing": "perfect",
+      "planner": "greedy",
+      "mean_p_found_24h": 0.883,
+      "se_over_seeds": 0.0037,
+      "seeds": 3
+    },
+    {
+      "forcing": "perfect",
+      "planner": "iamsar",
+      "mean_p_found_24h": 0.8452,
+      "se_over_seeds": 0.005,
+      "seeds": 3
+    },
+    {
+      "forcing": "rules",
+      "planner": "greedy",
+      "mean_p_found_24h": 0.8871,
+      "se_over_seeds": 0.0015,
+      "seeds": 3
+    },
+    {
+      "forcing": "rules",
+      "planner": "iamsar",
+      "mean_p_found_24h": 0.8464,
+      "se_over_seeds": 0.0043,
+      "seeds": 3
+    }
+  ],
+  "decisions_seed0": [
+    {
+      "forcing": "agent",
+      "periods": 28,
+      "silent_errors": 0,
+      "escalations": 3,
+      "reforecasts": 2
+    },
+    {
+      "forcing": "no_qc",
+      "periods": 28,
+      "silent_errors": 16,
+      "escalations": 0,
+      "reforecasts": 0
+    },
+    {
+      "forcing": "perfect",
+      "periods": 28,
+      "silent_errors": 0,
+      "escalations": 0,
+      "reforecasts": 0
+    },
+    {
+      "forcing": "rules",
+      "periods": 28,
+      "silent_errors": 3,
+      "escalations": 0,
+      "reforecasts": 5
+    }
+  ]
+}
