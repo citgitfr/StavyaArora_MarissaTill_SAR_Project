@@ -1,0 +1,26 @@
+{
+  "case_id": "N7_p2",
+  "choice": "model_only",
+  "repair": null,
+  "evidence": [
+    "check.result = fail",
+    "check.tests.speed_bound.speed_max = None",
+    "check.tests.speed_bound.max_m_s = 3.0",
+    "check.tests.coverage.ocean_cells = 3351",
+    "check.tests.coverage.hour_fraction_mean = 0.0",
+    "check.tests.coverage.hour_fraction_min = 0.0",
+    "check.tests.coverage.good_hours_fraction = 0.0",
+    "check.tests.coverage.min_hour_fraction = 0.2",
+    "check.tests.coverage.min_good_hours_fraction = 0.8",
+    "check.tests.speed_ratio.speed_ratio_median = None",
+    "check.tests.speed_ratio.min = 0.5",
+    "check.tests.speed_ratio.max = 2.0",
+    "check.tests.correlation_sign.corr_u = None",
+    "check.tests.correlation_sign.corr_v = None",
+    "check.tests.correlation_sign.corr_swapped = None",
+    "check.tests.correlation_sign.min = 0.1",
+    "check.tests.lag.best_lag_hours = None",
+    "check.tests.lag.max_abs_hours = 1"
+  ],
+  "reason": "first failing test 'speed_bound' has no repair rule."
+}

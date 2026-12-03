@@ -1,0 +1,15 @@
+{
+  "case_id": "N5_p2",
+  "choice": "escalate",
+  "repair": null,
+  "criterion": "model_fails",
+  "evidence": [
+    "check_model.result = fail",
+    "check_model.tests.speed_bound.speed_max = 3.078",
+    "check_model.tests.speed_bound.max_m_s = 3.0"
+  ],
+  "reason": "The model fails its own checks, so no automatic choice is safe.",
+  "reforecast": false,
+  "history": null,
+  "case": "N5_p2"
+}
