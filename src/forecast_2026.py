@@ -14,6 +14,9 @@ Scores    separation of the particle-cloud centre from the drifter at 6/12/24 h 
           A no-motion reference is included.
 
   python src/forecast_2026.py                    # about 15 min; writes runs/results/y2026/forecast/
+  python src/forecast_2026.py --radar data/hfr6_ny.nc --model data/espc_ny.nc --wind data/era5_wind_ny.nc \
+      --drifters data/drifters/drifter_7810651_2026.csv --id 7810651 --start "2026-09-23 00:00" \
+      --stretch "2026-09-23 00:00" "2026-11-28 00:00" --work runs/work/y2026_ny --out runs/results/y2026_ny/forecast_6km
 """
 import argparse
 import json
@@ -44,6 +47,8 @@ def main(argv=None):
     ap.add_argument("--start", default="2026-10-17 00:00")
     ap.add_argument("--end", default="2026-11-28 00:00", help="last hour (ERA5 ends 2026-11-28 03:00)")
     ap.add_argument("--every", type=int, default=6)
+    ap.add_argument("--stretch", nargs=2, default=list(STRETCH), metavar=("FROM", "TO"),
+                    help="hours where the drifter is under radar (the second summary scores only these windows)")
     ap.add_argument("--windage", type=float, nargs="+", default=[0.0, 0.01, 0.03])
     ap.add_argument("--work", default="runs/work/y2026")
     ap.add_argument("--out", default="runs/results/y2026/forecast")
@@ -71,7 +76,7 @@ def main(argv=None):
     rows = []
     for n, s in enumerate(starts, 1):
         obs = track.loc[s:s + pd.Timedelta(hours=24)]
-        in_stretch = pd.Timestamp(STRETCH[0]) <= s and s + pd.Timedelta(hours=24) <= pd.Timestamp(STRETCH[1])
+        in_stretch = pd.Timestamp(a.stretch[0]) <= s and s + pd.Timedelta(hours=24) <= pd.Timestamp(a.stretch[1])
         rows.append({"start": str(s), "in_stretch": in_stretch, "forcing": "no_motion", "windage": 0.0,
                      **fe.no_motion_row(obs, 24)})
         for name, readers in currents.items():
