@@ -1,0 +1,244 @@
+  seed 0 D1 done
+  seed 0 D2 done
+  seed 0 D4 done
+  seed 0 D5 done
+  seed 0 D6 done
+  seed 0 D7 done
+  seed 0 D8 done
+  seed 1 D1 done
+  seed 1 D2 done
+  seed 1 D4 done
+  seed 1 D5 done
+  seed 1 D6 done
+  seed 1 D7 done
+  seed 1 D8 done
+  seed 2 D1 done
+  seed 2 D2 done
+  seed 2 D4 done
+  seed 2 D5 done
+  seed 2 D6 done
+  seed 2 D7 done
+  seed 2 D8 done
+  seed 3 D1 done
+  seed 3 D2 done
+  seed 3 D4 done
+  seed 3 D5 done
+  seed 3 D6 done
+  seed 3 D7 done
+  seed 3 D8 done
+  seed 4 D1 done
+  seed 4 D2 done
+  seed 4 D4 done
+  seed 4 D5 done
+  seed 4 D6 done
+  seed 4 D7 done
+  seed 4 D8 done
+  seed 5 D1 done
+  seed 5 D2 done
+  seed 5 D4 done
+  seed 5 D5 done
+  seed 5 D6 done
+  seed 5 D7 done
+  seed 5 D8 done
+  seed 6 D1 done
+  seed 6 D2 done
+  seed 6 D4 done
+  seed 6 D5 done
+  seed 6 D6 done
+  seed 6 D7 done
+  seed 6 D8 done
+  seed 7 D1 done
+  seed 7 D2 done
+  seed 7 D4 done
+  seed 7 D5 done
+  seed 7 D6 done
+  seed 7 D7 done
+  seed 7 D8 done
+  seed 8 D1 done
+  seed 8 D2 done
+  seed 8 D4 done
+  seed 8 D5 done
+  seed 8 D6 done
+  seed 8 D7 done
+  seed 8 D8 done
+  seed 9 D1 done
+  seed 9 D2 done
+  seed 9 D4 done
+  seed 9 D5 done
+  seed 9 D6 done
+  seed 9 D7 done
+  seed 9 D8 done
+  seed 10 D1 done
+  seed 10 D2 done
+  seed 10 D4 done
+  seed 10 D5 done
+  seed 10 D6 done
+  seed 10 D7 done
+  seed 10 D8 done
+  seed 11 D1 done
+  seed 11 D2 done
+  seed 11 D4 done
+  seed 11 D5 done
+  seed 11 D6 done
+  seed 11 D7 done
+  seed 11 D8 done
+  seed 12 D1 done
+  seed 12 D2 done
+  seed 12 D4 done
+  seed 12 D5 done
+  seed 12 D6 done
+  seed 12 D7 done
+  seed 12 D8 done
+  seed 13 D1 done
+  seed 13 D2 done
+  seed 13 D4 done
+  seed 13 D5 done
+  seed 13 D6 done
+  seed 13 D7 done
+  seed 13 D8 done
+  seed 14 D1 done
+  seed 14 D2 done
+  seed 14 D4 done
+  seed 14 D5 done
+  seed 14 D6 done
+  seed 14 D7 done
+  seed 14 D8 done
+  seed 15 D1 done
+  seed 15 D2 done
+  seed 15 D4 done
+  seed 15 D5 done
+  seed 15 D6 done
+  seed 15 D7 done
+  seed 15 D8 done
+  seed 16 D1 done
+  seed 16 D2 done
+  seed 16 D4 done
+  seed 16 D5 done
+  seed 16 D6 done
+  seed 16 D7 done
+  seed 16 D8 done
+  seed 17 D1 done
+  seed 17 D2 done
+  seed 17 D4 done
+  seed 17 D5 done
+  seed 17 D6 done
+  seed 17 D7 done
+  seed 17 D8 done
+  seed 18 D1 done
+  seed 18 D2 done
+  seed 18 D4 done
+  seed 18 D5 done
+  seed 18 D6 done
+  seed 18 D7 done
+  seed 18 D8 done
+  seed 19 D1 done
+  seed 19 D2 done
+  seed 19 D4 done
+  seed 19 D5 done
+  seed 19 D6 done
+  seed 19 D7 done
+  seed 19 D8 done
+  seed 20 D1 done
+  seed 20 D2 done
+  seed 20 D4 done
+  seed 20 D5 done
+  seed 20 D6 done
+  seed 20 D7 done
+  seed 20 D8 done
+  seed 21 D1 done
+  seed 21 D2 done
+  seed 21 D4 done
+  seed 21 D5 done
+  seed 21 D6 done
+  seed 21 D7 done
+  seed 21 D8 done
+  seed 22 D1 done
+  seed 22 D2 done
+  seed 22 D4 done
+  seed 22 D5 done
+  seed 22 D6 done
+  seed 22 D7 done
+  seed 22 D8 done
+  seed 23 D1 done
+  seed 23 D2 done
+  seed 23 D4 done
+  seed 23 D5 done
+  seed 23 D6 done
+  seed 23 D7 done
+  seed 23 D8 done
+  seed 24 D1 done
+  seed 24 D2 done
+  seed 24 D4 done
+  seed 24 D5 done
+  seed 24 D6 done
+  seed 24 D7 done
+  seed 24 D8 done
+  seed 25 D1 done
+  seed 25 D2 done
+  seed 25 D4 done
+  seed 25 D5 done
+  seed 25 D6 done
+  seed 25 D7 done
+  seed 25 D8 done
+  seed 26 D1 done
+  seed 26 D2 done
+  seed 26 D4 done
+  seed 26 D5 done
+  seed 26 D6 done
+  seed 26 D7 done
+  seed 26 D8 done
+  seed 27 D1 done
+  seed 27 D2 done
+  seed 27 D4 done
+  seed 27 D5 done
+  seed 27 D6 done
+  seed 27 D7 done
+  seed 27 D8 done
+  seed 28 D1 done
+  seed 28 D2 done
+  seed 28 D4 done
+  seed 28 D5 done
+  seed 28 D6 done
+  seed 28 D7 done
+  seed 28 D8 done
+  seed 29 D1 done
+  seed 29 D2 done
+  seed 29 D4 done
+  seed 29 D5 done
+  seed 29 D6 done
+  seed 29 D7 done
+  seed 29 D8 done
+    policy  radar_periods  silent_errors  false_alarms  escalations  reforecasts  reforecasts_unclean  mean_datum_to_truth_km  mean_p_found_24h
+     no_qc             28             16             0            0            0                    0                  15.377             0.840
+model_only              0              0             0            0            0                    0                   7.681             0.867
+  scripted             26              3             0            0            0                    0                   5.976             0.884
+loop_rules             26              3             0            0            5                    3                   6.031             0.889
+   perfect             28              0             0            0            0                    0                   5.815             0.889
+
+P(found) by 24 h, per scenario (seed 0)
+policy    no_qc  model_only  scripted  loop_rules  perfect
+scenario                                                  
+D1        0.816       0.694     0.816       0.837    0.841
+D2        0.885       0.841     0.909       0.909    0.913
+D4        0.837       0.847     0.859       0.859    0.859
+D5        0.931       0.936     0.934       0.934    0.934
+D6        0.591       0.915     0.845       0.845    0.843
+D7        0.890       0.900     0.897       0.910    0.903
+D8        0.928       0.935     0.928       0.928    0.928
+
+Over 30 seeds (mean, standard error over seeds)
+    policy  mean_p_found_24h  se_over_seeds
+     no_qc            0.8552         0.0022
+model_only            0.8685         0.0023
+  scripted            0.8918         0.0017
+loop_rules            0.8907         0.0017
+   perfect            0.8895         0.0018
+
+Paired difference in P(found) by 24 h, policy - reference
+    policy reference  mean_diff  se_over_seeds  share_runs_better  share_runs_worse
+     no_qc   perfect    -0.0342         0.0014             0.2810            0.5762
+model_only   perfect    -0.0210         0.0019             0.3619            0.6381
+  scripted   perfect     0.0023         0.0009             0.2762            0.2905
+loop_rules   perfect     0.0013         0.0008             0.2810            0.2857
+
+wrote runs/results/extra/delmarva/loop_rules_seeds30/periods.csv, summary.json

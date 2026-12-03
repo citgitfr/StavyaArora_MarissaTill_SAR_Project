@@ -1,0 +1,213 @@
+  seed 0 V1 done
+  seed 0 V2 done
+  seed 0 V3 done
+  seed 0 V4 done
+  seed 0 V5 done
+  seed 0 V6 done
+  seed 1 V1 done
+  seed 1 V2 done
+  seed 1 V3 done
+  seed 1 V4 done
+  seed 1 V5 done
+  seed 1 V6 done
+  seed 2 V1 done
+  seed 2 V2 done
+  seed 2 V3 done
+  seed 2 V4 done
+  seed 2 V5 done
+  seed 2 V6 done
+  seed 3 V1 done
+  seed 3 V2 done
+  seed 3 V3 done
+  seed 3 V4 done
+  seed 3 V5 done
+  seed 3 V6 done
+  seed 4 V1 done
+  seed 4 V2 done
+  seed 4 V3 done
+  seed 4 V4 done
+  seed 4 V5 done
+  seed 4 V6 done
+  seed 5 V1 done
+  seed 5 V2 done
+  seed 5 V3 done
+  seed 5 V4 done
+  seed 5 V5 done
+  seed 5 V6 done
+  seed 6 V1 done
+  seed 6 V2 done
+  seed 6 V3 done
+  seed 6 V4 done
+  seed 6 V5 done
+  seed 6 V6 done
+  seed 7 V1 done
+  seed 7 V2 done
+  seed 7 V3 done
+  seed 7 V4 done
+  seed 7 V5 done
+  seed 7 V6 done
+  seed 8 V1 done
+  seed 8 V2 done
+  seed 8 V3 done
+  seed 8 V4 done
+  seed 8 V5 done
+  seed 8 V6 done
+  seed 9 V1 done
+  seed 9 V2 done
+  seed 9 V3 done
+  seed 9 V4 done
+  seed 9 V5 done
+  seed 9 V6 done
+  seed 10 V1 done
+  seed 10 V2 done
+  seed 10 V3 done
+  seed 10 V4 done
+  seed 10 V5 done
+  seed 10 V6 done
+  seed 11 V1 done
+  seed 11 V2 done
+  seed 11 V3 done
+  seed 11 V4 done
+  seed 11 V5 done
+  seed 11 V6 done
+  seed 12 V1 done
+  seed 12 V2 done
+  seed 12 V3 done
+  seed 12 V4 done
+  seed 12 V5 done
+  seed 12 V6 done
+  seed 13 V1 done
+  seed 13 V2 done
+  seed 13 V3 done
+  seed 13 V4 done
+  seed 13 V5 done
+  seed 13 V6 done
+  seed 14 V1 done
+  seed 14 V2 done
+  seed 14 V3 done
+  seed 14 V4 done
+  seed 14 V5 done
+  seed 14 V6 done
+  seed 15 V1 done
+  seed 15 V2 done
+  seed 15 V3 done
+  seed 15 V4 done
+  seed 15 V5 done
+  seed 15 V6 done
+  seed 16 V1 done
+  seed 16 V2 done
+  seed 16 V3 done
+  seed 16 V4 done
+  seed 16 V5 done
+  seed 16 V6 done
+  seed 17 V1 done
+  seed 17 V2 done
+  seed 17 V3 done
+  seed 17 V4 done
+  seed 17 V5 done
+  seed 17 V6 done
+  seed 18 V1 done
+  seed 18 V2 done
+  seed 18 V3 done
+  seed 18 V4 done
+  seed 18 V5 done
+  seed 18 V6 done
+  seed 19 V1 done
+  seed 19 V2 done
+  seed 19 V3 done
+  seed 19 V4 done
+  seed 19 V5 done
+  seed 19 V6 done
+  seed 20 V1 done
+  seed 20 V2 done
+  seed 20 V3 done
+  seed 20 V4 done
+  seed 20 V5 done
+  seed 20 V6 done
+  seed 21 V1 done
+  seed 21 V2 done
+  seed 21 V3 done
+  seed 21 V4 done
+  seed 21 V5 done
+  seed 21 V6 done
+  seed 22 V1 done
+  seed 22 V2 done
+  seed 22 V3 done
+  seed 22 V4 done
+  seed 22 V5 done
+  seed 22 V6 done
+  seed 23 V1 done
+  seed 23 V2 done
+  seed 23 V3 done
+  seed 23 V4 done
+  seed 23 V5 done
+  seed 23 V6 done
+  seed 24 V1 done
+  seed 24 V2 done
+  seed 24 V3 done
+  seed 24 V4 done
+  seed 24 V5 done
+  seed 24 V6 done
+  seed 25 V1 done
+  seed 25 V2 done
+  seed 25 V3 done
+  seed 25 V4 done
+  seed 25 V5 done
+  seed 25 V6 done
+  seed 26 V1 done
+  seed 26 V2 done
+  seed 26 V3 done
+  seed 26 V4 done
+  seed 26 V5 done
+  seed 26 V6 done
+  seed 27 V1 done
+  seed 27 V2 done
+  seed 27 V3 done
+  seed 27 V4 done
+  seed 27 V5 done
+  seed 27 V6 done
+  seed 28 V1 done
+  seed 28 V2 done
+  seed 28 V3 done
+  seed 28 V4 done
+  seed 28 V5 done
+  seed 28 V6 done
+  seed 29 V1 done
+  seed 29 V2 done
+  seed 29 V3 done
+  seed 29 V4 done
+  seed 29 V5 done
+  seed 29 V6 done
+    policy  radar_periods  silent_errors  false_alarms  escalations  reforecasts  reforecasts_unclean  mean_datum_to_truth_km  mean_p_found_24h
+     no_qc             24             16             0            0            0                    0                  30.037             0.687
+model_only              0              0             0            0            0                    0                   5.897             0.726
+  scripted             24              6             0            0            0                    0                   6.906             0.699
+loop_rules             22              6             0            2            6                    6                   6.767             0.701
+   perfect             24              0             0            0            0                    0                   6.817             0.698
+
+P(found) by 24 h, per scenario (seed 0)
+policy    no_qc  model_only  scripted  loop_rules  perfect
+scenario                                                  
+V1        0.680       0.694     0.680       0.676    0.680
+V2        0.720       0.715     0.707       0.707    0.707
+V3        0.695       0.717     0.695       0.715    0.695
+V4        0.674       0.703     0.698       0.698    0.698
+V5        0.740       0.777     0.740       0.733    0.733
+V6        0.616       0.748     0.676       0.676    0.676
+
+Over 30 seeds (mean, standard error over seeds)
+    policy  mean_p_found_24h  se_over_seeds
+     no_qc            0.7234         0.0045
+model_only            0.7645         0.0038
+  scripted            0.7413         0.0047
+loop_rules            0.7426         0.0047
+   perfect            0.7394         0.0048
+
+Paired difference in P(found) by 24 h, policy - reference
+    policy reference  mean_diff  se_over_seeds  share_runs_better  share_runs_worse
+     no_qc   perfect    -0.0160         0.0006             0.3667            0.6278
+model_only   perfect     0.0252         0.0021             0.9111            0.0889
+  scripted   perfect     0.0019         0.0002             0.2222            0.1389
+loop_rules   perfect     0.0033         0.0004             0.3167            0.1944
+
+wrote runs/results/extra/mendo_nov/loop_rules_seeds30/periods.csv, summary.json
