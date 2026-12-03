@@ -759,3 +759,4 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   its 30-seed periods.csv (0 mismatches). Data files (~209 MB) are gitignored; the builder regenerates them.
 - **Limits:** one seed per scenario on the page (the 30-seed means are in the README); agent repeat 1 only (in
   Mendocino Nov repeat 2 differs on V1); the panels show every 2nd radar cell and every 2nd hour.
+- Owner decision (2026-12-04): keep D3 out of the loop (no interpolation across the feed gap).
