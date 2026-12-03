@@ -47,4 +47,7 @@ principle. Coverage file: `src/data/pull_coastwatch_hfr.py --server upwell` (eve
 30.5-34 N, 123-116.5 W). Radar there reaches only 32.3 N and 121.1 W; the closest track (7810689, Ensenada to San
 Diego) comes within 9 km of a cell that ever had radar and 19 km of one covered a quarter of the time. Eleven IDs that
 sit near the Scripps pier for 2 h on 2026-10-29 are not drift. North of 34 N only one buoy, far offshore (124.5-125 W).
+**The 6 km product (`ucsdHfrW6`) reaches further offshore** (31.9 N; 122.8 W at 33.5 N) and drifter 7810689 is
+inside its footprint for 303 h (2026-10-19..11-01) and 119 h (11-25..30), plus shorter stretches. That is one more
+drifter with radar, on a coarser grid than the 2 km radar our tools and thresholds were set on.
 Still not stated: buoy type and drogue (the OceanOPS metadata request returned 404); how clean the positions are.

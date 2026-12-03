@@ -643,3 +643,9 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   one covered at least a quarter of the time, and never within 6 km. Eleven IDs sit at 32.867 N, 117.25 W for 2 h on
   2026-10-29 (and one on 09-03): a fixed spot near the Scripps pier, not drift. One buoy north of 34 N stays at
   124.5-125 W, more than 300 km from radar. So the 2026 radar loop is not possible with these drifters.
+- **The 6 km radar product does reach one 2026 drifter.** Coverage file `ucsdHfrW6` (upwell, every 12 h, full 6 km
+  grid; 10 MB): cells with radar at least 25% of the time reach 31.9 N and, at 33.5 N, 122.8 W. Drifter 7810689
+  (OSMC, hourly after filling gaps of up to 3 h) is inside that footprint for 600 of 2,117 positions; the longest
+  stretches are 303 h (2026-10-19 17:00 to 11-01 07:00, 31.95-32.81 N, 118.83-118.31 W) and 119 h (11-25 14:00 to
+  11-30 12:00). The footprint says radar is often there, not that it is there every hour. No other 2026 drifter
+  enters it. Our tools and thresholds were set on 2 km radar; 6 km is the same network's coarser product.
