@@ -670,3 +670,12 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   the checks, and here it does not.
 - Owner decision: report the 2026 forecasts and stop (no 2026 search loop). Written into README ("A second drifter
   (2026)"), docs/data_sources.md, docs/pipeline.md (F20) and AI_USE.md.
+- More drifters (owner asked to search Oregon/Washington and the East Coast): OSMC drifting buoys 2026-09-01..12-02,
+  boxes 38.5-49 N 130-122 W (5 buoys) and 24-46 N 82-63 W (52 buoys); 6 km radar coverage files (every 12 or 24 h)
+  for Mendocino, Washington/Oregon and the East Coast; `scripts/radar_cover_check.py` per buoy. Several East Coast
+  buoys near shore never move (0-1 km in 3 months: aground, moored or ashore) and are left out.
+  Candidates inside the 6 km footprint: **7810651** (south of Martha's Vineyard west along Long Island to the New
+  York Bight, 2026-09-24..12-02, longest unbroken run 705 h), 7810640 (off Delmarva, 09-01..09-23, 246 h), 7810647
+  (off Mendocino, 11-20..12-02, 250 h), 7810648 (Mendocino, 09-13..09-20, 191 h). Washington buoy 2101869 stays
+  west of the footprint (126.8 W vs 126.5 W). OceanOPS answered the metadata request for GDP buoys (all SVP); the
+  781xxxx buoys, including these candidates, have no entry, so type and drogue stay not stated.
