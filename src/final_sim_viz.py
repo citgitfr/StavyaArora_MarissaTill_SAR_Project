@@ -27,6 +27,8 @@ Over all 14 scenarios and --seeds seeds (forecast noise; seed 0 is the committed
 
   python src/final_sim_viz.py                                  (~15 min at 3 seeds; writes demo_results/final_sim/)
   python src/final_sim_viz.py --seeds 1 --showcase M7          (quick look)
+  python src/final_sim_viz.py --region ny2026 --out demo_results/final_sim_ny   (New York 2026: N1-N8; showcase N2,
+                                                               N5, N3; needs data/hfr6_ny.nc, espc_ny.nc and the track)
 Needs the rule tables' and the agents' repaired radar files (python src/run_final_demo.py rebuilds them; the demo
 passes its own rerun folders with --rules).
 """
@@ -58,7 +60,17 @@ ps, sl, se, de = lv.ps, v2.sl, v2.se, v2.de
 
 SETS = {"L": {"cases": REPO / "runs" / "cases_loop_v2", "rules": "loop_rules_v2", "agent": "loopv2_rep1"},
         "M": {"cases": REPO / "runs" / "cases_loop_v3", "rules": "loop_rules_v3", "agent": "loopv3_rep1"}}
-FAULTS = {"L1": "clean", "L2": "radar 100x too fast in periods 2-3", "L3": "radar 25% too fast from period 3",
+REGIONS = {
+    "oct2021": {"sets": SETS, "clean": sl.CLEAN, "model": sl.MODEL, "drifters": sl.fe.DEF_DRIFTERS, "id": de.DEF_ID,
+                "track": ("2021-10-18", "2021-10-28 23:00"), "root": "v2", "showcase": ["M7", "M5", "L3"]},
+    "ny2026": {"sets": {"N": {"cases": REPO / "runs" / "cases_loop_ny", "rules": "loop_rules_ny", "agent": "loopny_rep1"}},
+               "clean": REPO / "data" / "hfr6_ny.nc", "model": REPO / "data" / "espc_ny.nc",
+               "drifters": REPO / "data" / "drifters" / "drifter_7810651_2026.csv", "id": 7810651,
+               "track": ("2026-09-23 00:00", "2026-12-02 00:00"), "root": "ny", "showcase": ["N2", "N5", "N3"]}}
+FAULTS = {"N1": "clean", "N2": "radar 100x too fast in periods 2-3", "N3": "radar 25% too fast from period 2",
+          "N4": "radar shifted +2 h from period 2", "N5": "radar shifted -2 h from period 2",
+          "N6": "u and v swapped from period 2", "N7": "radar outage in periods 1-2",
+          "N8": "100x + 3 h shift from period 3", "L1": "clean", "L2": "radar 100x too fast in periods 2-3", "L3": "radar 25% too fast from period 3",
           "L4": "radar shifted +2 h from period 2", "L5": "100x + 3 h shift from period 3",
           "L6": "u and v swapped from period 2", "M1": "radar outage in periods 1-2", "M2": "clean",
           "M3": "radar outage in periods 1-3", "M4": "radar 25% too fast from period 2",
@@ -268,16 +280,21 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default=str(REPO / "demo_results" / "final_sim"))
     ap.add_argument("--seeds", type=int, default=3)
-    ap.add_argument("--showcase", nargs="*", default=["M7", "M5", "L3"])
+    ap.add_argument("--region", choices=sorted(REGIONS), default="oct2021")
+    ap.add_argument("--showcase", nargs="*", help="default: M7 M5 L3 (oct2021), N2 N5 N3 (ny2026)")
     ap.add_argument("--scenarios", nargs="*", help="scenarios for the summary (default: all 14)")
     ap.add_argument("--rules", action="append", default=[],
                     help="L=results_dir:work_dir or M=... (default runs/results/v2/<rules> : runs/work/v2/<rules>)")
     ap.add_argument("--work", default=str(REPO / "runs" / "work" / "loop"))
     ap.add_argument("--no-gif", action="store_true")
     a = ap.parse_args(argv)
-    sets = {k: dict(s) for k, s in SETS.items()}
+    reg = REGIONS[a.region]
+    if a.showcase is None:
+        a.showcase = reg["showcase"]
+    sets = {k: dict(s) for k, s in reg["sets"].items()}
     for k, s in sets.items():
-        s["rules_dirs"] = (REPO / "runs" / "results" / "v2" / s["rules"], REPO / "runs" / "work" / "v2" / s["rules"])
+        s["rules_dirs"] = (REPO / "runs" / "results" / reg["root"] / s["rules"],
+                           REPO / "runs" / "work" / reg["root"] / s["rules"])
     for spec in a.rules:
         k, _, dirs = spec.partition("=")
         res, _, work = dirs.partition(":")
@@ -286,10 +303,10 @@ def main(argv=None):
     todo = a.scenarios or sorted(scen, key=lambda s: (s[0], int(s[1:])))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    track = de.drifter_track(sl.fe.DEF_DRIFTERS, de.DEF_ID, pd.Timestamp("2021-10-18"),
-                             pd.Timestamp("2021-10-28 23:00"))
+    track = de.drifter_track(reg["drifters"], reg["id"], pd.Timestamp(reg["track"][0]), pd.Timestamp(reg["track"][1]))
+    sl.CLEAN = Path(reg["clean"])             # the "perfect" policy's radar (sar_loop.py itself is unchanged)
     clean = xr.open_dataset(sl.CLEAN).load()
-    forcing = sl.Forcing(a.work)
+    forcing = sl.Forcing(a.work, model=reg["model"])
     rows, frames = [], {}
     for seed in range(a.seeds):
         for sid in sorted(set(todo) | set(a.showcase)):
