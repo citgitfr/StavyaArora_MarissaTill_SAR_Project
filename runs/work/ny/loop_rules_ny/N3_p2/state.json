@@ -1,0 +1,19 @@
+{
+  "scenario": "N3",
+  "period": 2,
+  "t0": "2026-10-13 18:00:00",
+  "period_h": 6,
+  "t_start": "2026-10-14 00:00:00",
+  "t_end": "2026-10-14 06:00:00",
+  "history": [
+    {
+      "period": 1,
+      "t_start": "2026-10-13 18:00:00",
+      "t_end": "2026-10-14 00:00:00",
+      "choice": "fused",
+      "repair": null,
+      "reforecast": false,
+      "radar_file": "runs/cases_loop_ny/N3_p1/radar.nc"
+    }
+  ]
+}

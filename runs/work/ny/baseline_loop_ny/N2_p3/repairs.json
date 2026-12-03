@@ -1,0 +1,8 @@
+[
+  {
+    "action": "rescale",
+    "param": 0.01,
+    "file": "runs/cases_loop_ny/N2_p3/radar.nc",
+    "out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/ny/baseline_loop_ny/N2_p3/radar_fixed_1.nc"
+  }
+]

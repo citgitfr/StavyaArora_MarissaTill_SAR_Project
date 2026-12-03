@@ -1,0 +1,8 @@
+[
+  {
+    "action": "shift_time",
+    "param": -2.0,
+    "file": "runs/cases_loop_ny/N4_p4/radar.nc",
+    "out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/ny/loop_rules_ny/N4_p4/radar_fixed_1.nc"
+  }
+]

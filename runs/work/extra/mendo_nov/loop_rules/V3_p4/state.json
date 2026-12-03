@@ -1,0 +1,46 @@
+{
+  "scenario": "V3",
+  "period": 4,
+  "t0": "2026-11-26 18:00:00",
+  "period_h": 6,
+  "t_start": "2026-11-27 12:00:00",
+  "t_end": "2026-11-27 18:00:00",
+  "history": [
+    {
+      "period": 1,
+      "t_start": "2026-11-26 18:00:00",
+      "t_end": "2026-11-27 00:00:00",
+      "choice": "fused",
+      "repair": null,
+      "reforecast": false,
+      "radar_file": "runs/cases_loop_mendo_nov/V3_p1/radar.nc"
+    },
+    {
+      "period": 2,
+      "t_start": "2026-11-27 00:00:00",
+      "t_end": "2026-11-27 06:00:00",
+      "choice": "fused",
+      "repair": null,
+      "reforecast": false,
+      "radar_file": "runs/cases_loop_mendo_nov/V3_p2/radar.nc"
+    },
+    {
+      "period": 3,
+      "t_start": "2026-11-27 06:00:00",
+      "t_end": "2026-11-27 12:00:00",
+      "choice": "escalate",
+      "repair": [
+        {
+          "action": "rescale",
+          "param": 0.01
+        },
+        {
+          "action": "shift_time",
+          "param": -3.0
+        }
+      ],
+      "reforecast": false,
+      "radar_file": null
+    }
+  ]
+}

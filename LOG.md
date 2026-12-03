@@ -755,7 +755,8 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   and the agent's tool calls parsed from its transcript. The page steps through a flowchart with the running box
   highlighted; "Show real drifter" adds the drifter, the clean radar and the fault.
 - **Scenarios:** 39, labelled by start time within each region: CA1-CA14 (October 2021), NY1-NY8, DE1-DE7 (D3 left
-  out, as in the loop), MS1-MS4, MN1-MN6. Each region's choices, P(found by 24 h) and silent errors equal seed 0 of
+  out, as in the loop), ME1-ME10 (both Mendocino drifters in one series: ME1-ME4 September, ME5-ME10 November;
+  renamed from MS1-MS4 / MN1-MN6 on 2026-12-04, owner request). Each region's choices, P(found by 24 h) and silent errors equal seed 0 of
   its 30-seed periods.csv (0 mismatches). Data files (~209 MB) are gitignored; the builder regenerates them.
 - **Limits:** one seed per scenario on the page (the 30-seed means are in the README); agent repeat 1 only (in
   Mendocino Nov repeat 2 differs on V1); the panels show every 2nd radar cell and every 2nd hour.

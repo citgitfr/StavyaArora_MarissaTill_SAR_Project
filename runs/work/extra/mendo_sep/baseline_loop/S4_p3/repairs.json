@@ -1,0 +1,14 @@
+[
+  {
+    "action": "flip_sign",
+    "param": "u",
+    "file": "runs/cases_loop_mendo_sep/S4_p3/radar.nc",
+    "out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/extra/mendo_sep/baseline_loop/S4_p3/radar_fixed_1.nc"
+  },
+  {
+    "action": "shift_time",
+    "param": -4.0,
+    "file": "runs/work/extra/mendo_sep/baseline_loop/S4_p3/radar_fixed_1.nc",
+    "out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/extra/mendo_sep/baseline_loop/S4_p3/radar_fixed_2.nc"
+  }
+]

@@ -306,12 +306,15 @@ REGIONS = {
                        "Program buoy 7810651, New York Bight, September-December 2026."}}
 _NDBC = ("Data: HF radar (NOAA NDBC THREDDS, 6 km), ESPC-D-V02 model, ERA5 wind, Global Drifter Program buoy {id} "
          "(OSMC feed; type and drogue not stated), {where}.")
-for _k, _reg, _pre, _title, _id, _where in (
-        ("delmarva2026", "delmarva", "DE", "Delmarva, September 2026 (drifter 7810640)", 7810640, "Delmarva, September 2026"),
-        ("mendosep2026", "mendo_sep", "MS", "Mendocino, September 2026 (drifter 7810648)", 7810648, "Mendocino, September 2026"),
-        ("mendonov2026", "mendo_nov", "MN", "Mendocino, November 2026 (drifter 7810647)", 7810647,
+# The two Mendocino drifters share one label series (same radar site and model): ME1-ME4 in September, ME5-ME10 in
+# November, so "start" is the first number of a region's labels.
+for _k, _reg, _pre, _start, _title, _id, _where in (
+        ("delmarva2026", "delmarva", "DE", 1, "Delmarva, September 2026 (drifter 7810640)", 7810640, "Delmarva, September 2026"),
+        ("mendosep2026", "mendo_sep", "ME", 1, "Mendocino, September 2026 (drifter 7810648)", 7810648,
+         "Mendocino, September 2026"),
+        ("mendonov2026", "mendo_nov", "ME", 5, "Mendocino, November 2026 (drifter 7810647)", 7810647,
          "Mendocino, November-December 2026 (ERA5 wind ends 2026-11-28 12:00)")):
-    REGIONS[_k] = {"prefix": _pre, "title": _title, "wind": REPO / "data" / f"era5_wind_{_reg}.nc",
+    REGIONS[_k] = {"prefix": _pre, "start": _start, "title": _title, "wind": REPO / "data" / f"era5_wind_{_reg}.nc",
                    "work": REPO / "runs" / "work" / "extra" / _reg / "loop", "model_name": "ESPC",
                    "radar_name": "HF radar (6 km)", "note": _NDBC.format(id=_id, where=_where)}
 
@@ -322,8 +325,8 @@ def main(argv=None):
     warnings.filterwarnings("ignore")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--region", choices=["all", *REGIONS], default="all",
-                    help="oct2021 (CA1-CA14), ny2026 (NY1-NY8), delmarva2026 (DE1-DE7), mendosep2026 (MS1-MS4), "
-                         "mendonov2026 (MN1-MN6) or all (default)")
+                    help="oct2021 (CA1-CA14), ny2026 (NY1-NY8), delmarva2026 (DE1-DE7), mendosep2026 (ME1-ME4), "
+                         "mendonov2026 (ME5-ME10) or all (default)")
     ap.add_argument("--scenarios", nargs="*", help="scenario ids, e.g. M5 N3 (default: all in the region)")
     ap.add_argument("--out", default=str(REPO / "demo_results" / "dashboard"))
     a = ap.parse_args(argv)
@@ -370,9 +373,10 @@ def main(argv=None):
         clean = xr.open_dataset(sl.CLEAN).load()
         forcing = sl.Forcing(reg["work"], model=freg["model"])
         WIND = reg["wind"]
-        # CA1, CA2, ... / NY1, NY2, ... numbered by start time within the region (independent of --scenarios)
-        labels = {sid: f"{reg['prefix']}{n}"
-                  for n, sid in enumerate(sorted(scen, key=lambda x: pd.Timestamp(scen[x][2]["t0"])), 1)}
+        # CA1, CA2, ... / NY1, NY2, ... numbered by start time within the region (independent of --scenarios);
+        # Mendocino November continues the September numbers (ME5-ME10)
+        labels = {sid: f"{reg['prefix']}{n}" for n, sid in
+                  enumerate(sorted(scen, key=lambda x: pd.Timestamp(scen[x][2]["t0"])), reg.get("start", 1))}
         for sid in todo:
             print(f"  {rname} {sid} ({labels[sid]}) ...", flush=True)
             row = build(sid, scen[sid], forcing, track, clean, out, labels[sid],

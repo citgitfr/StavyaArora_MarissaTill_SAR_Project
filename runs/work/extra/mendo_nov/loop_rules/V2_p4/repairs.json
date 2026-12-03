@@ -1,0 +1,8 @@
+[
+  {
+    "action": "shift_time",
+    "param": 2.0,
+    "file": "runs/cases_loop_mendo_nov/V2_p4/radar.nc",
+    "out": "/Users/marissatill/ClaudeProjects/StavyaArora_MarissaTill_SAR_Project/runs/work/extra/mendo_nov/loop_rules/V2_p4/radar_fixed_1.nc"
+  }
+]
