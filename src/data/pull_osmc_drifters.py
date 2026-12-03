@@ -4,11 +4,13 @@ this script only saves what the feed says; cleaning happens offline (src/drifter
 
   python src/data/pull_osmc_drifters.py                      # 2026-09-01..12-02, California box, ~1 MB or less
   python src/data/pull_osmc_drifters.py --dry-run            # print the requests only
+  python src/data/pull_osmc_drifters.py --box 38.5 49 -130 -122 --name pnw     # N. California, Oregon, Washington
+  python src/data/pull_osmc_drifters.py --box 24 46 -82 -63 --name east        # US East Coast
 
 Requests (3): the dataset's variable list; ID, time and position of every row typed "DRIFTING BUOYS" in the box and
 dates; OceanOPS metadata rows for those IDs (one request with a regular expression of the IDs). Every request is
 logged to data/survey/requests.log. Never overwrites an output file.
-Outputs: data/drifters/osmc_<start>_<end>.csv, data/drifters/osmc_<start>_<end>_meta.csv
+Outputs: data/drifters/osmc_[<name>_]<start>_<end>.csv, data/drifters/osmc_[<name>_]<start>_<end>_meta.csv
 """
 import argparse
 import io
@@ -59,9 +61,10 @@ def main(argv=None):
     ap.add_argument("--end", default="2026-12-02T00:00:00Z")
     ap.add_argument("--box", nargs=4, type=float, default=[31.0, 38.5, -125.0, -117.0],
                     metavar=("LAT0", "LAT1", "LON0", "LON1"))
+    ap.add_argument("--name", default="", help="region tag in the output name (default: none, the California box)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
-    tag = f"{a.start[:10]}_{a.end[:10]}".replace("-", "")
+    tag = (f"{a.name}_" if a.name else "") + f"{a.start[:10]}_{a.end[:10]}".replace("-", "")
     out = REPO / "data" / "drifters" / f"osmc_{tag}.csv"
     out_meta = out.with_name(f"osmc_{tag}_meta.csv")
     for p in (out, out_meta):
