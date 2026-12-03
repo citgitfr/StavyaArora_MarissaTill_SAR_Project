@@ -401,6 +401,62 @@ def ny_section():
     return L
 
 
+def extra_section():
+    """Three more 2026 drifters (Delmarva, Mendocino Sep/Nov), from committed results (and figures if drawn)."""
+    extra = [d for d in DRIFTERS_2026 if d["letter"] != "N" and (d["results"] / "loop_all_seeds30" / "summary.json").exists()]
+    if not extra:
+        return []
+    fc = lambda r, k: f"{json.loads((REPO / 'runs/results/extra' / f'forecast_{r}' / 'summary.json').read_text(encoding='utf-8'))['all'][k]['mean_sep_km_24h']:.1f}"  # noqa: E731,E501
+    regs = {"D": ("delmarva", "Delmarva 7810640"), "S": ("mendo_sep", "Mendocino 7810648, September"),
+            "V": ("mendo_nov", "Mendocino 7810647, November")}
+    L = ["## Three more 2026 drifters: Delmarva and Mendocino (September, November)",
+         "Same steps as New York (owner-approved overnight run, 2026-12-03). Radar from NOAA NDBC's THREDDS server "
+         "(`src/data/pull_ndbc_hfr.py`, the source of the CoastWatch datasets, which were not loaded that night; "
+         "checked identical on two New York days). The frozen check passes most clean windows (Delmarva 77/78, "
+         "September 45/49, November 52/62; every failure is the lag test). Scenarios: hardest fault first "
+         "(`src/make_loop_cases_extra.py`, committed before generation). D3 (100x + 3 h shift) is left out of the "
+         "loop: the OSMC feed has no positions 2026-09-10 22:00..09-11 00:00 for any buoy; its decisions were "
+         "checked directly (agent and v1 rule table repaired it exactly; v2 escalated).", "",
+         "**24 h forecasts vs the drifter** (mean miss, km; windows every 6 h)", "",
+         rd.table(["Drifter", "Radar + model", "Model only", "No motion", "Radar + model, 1% wind", "3% wind"],
+                  [[name, fc(r, "radar_blend|0"), fc(r, "model_only|0"), fc(r, "no_motion|0"),
+                    fc(r, "radar_blend|0.01"), fc(r, "radar_blend|0.03")] for r, name in regs.values()]), ""]
+    for d in extra:
+        s = json.loads((d["results"] / "loop_all_seeds30" / "summary.json").read_text(encoding="utf-8"))
+        pol = {p["policy"]: p for p in s["policies"]}
+        over = {p["policy"]: p for p in s["over_seeds"]}
+        paired = {x["policy"]: x for x in s["paired"] if x["reference"] == "perfect"}
+        per = pd.read_csv(d["results"] / "loop_all_seeds30" / "periods.csv")
+        n_per = int(per[(per["seed"] == 0) & (per["policy"] == "perfect")].shape[0])
+        r1, r2 = (f"agent_{r}" for r in d["runs"])
+        names = {"no_qc": "No QC", "model_only": "Model only", "scripted": "Rule table v1", "loop_rules": "Loop rules v2",
+                 r1: "Loop agent (repeat 1)", r2: "Loop agent (repeat 2)", "perfect": "Perfect radar (reference)"}
+        rows = []
+        for k, label in names.items():
+            if k in pol:
+                p, x = pol[k], paired.get(k)
+                rows.append([label, f"{p['silent_errors']}/{n_per}", p["escalations"], p["false_alarms"],
+                             f"{p['reforecasts']} ({p['reforecasts_unclean']})", f"{over[k]['mean_p_found_24h']:.3f}",
+                             f"{x['mean_diff']:+.4f} ({x['se_over_seeds']:.4f})" if x else "—"])
+        sc = sorted(s["p_found_24h_by_scenario_mean_over_seeds"])
+        L += [f"### {d['name']} ({sc[0]}-{sc[-1]}{', without D3' if d['letter'] == 'D' else ''}; "
+              f"{s['seeds']} forecast seeds)", "",
+              rd.table(["Policy", "Silent errors", "Escalations", "False alarms", "Re-forecasts (with faulty radar)",
+                        "Mean P(found by 24 h)", "Paired difference vs perfect (SE)"], rows), ""]
+        if (d["sim"] / "sim_grid.png").exists():
+            rel = d["sim"].name
+            L += [f"![{d['name']}: forcing x planner]({rel}/sim_grid.png)", ""]
+            for sid in sorted({p.name.split("_")[1] for p in d["sim"].glob("sim_*_maps.png")}):
+                L += [f"{sid}: ![{sid} maps]({rel}/sim_{sid}_maps.png)", ""]
+    L += ["In Mendocino November, the agent's two repeats disagreed on V1 (radar 25% too fast): repeat 1 escalated "
+          "(the radar now and the radar used before disagree, and the tools cannot say which is right); repeat 2 "
+          "decided the earlier, clean radar was the faulty one, citing \"the clean value of about 1.1\" for the "
+          "radar/model speed ratio, a number no tool gave, then used the faulty radar and re-forecast with it "
+          "(3 silent errors). This is the first loop-agent silent error on any drifter, and the first time the "
+          "invented reference (seen before in L3 and M4) changed a decision.", ""]
+    return L
+
+
 def report(demo, commit, seeds_run, all_dir):
     s4 = json.loads((SCORES / "summary.json").read_text(encoding="utf-8"))["policies"]
     sl = json.loads((all_dir / "summary.json").read_text(encoding="utf-8"))
@@ -518,6 +574,7 @@ def report(demo, commit, seeds_run, all_dir):
               "general, only that it did not help here.", ""]
     L += sim_section()
     L += ny_section()
+    L += extra_section()
     L += ["## What the demo shows, and its limits",
           "- **Decisions:** v2 made the rule table and the agent safer on fresh cases (more broken models escalated, "
           "every shift + fault case handled). In the loop the agent with memory made no silent errors in "
@@ -533,9 +590,13 @@ def report(demo, commit, seeds_run, all_dir):
           "silent errors, the rule tables did. There radar helps the search (model only is 0.007 below perfect "
           "radar), but faulty radar again sometimes lands closer to the drifter. The frozen thresholds do not all "
           "carry over: v2 escalates clean deliveries because the real model is faster than the October-based bound.",
-          "- **Not tested:** more drifters than these two in the loop (the seed standard error covers forecast noise "
-          "only), and the core-4 benchmark on new data.", "",
-          "Commands: docs/pipeline.md (F1-F23). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`."]
+          "- **Three more 2026 drifters (Delmarva, Mendocino September and November)**: over the four 2026 drifters "
+          "(100 scored periods per policy), the loop agent made 0 silent errors in 7 of 8 runs and 3 in one "
+          "(Mendocino November repeat 2, V1, after citing a number no tool gave); rule table v1 made 19, the v2 "
+          "rules 15. Its mean P(found) stays within 0.014 of perfect radar on every drifter.",
+          "- **Not tested:** the core-4 benchmark on new data; drifters whose drogue status is known (not stated for "
+          "any 2026 buoy). The seed standard error covers forecast noise only.", "",
+          "Commands: docs/pipeline.md (F1-F27). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`."]
     (OUT / "final_demo.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 

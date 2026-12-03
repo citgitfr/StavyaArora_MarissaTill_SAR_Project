@@ -96,6 +96,26 @@
 - Wind: ERA5 10 m wind, 2026-09-23..11-28, 38.5-42.5 N, 75.5-66.5 W -> data/era5_wind_ny.nc (7.6 MB).
 - Accessed 2026-12-03 by the owner. Not committed.
 
+### Three more drifters, Delmarva and Mendocino 2026 (forecasts and the search loop)
+- HF radar: NOAA NDBC THREDDS (OPeNDAP), https://dods.ndbc.noaa.gov/thredds/dodsC/hfradar_usegc_6km (East Coast) and
+  .../hfradar_uswc_6km (West Coast), 6 km, hourly; the source CoastWatch's ucsdHfrE6/W6 are built from (both ERDDAP
+  servers answered "Currently unknown datasetID" on 2026-12-03; checked identical on New York 2026-11-01..02).
+  The window rolls (~3 months; it started 2026-09-02 15:00 that night). src/data/pull_ndbc_hfr.py:
+  Delmarva 2026-09-02 15:00..09-25, 36.2-38.5 N, 76.2-74.0 W -> data/hfr6_delmarva.nc (3.4 MB);
+  Mendocino 09-08..09-23, 38.6-40.6 N, 127-124 W -> data/hfr6_mendo_sep.nc (2.6 MB);
+  Mendocino 11-15..12-03 09:00, 38.4-40.0 N, 127-124 W -> data/hfr6_mendo_nov.nc (pulled to 12-03 10:00, kept as
+  data/hfr6_mendo_nov_full.nc; trimmed to the model's last time so the blend's model covers the radar).
+- Model: HYCOM ESPC-D-V02 (u3z, v3z 2026), surface, 3-hourly (pull_fixtures.py --url-v): Delmarva 08-31..09-25 03:00,
+  35.2-39.5 N, 77.2-73.0 W -> data/espc_delmarva.nc; Mendocino 09-07..09-24 03:00 and 11-14..12-03 09:00,
+  37.4-41.6 / 37.4-41.0 N, 128.5-123.0 W -> data/espc_mendo_sep.nc, data/espc_mendo_nov.nc.
+- Drifters: OSMC_flattened (East and Pacific Northwest pulls, 2026-09-01..12-02) -> hourly tracks
+  data/drifters/drifter_7810640_2026.csv, drifter_7810648_2026.csv, drifter_7810647_2026.csv (src/drifters_2026.py).
+  The feed has no positions 2026-09-10 22:00..09-11 00:00 for any buoy. Type and drogue: not stated.
+- Wind: ERA5 10 m wind (pull_era5.py): data/era5_wind_delmarva.nc (08-31..09-25), era5_wind_mendo_sep.nc
+  (09-07..09-24), era5_wind_mendo_nov.nc (11-14..11-28 12:00, the latest ERA5 hour then).
+- Downloaded 2026-12-03 by Claude Code with the owners' one-time approval (radar requests logged in data/survey/requests.log).
+  Not committed.
+
 ### Access problems found
 - hfrnet-tds.ucsd.edu timed out from the WorkSpace (port 443), and NOAA's ERDDAP mirror returned
   403 (IP blacklisted); the NCEI archive worked. See LOG.md.

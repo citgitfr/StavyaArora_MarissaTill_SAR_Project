@@ -5,7 +5,7 @@ AM/ME/CE 295 (Agentic AI in Scientific Discovery), Caltech, Fall 2026 · Stavya 
 
 **Status: final project in progress (2026-12-03, branch `claude/final`).** Core 4 (v2 of the skill and rule table,
 with escalation criteria) and core 1 (agent judgement inside the search loop) are built, run on freshly generated
-cases and scored, and the loop was repeated on a second drifter (New York, 2026); see "Current project state: final project" below. Lab 4 (2026-11-26) put the cleaning agent inside
+cases and scored, and the loop was repeated on four 2026 drifters (New York, Delmarva, Mendocino); see "Current project state: final project" below. Lab 4 (2026-11-26) put the cleaning agent inside
 a multi-period search loop and checked forecasts against 24 real drifters with ERA5 wind and Leeway. Lab 3 results: [demo_results/lab3_demo.md](demo_results/lab3_demo.md) ·
 Lab 4 results: [demo_results/lab4_demo.md](demo_results/lab4_demo.md) · Final project results: [demo_results/final_demo.md](demo_results/final_demo.md) · Commands: [docs/pipeline.md](docs/pipeline.md) ·
 Work log: [LOG.md](LOG.md)
@@ -51,7 +51,7 @@ planner, comparing an IAMSAR-style plan with a highest-probability plan.
 ### Current project state: final project (in progress)
 All v1 files stay frozen (`forcing_tools.py`, `thresholds.yaml`, `baseline.py`, the forcing-tools skill,
 `sar_loop.py`); everything below is new policies and new files, tested on cases generated after the code was
-committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final project" (F1-F25). Details: [LOG.md](LOG.md),
+committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final project" (F1-F27). Details: [LOG.md](LOG.md),
 2026-11-28 and 2026-11-29.
 
 **Core 4: v2 skill and rule table.**
@@ -120,8 +120,8 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
   highest-odds plan: 0, 0.801 (perfect radar: 0.806 with the highest-odds plan, 0.797 with the square). Most of the
   gap is the currents (no QC with the highest-odds plan: 0.784). In the two shift scenarios (L4, M5) the large
   IAMSAR square on faulty radar found the drifter more often than either of ours.
-- **Second drifter:** the loop also ran on a 2026 New York drifter with 8 new scenarios (see below); the agent again
-  made no silent errors. The seed standard error covers forecast noise only. The blend recipe inside the loop was dropped: in Lab 4, recipes tuned on the
+- **More drifters:** the loop also ran on four 2026 drifters (New York, Delmarva, two off Mendocino; see below); the
+  agent made no silent errors in 7 of 8 runs (3 in one). The seed standard error covers forecast noise only. The blend recipe inside the loop was dropped: in Lab 4, recipes tuned on the
   drifter's past made the loop worse (0.846 and 0.840 vs 0.867), so the plain blend stays the default.
 
 **A second drifter (2026), forecasts only** (runs/results/y2026; data sources in docs/data_survey.md)
@@ -176,6 +176,36 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
 - **Figures:** before / rule table / agent maps and hour-by-hour GIFs for N2 (x100), N3 (x1.25) and N5 (-2 h shift)
   in [demo_results/final_sim_ny/](demo_results/final_sim_ny/); the final demo reruns and checks New York (step 7).
 
+**Three more 2026 drifters in the loop: Delmarva and Mendocino** (runs/results/extra; data in docs/data_sources.md)
+- **Same steps as New York**, run overnight 2026-12-03 with the owners' one-time approval to download. Both NOAA
+  ERDDAP servers had unloaded the radar datasets, so the radar came from NOAA NDBC's THREDDS server, their source
+  (`src/data/pull_ndbc_hfr.py`; identical values on two New York days). Drifters: 7810640 off Delmarva
+  (2026-09-02..23), 7810648 off Mendocino (09-13..20), 7810647 off Mendocino (11-20..12-02). Buoy type and drogue
+  status: not stated.
+- **The frozen check accepts their clean radar** (77 of 78, 45 of 49 and 52 of 62 windows; every failure is the lag
+  test), unlike San Diego.
+- **24 h forecasts** (mean miss): Delmarva radar + model 7.8 km, model 10.8, no motion 14.0; Mendocino September
+  17.3 / 17.5 / 32.8 (a fast drifter); Mendocino November 13.5 / 14.0 / 13.2. Wind makes every forecast worse.
+- **Scenarios, hardest fault first** (`src/make_loop_cases_extra.py`, committed before generation): D1-D8, S1-S4,
+  V1-V6. D3 is left out of the loop because the drifter feed has no positions for 3 hours of its search (09-10 22:00
+  ..09-11 00:00, every buoy); its decisions were checked directly (agent and v1 rule table repaired it exactly).
+- **Silent errors** (30 forecast seeds; runs/results/extra/<drifter>/loop_all_seeds30):
+
+  | Policy | Delmarva (28 periods) | Mendocino Sep (16) | Mendocino Nov (24) |
+  |---|---|---|---|
+  | No QC | 16 | 11 | 16 |
+  | v1 rule table | 3 | 5 | 6 |
+  | v2 loop rules | 3 | 3 | 6 |
+  | **Loop agent** (repeat 1 / 2) | **0 / 0** | **0 / 0** | **0 / 3** |
+
+  Mean P(found by 24 h) vs perfect radar: agent -0.005 (Delmarva), -0.009 / -0.007 (Sep), +0.014 / +0.005 (Nov);
+  differences between policies are again small. Agent cost $39.41 for six runs.
+- **The agent's first silent errors in the loop.** In Mendocino November V1 (radar 25% too fast) the two repeats
+  saw the same tool numbers: repeat 1 escalated; repeat 2 judged the earlier, clean radar to be the faulty one,
+  citing "the clean value of about 1.1" for the radar/model speed ratio, a number no tool gave (the flaw seen
+  before in L3 and M4), used the faulty radar and re-forecast with it. Over the four 2026 drifters (100 periods per
+  policy) the agent made 0 silent errors in 7 of 8 runs; v1 made 19, v2 15.
+
 **Spread: does it help to make the forecast wider where radar and model disagree?** (runs/results/spread_v2)
 - **No, on this drifter.** Fitted on the 19 October tuning windows (pre-registered, before any test window was
   looked at), the disagreement term came out as zero, so the "situation-dependent" spread equals a constant one,
@@ -218,7 +248,7 @@ committed. Commands: [docs/pipeline.md](docs/pipeline.md), section "Final projec
 | Core 1 | Agent judgement inside the loop: per period, trust the radar now or not, re-forecast or only update, choose or re-check the blend recipe with the newest data, escalate on contradictory evidence | built and run on 14 scenarios (2026-11-28/29); re-forecasting tested after radar outages (did not help on this drifter); blend recipe dropped (see above) |
 | Core 4 | v2 of the skill and rule table: fix the time-shift (lag) bias and add the escalation criteria in [docs/escalation.md](docs/escalation.md), tested on fresh cases, including ones that need escalation | built and run (2026-11-28); the lag is routed to a person instead of corrected (see above) |
 | Spread | A spread that depends on the situation (e.g. larger where radar and model disagree), checked on the searched drifter, so the highest-odds plan beats the IAMSAR square at 24 h too | tested (2026-11-29): the disagreement term fitted to zero; a constant 0.22 m/s helps the loop, not the single 24 h search (see above) |
-| Breadth | Radar for more periods once NOAA's server is back (more fault cases, several fault seeds, confidence intervals); objects that feel wind (undrogued drifters) | partly: 8 more loop scenarios on the October radar and 30 forecast seeds with standard errors (2026-11-29); one 2026 San Diego drifter with 6 km radar, forecasts only, and one 2026 New York drifter with forecasts and the search loop on 8 new scenarios (2026-12-03, see above); radar for other periods waits on NCEI; undrogued (wind) objects not started |
+| Breadth | Radar for more periods once NOAA's server is back (more fault cases, several fault seeds, confidence intervals); objects that feel wind (undrogued drifters) | partly: 8 more loop scenarios on the October radar and 30 forecast seeds with standard errors (2026-11-29); one 2026 San Diego drifter with 6 km radar, forecasts only, and four 2026 drifters (New York, Delmarva, Mendocino September and November) with forecasts and the search loop on 26 new scenarios, 25 scored (2026-12-03, see above); radar for other periods waits on NCEI; undrogued (wind) objects not started |
 
 Done in Lab 4: the blend recipe inside the loop (core 2) and a calibrated spread (core 3), both reported above.
 

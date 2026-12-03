@@ -705,3 +705,44 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
 - Figures (src/final_sim_viz.py --region ny2026, 3 seeds): N2, N3, N5; the highest-odds runs equal the 30-seed loop
   (384/384 rows). The final demo gained step 7 (New York: regenerate deliveries, rerun both rule tables, rebuild the
   agents' repairs, rerun the loop and the figures, check each against the committed results).
+
+## 2026-12-03/04 (three more drifters in the loop: Delmarva 7810640, Mendocino 7810648 and 7810647; overnight)
+- **Owner decision (in chat):** do both Mendocino drifters and Delmarva the same way as New York, overnight; Claude
+  Code may download the data itself, this once; skip Delmarva if its radar is gone; if a drifter's clean radar fails
+  the check, forecasts only; faults hardest first; add them to the final demo; raise anything that needs a decision
+  in the morning and carry on with the other drifters.
+- **Radar from NDBC.** Both NOAA ERDDAP servers (CoastWatch, upwell) answered "Currently unknown datasetID" for
+  ucsdHfrE6 and ucsdHfrW6. Their `sourceUrl`, NDBC THREDDS (hfradar_usegc_6km, hfradar_uswc_6km), serves the same
+  data with the same rolling window (from 2026-09-02 15:00 that night). New src/data/pull_ndbc_hfr.py; checked on
+  New York 2026-11-01..02: identical gaps, max difference 1.2e-7 m/s. Delmarva's radar was still there (its stretch
+  starts 09-01; the radar from 09-02 15:00). curl is not allowed in this repository, so every request went through
+  the download scripts.
+- **Radar along each drifter** (hourly, at or next to it): Delmarva 09-02..09-23 (454 of 519 h), Mendocino Sep
+  09-13..09-20, Mendocino Nov 11-20..12-02.
+- **Frozen check on clean radar:** Delmarva 77/78 windows pass, Sep 45/49, Nov 52/62; every failure is the lag test
+  (Nov 11-22 18:00..11-25 00:00). Correlation medians 0.44-0.57, 0.22-0.46, 0.47-0.49; speed ratio 0.92-0.98.
+- **24 h forecasts** (mean miss; radar + model / model / no motion): Delmarva 7.8 / 10.8 / 14.0 km (70 windows; radar
+  closer than the model in 79%), Sep 17.3 / 17.5 / 32.8 (37 windows, a fast drifter), Nov 13.5 / 14.0 / 13.2 (35).
+  Wind 1% and 3% make every forecast worse.
+- **Scenarios** (src/make_loop_cases_extra.py, committed before generation; seeds 1212-1214): D1-D8, S1-S4, V1-V6,
+  faults in the owners' order (x1.25, -2 h, x100 + 3 h, swap, +2 h, x100, outage, clean), every delivery ending where
+  the clean check passes. A throwaway generation (seed 99) into the scratch folder first.
+- **Two problems found and handled:** (1) The OSMC feed has no positions 2026-09-10 22:00..09-11 00:00 for every
+  buoy, inside D3's 24 h search; the loop needs the drifter every hour, so D3 is left out of the loop
+  (`--scenarios`), not interpolated (that would change the track rule after seeing results). D3's repairs were
+  checked directly: the agent (both runs) and the v1 rule table rebuilt the clean radar exactly (max difference
+  6e-8 m/s); v2 escalated (shift_plus_repair). (2) The November radar ran one hour past the model (12-03 10:00 vs
+  09:00) and the perfect-radar blend refused it; the radar file was trimmed to 09:00 (original kept as
+  data/hfr6_mendo_nov_full.nc) and the regenerated deliveries were identical (48/48 files).
+- **Agent runs:** loopde_rep1 $8.50, loopde_rep2 $8.53, loopms_rep1 $4.49, loopms_rep2 $4.66, loopmn_rep1 $6.64,
+  loopmn_rep2 $6.59 (total $39.41; no denials). The two repeats ran in parallel chains. Repeat agreement: Delmarva 32/32,
+  Sep 13/16 (S4 swap: rep1 repaired, rep2 used the model), Nov 21/24 (V1).
+- **Silent errors** (30 seeds): Delmarva (28 periods) no QC 16, v1 3, v2 3, agent 0 and 0; Sep (16) 11, 5, 3, 0
+  and 0; Nov (24) 16, 6, 6, 0 and 3. No false alarms anywhere. Mean P(found by 24 h) minus perfect radar, agent:
+  -0.005 (Delmarva), -0.009 / -0.007 (Sep), +0.014 / +0.005 (Nov).
+- **The agent's first silent errors in the loop:** Nov repeat 2, V1 periods 2-4 (radar 25% too fast). Repeat 1
+  escalated as contradictory. Repeat 2 judged period 1's clean radar to be the faulty one, citing "the clean value of
+  about 1.1" for the radar/model speed ratio (no tool gave it; the same flaw as L3/M4), used the faulty radar and
+  re-forecast with it. Before, the invented number never changed a decision; here it did.
+- Figures (3 seeds; showcase D1 D2 D7, S1 S2 S4, V1 V5 V2) match the 30-seed loops row by row. The final demo's
+  2026 step now covers all four drifters (steps 7-10).
