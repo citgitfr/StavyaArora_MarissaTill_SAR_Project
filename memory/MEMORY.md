@@ -18,6 +18,8 @@ Format: `- YYYY-MM-DD [decision|fact] text (source: ...)`. Under 40 lines. Fix o
 - 2026-11-28 [decision] The lab report, slides and their generator (docs/lab4_report*, scripts/make_lab4_slides.py) and personal handoff notes stay out of git. Owners commit, push and merge (pull request into main). (source: owner decision 2026-11-28)
 - 2026-12-02 [decision] Developer sessions may make read-only data-catalog lookups (dataset lists, descriptions, per-platform summaries); downloads still need the owners' yes per file. The built-in browser blocks these data sites by organization policy, so owners run scripts/survey_data.py. The evaluated agent stays offline. (source: owner approval in chat; docs/data_survey.md)
 
+- 2026-12-03 [decision] One-time owner approval for Claude Code to download the data for three more 2026 drifters (Delmarva, Mendocino x2). It does not carry over: later downloads need the owners' yes again. (source: owner in chat 2026-12-03, LOG.md)
+
 ## Facts about the data and tools
 - 2026-10-28 [fact] HF radar = NCEI SIO hourly 2 km files (NDBC and 25-hour averages excluded). Model = HYCOM GLBy0.08 expt_93.0, surface. Box 32.8-34.2 N, 120.0-117.5 W; 2021-08-10 00:00 to 2021-08-11 23:00 UTC. (source: docs/data_sources.md)
 - 2026-10-28 [fact] Unit strings 'm s-1' and 'm/s' are the same unit; the tools compare normalized units. (source: LOG.md)
@@ -32,3 +34,4 @@ Format: `- YYYY-MM-DD [decision|fact] text (source: ...)`. Under 40 lines. Fix o
 - 2026-11-26 [fact] The shell is zsh: unquoted variables are not word-split (`set -- $s` fails), so write each command out in full. (source: LOG.md 2026-11-26)
 - 2026-11-26 [fact] Only the October 2021 period has HF radar; the four other drifter periods (data/, not in git) are model and ERA5 wind only, because NCEI's radar file server timed out on 2026-11-25 and 2026-11-26. (source: docs/data_sources.md)
 - 2026-12-03 [fact] Radar older than ~3 months is only in NCEI's archive (offline through 2026-12-31); CoastWatch ucsdHfr* keep ~3 months (mirror: upwell.pfeg.noaa.gov). The frozen check fails clean 6 km radar vs ESPC-D-V02 (2026), so v1/v2 thresholds do not carry over to other products. (source: LOG.md 2026-12-03, docs/data_survey.md)
+- 2026-12-03 [fact] When CoastWatch/upwell ERDDAP drop ucsdHfr* ("Currently unknown datasetID"), the same radar is on NDBC THREDDS (hfradar_uswc_6km, hfradar_usegc_6km; src/data/pull_ndbc_hfr.py), same ~3-month window. The OSMC drifter feed can have hour gaps for every buoy; check each scenario's 24 h track before generating. (source: LOG.md 2026-12-03/04)
