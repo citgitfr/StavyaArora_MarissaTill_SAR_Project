@@ -18,6 +18,7 @@ python -m unittest discover tests                             # all unit tests, 
 python src/run_demo.py --replay                               # ~13 min, then open demo_results/lab3_demo.md
 python src/run_lab4_demo.py                                   # ~10 min, then open demo_results/lab4_demo.md
 python src/run_final_demo.py                                  # ~8 min, then open demo_results/final_demo.md
+python src/dashboard_build.py                                 # ~5-10 min, then open demo_results/dashboard/index.html (web replay, 39 scenarios)
 ```
 The Lab 4 demo runs the search loop (6 scenarios x 4 periods, radar faults starting mid-stream) and compares the
 cleaning agent with the rule table delivery by delivery, including the agent's best case and where it still fails.

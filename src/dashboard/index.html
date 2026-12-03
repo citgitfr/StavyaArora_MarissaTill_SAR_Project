@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maritime SAR Analytics</title>
+<style>
+:root {
+  --bg: #f6f5f1; --card: #ffffff; --ink: #1d1d1b; --ink2: #5c5b57; --ink3: #8a8983; --line: #dedcd4; --line2: #c4c2b8;
+  --accent: #1f5fa8; --accent-bg: #dbe8f7; --red: #c0392b; --ok: #2e7d32; --warn: #b26a00;
+  --land: #d9d6cc; --ocean: #f3f6f8; --nodata: #e9e7e1; --dot: 30,30,30; --hdr-bg: rgba(246,245,241,.96);
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --c-noqc: #e4572e; --c-rules: #d99400; --c-agent: #2563eb; --hdrh: 64px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --card: #1f1f1e; --ink: #ecebe6; --ink2: #b0aea6; --ink3: #85837c; --line: #34332f; --line2: #4a4944;
+    --accent: #7fb0ea; --accent-bg: #1c3550; --red: #ef7a6a; --ok: #7cc47f; --warn: #e3a64a;
+    --land: #3a3934; --ocean: #1b2126; --nodata: #2b2a27; --dot: 240,240,235; --hdr-bg: rgba(22,22,21,.96);
+    --c-noqc: #ff7a55; --c-rules: #ffbf3c; --c-agent: #6ea8ff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161615; --card: #1f1f1e; --ink: #ecebe6; --ink2: #b0aea6; --ink3: #85837c; --line: #34332f; --line2: #4a4944;
+  --accent: #7fb0ea; --accent-bg: #1c3550; --red: #ef7a6a; --ok: #7cc47f; --warn: #e3a64a;
+  --land: #3a3934; --ocean: #1b2126; --nodata: #2b2a27; --dot: 240,240,235; --hdr-bg: rgba(22,22,21,.96);
+  --c-noqc: #ff7a55; --c-rules: #ffbf3c; --c-agent: #6ea8ff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+header { position: sticky; top: 0; z-index: 20; background: var(--hdr-bg); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line);
+  padding: 13px 22px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+header .sub { font-size: 14px; }
+header button, header select { font-size: 14.5px; padding: 7px 13px; }
+h1 { font-size: 23px; font-weight: 650; margin: 0; }
+h2 { font-size: 14px; font-weight: 600; margin: 0; }
+.sub { color: var(--ink2); font-size: 12.5px; }
+button, select { font: inherit; font-size: 13px; color: var(--ink); background: var(--card); border: 1px solid var(--line2);
+  border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--ink3); }
+button.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+main { display: grid; grid-template-columns: minmax(460px, 680px) minmax(0, 1fr); gap: 14px; padding: 14px 20px 20px; }
+@media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.left { display: flex; flex-direction: column; gap: 14px; min-width: 0; position: sticky; top: calc(var(--hdrh) + 10px); align-self: start;
+  max-height: calc(100vh - var(--hdrh) - 20px); }
+.left .logcard { flex: 1; min-height: 160px; display: flex; flex-direction: column; }
+@media (max-width: 1100px) { .left { position: static; max-height: none; } }
+.right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hdr { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.left h2 { font-size: 15.5px; }
+.left .hdr .sub { font-size: 13px; }
+#log { font-size: 13.5px !important; }
+#log .cmd, #log .out { font-size: 12.5px !important; }
+.hdr .sub { margin-left: auto; }
+/* flowchart: bright pastel boxes, dark text in both themes */
+#flow { width: 100%; height: auto; display: block; }
+#flow .box rect.frame { stroke-width: 1.4; transition: stroke .2s, stroke-width .2s; }
+#flow .box.active rect.frame { stroke: #2563eb; stroke-width: 4.5; filter: drop-shadow(0 0 7px rgba(37,99,235,.55)); }
+#flow .box.done rect.frame { stroke: #6b7280; stroke-width: 1.8; }
+#flow #b-data rect.frame, #flow #b-data.done rect.frame { stroke: #8b6fd6; stroke-width: 2.2; }
+#flow #b-data.active rect.frame { stroke: #2563eb; stroke-width: 4.5; }
+#flow .box text { fill: #1d1d1b; font-size: 13px; }
+#flow .box .title { font-weight: 700; font-size: 15.5px; }
+#flow .box.active .title { fill: #1d4ed8; }
+#flow .box .status { fill: #1e4fa3; font-size: 12px; font-weight: 700; }
+#flow .chip rect { fill: #ffffff; stroke: #9cc3ea; stroke-width: 1; }
+#flow .chip text { font-size: 12px; fill: #33475b; }
+#flow .chip.active rect { fill: #2563eb; stroke: #2563eb; }
+#flow .chip.active text { fill: #fff; font-weight: 700; }
+#flow .chip.done rect { stroke: #2563eb; stroke-width: 1.5; }
+#flow .chip.done text { fill: #1d4ed8; }
+#flow .arrow path { stroke: var(--ink3); stroke-width: 1.6; fill: none; }
+#flow .arrow text { fill: var(--ink2); font-size: 12px; font-style: italic; }
+#flow .arrow.active path { stroke: #2563eb; stroke-width: 3; stroke-dasharray: 8 5; animation: dash 0.8s linear infinite; }
+#flow .arrow.loop path { stroke: #e0483a; }
+#flow .arrow.loop text { fill: #e0483a; }
+#flow .arrow.loop.active path { stroke: #e0483a; }
+#flow .arrow.dashed path { stroke-dasharray: 5 4; }
+@keyframes dash { to { stroke-dashoffset: -26; } }
+#log { flex: 1; min-height: 0; overflow-y: auto; font-size: 12.5px; }
+#log .e { padding: 5px 7px; border-left: 3px solid transparent; margin: 1px 0; }
+#log .e.cur { border-left-color: var(--accent); background: var(--accent-bg); }
+#log .ph { font-weight: 700; margin-top: 8px; padding: 4px 0; border-top: 1px solid var(--line); }
+#log .cmd { font-family: var(--mono); font-size: 11.5px; color: var(--ink); word-break: break-all; }
+#log .out { font-family: var(--mono); font-size: 11.5px; color: var(--ink2); }
+#log .note { font-style: italic; color: var(--ink2); }
+#log .dec { font-weight: 600; }
+#log .rules { color: var(--c-rules); font-weight: 400; }
+#log .noqc { color: var(--c-noqc); font-weight: 400; }
+.gridA { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 800px) { .grid3, .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.panel { min-width: 0; }
+.panel .cap { font-size: 12.5px; font-weight: 600; margin: 0 0 3px; }
+.panel .note2 { font-size: 11.5px; color: var(--ink2); min-height: 16px; margin-top: 2px; }
+canvas { width: 100%; display: block; border-radius: 6px; background: var(--ocean); }
+canvas.chart { background: transparent; }
+.sect { position: relative; transition: opacity .3s; }
+.sect.pending { opacity: .35; }
+.sect .wait { display: none; position: absolute; inset: 40px 0 0 0; align-items: center; justify-content: center;
+  font-weight: 600; color: var(--ink2); pointer-events: none; }
+.sect.pending .wait { display: flex; }
+.timebar { display: flex; gap: 10px; align-items: center; margin-top: 8px; font-size: 12.5px; }
+.timebar input { flex: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 11.5px; color: var(--ink2); margin-top: 6px; align-items: center; }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
+.cbar { display: inline-block; width: 110px; height: 10px; border-radius: 3px; vertical-align: -1px; margin: 0 4px;
+  background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725); }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line2); }
+.b-fused { color: var(--ok); border-color: var(--ok); }
+.b-repair { color: var(--accent); border-color: var(--accent); }
+.b-model_only { color: var(--ink2); }
+.b-escalate { color: var(--warn); border-color: var(--warn); }
+.b-silent { color: #fff; background: var(--red); border-color: var(--red); }
+.pol { font-weight: 700; }
+.pol-no_qc { color: var(--c-noqc); } .pol-rules { color: var(--c-rules); } .pol-agent { color: var(--c-agent); }
+#banner { position: fixed; top: calc(var(--hdrh) + 12px); left: 50%; transform: translate(-50%, -30px); opacity: 0; transition: transform .35s, opacity .35s;
+  background: #2563eb; color: #fff; padding: 10px 22px; border-radius: 10px; font-weight: 600; z-index: 30; font-size: 15px; pointer-events: none; }
+#banner.show { transform: translate(-50%, 0); opacity: 1; }
+.periods { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.pcard { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; cursor: pointer; font-size: 12.5px; }
+.pcard.cur { border: 2px solid var(--accent); }
+.pcard .t { font-weight: 700; }
+.pcard .row { display: flex; justify-content: space-between; gap: 6px; margin-top: 3px; align-items: center; }
+.stats { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 12.5px; margin-top: 4px; }
+.stats b { font-size: 15px; }
+.muted { color: var(--ink3); }
+.hist { display: grid; grid-template-columns: 110px repeat(4, minmax(0, 1fr)); gap: 6px 8px; align-items: center; }
+.hist .rowlab { font-size: 12.5px; font-weight: 700; }
+.hist .colhead { font-size: 12px; font-weight: 600; color: var(--ink2); text-align: center; }
+.hist .tile { font-size: 11px; color: var(--ink2); }
+.hist .tile .tc { display: flex; justify-content: space-between; gap: 4px; margin-top: 2px; }
+footer { padding: 0 20px 24px; color: var(--ink3); font-size: 12px; }
+</style>
+<script src="data/index.js"></script>
+</head>
+<body>
+<div id="banner">The model received new data</div>
+<header id="topbar">
+  <div>
+    <h1>Maritime Search and Rescue Analytics</h1>
+    <div class="sub">Replay of saved runs (no Claude calls). Every 6 h a new radar delivery arrives; the agent checks it, OpenDrift forecasts the drift, a search is planned.</div>
+  </div>
+  <div class="controls">
+    <select id="scenSel" aria-label="Scenario"></select>
+    <button id="playBtn">Play</button>
+    <button id="restartBtn">Restart</button>
+    <select id="speedSel" aria-label="Speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="4">4x</option></select>
+    <button id="revealBtn">Show real drifter</button>
+  </div>
+</header>
+<main>
+  <div class="left">
+    <div class="card">
+      <div class="hdr"><h2>The agent's flowchart</h2><span class="sub" id="clock"></span></div>
+      <svg id="flow" viewBox="0 0 665 640" role="img" aria-label="Flowchart of the search loop with the running step highlighted">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a8983"/></marker>
+          <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e0483a"/></marker>
+        </defs>
+        <g class="box" id="b-data"><rect class="frame" x="10" y="10" width="600" height="88" rx="10" fill="#ebe4ff" stroke="#b7a8f2"/>
+          <text class="title" x="310" y="34" text-anchor="middle">1 Data stream</text>
+          <text x="310" y="56" text-anchor="middle">every 6 h: the latest 72 h of HF radar (faults can start mid-stream), <tspan class="mname">HYCOM</tspan>, ERA5 wind</text>
+          <text class="status" id="s-data" x="310" y="82" text-anchor="middle"></text></g>
+
+        <g class="box" id="b-agent"><rect class="frame" x="10" y="130" width="400" height="200" rx="10" fill="#d6ebff" stroke="#8fc1f2"/>
+          <text class="title" x="210" y="155" text-anchor="middle">2 Loop agent (Claude)</text>
+          <text x="210" y="175" text-anchor="middle">loop-judge + forcing-tools-v2; numbers only from tools</text>
+          <g class="chip" id="c-read"><rect x="20" y="188" width="120" height="30" rx="6"/><text x="80" y="207" text-anchor="middle">earlier decisions</text></g>
+          <g class="chip" id="c-check_model"><rect x="150" y="188" width="120" height="30" rx="6"/><text x="210" y="207" text-anchor="middle">check_model</text></g>
+          <g class="chip" id="c-check"><rect x="280" y="188" width="120" height="30" rx="6"/><text x="340" y="207" text-anchor="middle">check · compare</text></g>
+          <g class="chip" id="c-history"><rect x="20" y="226" width="120" height="30" rx="6"/><text x="80" y="245" text-anchor="middle">history vs earlier</text></g>
+          <g class="chip" id="c-repair"><rect x="150" y="226" width="120" height="30" rx="6"/><text x="210" y="245" text-anchor="middle">repair (max 2)</text></g>
+          <g class="chip" id="c-decide"><rect x="280" y="226" width="120" height="30" rx="6"/><text x="340" y="245" text-anchor="middle">decide</text></g>
+          <text x="210" y="284" text-anchor="middle">fused | repair | model_only | escalate</text>
+          <text class="status" id="s-agent" x="210" y="314" text-anchor="middle"></text></g>
+
+        <g class="box" id="b-person"><rect class="frame" x="450" y="130" width="160" height="92" rx="10" fill="#ffe6bf" stroke="#f1bb6a"/>
+          <text class="title" x="530" y="154" text-anchor="middle">Person</text>
+          <text x="530" y="174" text-anchor="middle">handles escalations</text>
+          <text x="530" y="191" text-anchor="middle">(here: model only)</text>
+          <text class="status" id="s-person" x="530" y="211" text-anchor="middle"></text></g>
+
+        <g class="box" id="b-verify"><rect class="frame" x="450" y="235" width="160" height="96" rx="10" fill="#d2f5e1" stroke="#86d8a9"/>
+          <text class="title" x="530" y="258" text-anchor="middle">Verifiers (LLM-free)</text>
+          <text x="530" y="278" text-anchor="middle">check passes before</text>
+          <text x="530" y="294" text-anchor="middle">radar is used</text>
+          <text class="status" id="s-verify" x="530" y="319" text-anchor="middle"></text></g>
+
+        <g class="box" id="b-blend"><rect class="frame" x="10" y="370" width="280" height="96" rx="10" fill="#fff3b8" stroke="#ead36a"/>
+          <text class="title" x="150" y="395" text-anchor="middle">3 Blend (blend.py)</text>
+          <text x="150" y="416" text-anchor="middle">radar where valid,</text>
+          <text x="150" y="433" text-anchor="middle">model elsewhere (hard switch)</text>
+          <text class="status" id="s-blend" x="150" y="455" text-anchor="middle"></text></g>
+
+        <g class="box" id="b-forecast"><rect class="frame" x="330" y="370" width="280" height="96" rx="10" fill="#cff3f6" stroke="#79d1da"/>
+          <text class="title" x="470" y="395" text-anchor="middle">4 Forecast (OpenDrift)</text>
+          <text x="470" y="416" text-anchor="middle">OceanDrift, 500 particles</text>
+          <text x="470" y="433" text-anchor="middle">6 h, K = 1600 m²/s</text>
+          <text class="status" id="s-forecast" x="470" y="455" text-anchor="middle"></text></g>
+
+        <g class="box" id="b-search"><rect class="frame" x="330" y="505" width="280" height="96" rx="10" fill="#ffdcea" stroke="#f29cbf"/>
+          <text class="title" x="470" y="530" text-anchor="middle">5 Search planner</text>
+          <text x="470" y="551" text-anchor="middle">probability map; 3 assets;</text>
+          <text x="470" y="568" text-anchor="middle">highest-odds (greedy) plan</text>
+          <text class="status" id="s-search" x="470" y="590" text-anchor="middle"></text></g>
+
+        <g class="box" id="b-score"><rect class="frame" x="10" y="505" width="280" height="96" rx="10" fill="#d2f5e1" stroke="#86d8a9"/>
+          <text class="title" x="150" y="530" text-anchor="middle">6 Score vs reality</text>
+          <text x="150" y="551" text-anchor="middle">chance the plan finds the real</text>
+          <text x="150" y="568" text-anchor="middle">drifter at its true position</text>
+          <text class="status" id="s-score" x="150" y="590" text-anchor="middle"></text></g>
+        <g class="arrow" id="a12"><path d="M210,99 L210,127" marker-end="url(#ah)"/></g>
+        <g class="arrow" id="a2p"><path d="M411,150 L447,150" marker-end="url(#ah)"/><text x="429" y="124" text-anchor="middle">escalate</text></g>
+        <g class="arrow dashed" id="a2v"><path d="M411,282 L447,282" marker-end="url(#ah)"/></g>
+        <g class="arrow" id="a23"><path d="M110,331 L110,367" marker-end="url(#ah)"/><text x="120" y="354" text-anchor="start">approved radar (or none)</text></g>
+        <g class="arrow dashed" id="a2f"><path d="M330,331 L410,367" marker-end="url(#ah)"/><text x="384" y="345" text-anchor="start">re-forecast earlier periods</text></g>
+        <g class="arrow" id="a34"><path d="M291,418 L327,418" marker-end="url(#ah)"/></g>
+        <g class="arrow" id="a45"><path d="M470,466 L470,503" marker-end="url(#ah)"/><text x="480" y="489" text-anchor="start">particles</text></g>
+        <g class="arrow" id="a56"><path d="M329,553 L293,553" marker-end="url(#ah)"/><text x="311" y="544" text-anchor="middle">plan</text></g>
+        <g class="arrow loop" id="aloop"><path d="M612,560 C662,540 662,440 613,425" marker-end="url(#ahr)"/>
+          <text x="332" y="625" text-anchor="middle">not found: lower the odds where searched (Bayes update), next delivery, next 6 h</text></g>
+
+      </svg>
+    </div>
+    <div class="card logcard">
+      <div class="hdr"><h2>Agent log</h2><span class="sub" id="costNote"></span></div>
+      <div id="log"></div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="card sect" id="sec1">
+      <div class="hdr"><h2>1 · Data as delivered</h2><span class="sub" id="sec1note"></span></div>
+      <div class="grid3">
+        <div class="panel"><p class="cap"><span class="rname">HF radar</span>: speed and direction</p><canvas id="cv-radar"></canvas><div class="note2" id="n-radar"></div>
+          <canvas id="cv-spark" class="chart" style="margin-top:4px"></canvas><div class="note2" id="n-cov"></div></div>
+        <div class="panel"><p class="cap"><span class="mname">HYCOM</span> model currents</p><canvas id="cv-model"></canvas><div class="note2" id="n-model"></div></div>
+        <div class="panel"><p class="cap">ERA5 wind (context: no policy here uses wind)</p><canvas id="cv-wind"></canvas><div class="note2" id="n-wind"></div></div>
+      </div>
+      <div class="timebar"><button id="fieldPlay" class="on">Animate fields</button><input type="range" id="fieldSlider" min="0" max="0" step="1" value="0" aria-label="Hour in the delivery"><span id="fieldTime" style="min-width:190px"></span></div>
+      <div class="legend"><span>current speed 0<span class="cbar"></span>0.6 m/s</span><span><span class="sw" style="background:#ff2d75"></span>faster than 0.6 m/s</span><span><span class="sw" style="background:var(--land)"></span>land</span><span>no colour over the sea: no radar data</span></div>
+    </div>
+
+    <div class="card sect pending" id="sec2">
+      <div class="hdr"><h2>2 · After the agent</h2><span class="sub" id="sec2note"></span></div>
+      <div class="gridA" id="sec2grid">
+        <div class="panel"><p class="cap">Radar the agent handed on</p><canvas id="cv-used"></canvas><div class="note2" id="n-used"></div></div>
+        <div class="panel"><p class="cap">What the agent changed</p><canvas id="cv-diff"></canvas><div class="note2" id="n-diff"></div></div>
+        <div class="panel"><p class="cap">Forcing given to OpenDrift: source</p><canvas id="cv-blend"></canvas><div class="note2" id="n-blend"></div></div>
+        <div class="panel"><p class="cap">Forcing given to OpenDrift: velocities</p><canvas id="cv-force"></canvas><div class="note2" id="n-force"></div></div>
+        <div class="panel" id="cleanPanel"><p class="cap">Clean radar (truth, hidden from everyone)</p><canvas id="cv-clean"></canvas><div class="note2" id="n-clean"></div></div>
+      </div>
+      <div class="legend"><span><span class="sw" style="background:#21918c"></span>radar</span><span><span class="sw" style="background:#b9a77f"></span>model (<span class="mname">HYCOM</span>)</span><span>change 0<span class="cbar" style="background:linear-gradient(90deg,#fde0c5,#e8743b,#8c2d04)"></span>0.3 m/s</span></div>
+      <div class="wait">Waiting for the agent's decision…</div>
+    </div>
+
+    <div class="card sect pending" id="sec3">
+      <div class="hdr"><h2>3 · This period: drift forecast and search, three ways</h2><span class="sub" id="sec3note"></span></div>
+      <div class="grid3">
+        <div class="panel"><p class="cap" id="cap-no_qc"></p><canvas id="cv-drift-no_qc"></canvas><div class="stats" id="st-no_qc"></div></div>
+        <div class="panel"><p class="cap" id="cap-rules"></p><canvas id="cv-drift-rules"></canvas><div class="stats" id="st-rules"></div></div>
+        <div class="panel"><p class="cap" id="cap-agent"></p><canvas id="cv-drift-agent"></canvas><div class="stats" id="st-agent"></div></div>
+      </div>
+      <div class="legend"><span><span class="sw" style="background:#3182bd"></span>probability map</span><span><span class="sw" style="background:rgba(255,127,14,.45);border:1px solid #ff7f0e"></span>area searched this period (3 assets)</span><span><span class="sw" style="background:rgb(var(--dot));border-radius:50%"></span>particles (500, darker = more likely)</span><span><span class="sw" style="background:transparent;border:2px solid var(--ink2);border-radius:50%"></span>forecast centre</span><span class="lgTruth"><span class="sw" style="background:#d62728"></span>real drifter and its track</span></div>
+      <div class="sub" style="margin-top:4px">All three use the same OpenDrift set-up and the same search planner; only the currents differ. No QC = the radar fed to OpenDrift exactly as delivered.</div>
+      <div class="wait">Waiting for the forecast…</div>
+    </div>
+
+    <div class="card" id="sec4">
+      <div class="hdr"><h2>4 · The search over time</h2><span class="sub">each tile: the probability map and the area searched at the end of that period (grey dashed: areas searched before)</span></div>
+      <div class="hist" id="hist"></div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="panel"><p class="cap">Chance the drifter has been found by now</p><canvas id="cv-pfound" class="chart"></canvas></div>
+        <div class="panel"><p class="cap">Forecast centre to the real drifter (km)</p><canvas id="cv-miss" class="chart"></canvas><div class="note2" id="n-miss"></div></div>
+      </div>
+      <div class="legend"><span><span class="sw" style="background:var(--c-noqc)"></span>No QC (radar as delivered)</span><span><span class="sw" style="background:var(--c-rules)"></span>Rule table v2 (script)</span><span><span class="sw" style="background:var(--c-agent)"></span>Loop agent (Claude)</span></div>
+    </div>
+
+    <div class="card">
+      <div class="hdr"><h2>Periods</h2><span class="sub">click a period to jump to it</span></div>
+      <div class="periods" id="periods"></div>
+    </div>
+  </div>
+</main>
+<footer id="foot">Data: HF radar (NOAA NCEI, SIO 2 km), HYCOM GLBy0.08, ERA5 wind, Global Drifter Program buoy 300534061399950, October 2021. Built by src/dashboard_build.py from saved decisions and transcripts; every number shown comes from a tool output or the LLM-free loop.</footer>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const INDEX = window.SAR_INDEX || [];
+const VMAX = 0.6, WMAX = 15, DMAX = 0.3;
+const POLS = ["no_qc", "rules", "agent"];
+const PNAME = { no_qc: "No QC (radar as delivered)", rules: "Rule table v2 (script)", agent: "Loop agent (Claude)" };
+const PSHORT = { no_qc: "No QC", rules: "Rule table", agent: "Agent" };
+const S = { data: null, events: [], i: 0, playing: false, timer: null, speed: 1, reveal: false,
+            frame: 0, fieldTimer: null, fieldPlay: true, extent: null, extentAll: null };
+
+// ---------- decoding ----------
+function bytes(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function dec(s, T) { const u = bytes(s); return new T(u.buffer); }
+function field(f) {
+  if (!f || f === "delivered" || f._u) return f;
+  f._u = dec(f.u, Int16Array); f._v = dec(f.v, Int16Array); f._t = f.times.map((t) => Date.parse(t + "Z"));
+  return f;
+}
+function nearest(f, t) { let bi = 0, bd = Infinity; f._t.forEach((x, i) => { const d = Math.abs(x - t); if (d < bd) { bd = d; bi = i; } }); return bd <= 1.6 * 3600e3 ? bi : -1; }
+function val(f, i, iy, ix) { const g = f.grid; const k = i * g.ny * g.nx + iy * g.nx + ix; const u = f._u[k], v = f._v[k];
+  return (u === -32768 || v === -32768) ? null : [u / 100, v / 100]; }
+function drift(dr) { if (!dr._x) { dr._x = dec(dr.lon, Int32Array); dr._y = dec(dr.lat, Int32Array); dr._w = dec(dr.w, Uint16Array); } return dr; }
+function km(lo1, la1, lo2, la2) { const r = Math.PI / 180, a = Math.sin((la2 - la1) * r / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin((lo2 - lo1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); }
+
+// ---------- colours ----------
+const VIR = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+function ramp(stops, x) { x = Math.max(0, Math.min(1, x)); const p = x * (stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(p)); const f = p - i;
+  const c = stops[i].map((a, j) => Math.round(a + (stops[i + 1][j] - a) * f)); return `rgb(${c[0]},${c[1]},${c[2]})`; }
+const vir = (x) => ramp(VIR, x);
+const ORG = [[253, 224, 197], [232, 116, 59], [140, 45, 4]];
+const BLU = [[222, 235, 247], [107, 174, 214], [8, 69, 148]];
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const pcol = (p) => css({ no_qc: "--c-noqc", rules: "--c-rules", agent: "--c-agent" }[p]);
+
+// ---------- map drawing ----------
+function setup(cv, box) {
+  const w = cv.clientWidth || 300; const latm = (box[2] + box[3]) / 2;
+  const h = Math.round(w * (box[3] - box[2]) / ((box[1] - box[0]) * Math.cos(latm * Math.PI / 180)));
+  const r = window.devicePixelRatio || 1; cv.width = w * r; cv.height = h * r; cv.style.height = h + "px";
+  const ctx = cv.getContext("2d"); ctx.setTransform(r, 0, 0, r, 0, 0);
+  ctx.fillStyle = css("--ocean"); ctx.fillRect(0, 0, w, h);
+  return { ctx, w, h, X: (lon) => (lon - box[0]) / (box[1] - box[0]) * w, Y: (lat) => h - (lat - box[2]) / (box[3] - box[2]) * h };
+}
+function cellRect(m, g, ix, iy) {
+  const lon = g.lon0 + ix * g.dlon, lat = g.lat0 + iy * g.dlat; const dx = Math.abs(g.dlon) / 2, dy = Math.abs(g.dlat) / 2;
+  const x0 = m.X(lon - dx), x1 = m.X(lon + dx), y0 = m.Y(lat + dy), y1 = m.Y(lat - dy);
+  return [x0, y0, x1 - x0 + 0.6, y1 - y0 + 0.6];
+}
+function drawLand(m) {
+  const L = S.data.land; if (!L._m) L._m = dec(L.mask, Uint8Array); const g = L.grid; m.ctx.fillStyle = css("--land");
+  for (let iy = 0; iy < g.ny; iy++) for (let ix = 0; ix < g.nx; ix++) if (L._m[iy * g.nx + ix]) m.ctx.fillRect(...cellRect(m, g, ix, iy));
+}
+function drawSpeed(m, f, i, vmax) {
+  const g = f.grid; let fast = 0, n = 0;
+  for (let iy = 0; iy < g.ny; iy++) for (let ix = 0; ix < g.nx; ix++) {
+    const uv = val(f, i, iy, ix); if (!uv) continue; const s = Math.hypot(uv[0], uv[1]); fast = Math.max(fast, s); n++;
+    m.ctx.fillStyle = s > vmax * 1.001 ? "#ff2d75" : vir(s / vmax); m.ctx.fillRect(...cellRect(m, g, ix, iy));
+  }
+  return { fast, n };
+}
+function arrow(ctx, x, y, dx, dy, col) {
+  const L = Math.hypot(dx, dy); if (L < 0.8) return; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y + dy); ctx.stroke();
+  const a = Math.atan2(dy, dx), hl = Math.min(4, L * 0.45);
+  ctx.beginPath(); ctx.moveTo(x + dx, y + dy); ctx.lineTo(x + dx - hl * Math.cos(a - 0.45), y + dy - hl * Math.sin(a - 0.45));
+  ctx.lineTo(x + dx - hl * Math.cos(a + 0.45), y + dy - hl * Math.sin(a + 0.45)); ctx.closePath(); ctx.fill();
+}
+function drawArrows(m, f, i, vmax, every, col, skip) {
+  const g = f.grid; const step = Math.max(1, every); const cellpx = Math.abs(m.X(g.lon0 + g.dlon * step) - m.X(g.lon0));
+  for (let iy = Math.floor(step / 2); iy < g.ny; iy += step) for (let ix = Math.floor(step / 2); ix < g.nx; ix += step) {
+    const lon = g.lon0 + ix * g.dlon, lat = g.lat0 + iy * g.dlat; if (skip && skip(lon, lat)) continue;
+    const uv = val(f, i, iy, ix); if (!uv) continue; const s = Math.hypot(uv[0], uv[1]); if (!s) continue;
+    const k = Math.min(s, vmax) / vmax * cellpx * 0.95 / s;
+    arrow(m.ctx, m.X(lon), m.Y(lat), uv[0] * k, -uv[1] * k, col);
+  }
+}
+function every(f, m) { const px = Math.abs(m.X(f.grid.lon0 + f.grid.dlon) - m.X(f.grid.lon0)); return Math.max(1, Math.round(14 / Math.max(px, 0.1))); }
+function frameCaption(m, text) { m.ctx.font = "11px sans-serif"; const w = m.ctx.measureText(text).width + 8;
+  m.ctx.fillStyle = "rgba(255,255,255,.85)"; m.ctx.fillRect(4, m.h - 18, w, 15); m.ctx.fillStyle = "#222"; m.ctx.fillText(text, 8, m.h - 7); }
+function bigMsg(m, text) { m.ctx.fillStyle = "rgba(0,0,0,.5)"; m.ctx.fillRect(0, m.h / 2 - 16, m.w, 32); m.ctx.fillStyle = "#fff";
+  m.ctx.font = "600 12.5px sans-serif"; m.ctx.textAlign = "center"; m.ctx.fillText(text, m.w / 2, m.h / 2 + 4); m.ctx.textAlign = "start"; }
+function star(c, x, y, r, col) { c.fillStyle = col; c.strokeStyle = "#fff"; c.lineWidth = 1.3; c.beginPath();
+  for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + j * Math.PI / 5, rr = j % 2 ? r * 0.45 : r; c.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); } c.closePath(); c.fill(); c.stroke(); }
+
+// ---------- events ----------
+const RANK = { data: 0, agent: 1, person: 2, decide: 2, verify: 3, reforecast: 4, blend: 5, forecast: 6, search: 7, score: 8, loop: 9 };
+const CHOICE = { fused: "used as delivered", repair: "repaired", model_only: "radar dropped, model only", escalate: "escalated to a person (model only here)" };
+function fmtT(s) { return s.slice(5, 16).replace("T", " ").replace("-", "/"); }
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function repairText(r) {
+  if (!r) return "";
+  const one = (x) => x && typeof x === "object" ? `${x.action || x.op || "repair"}${x.param !== undefined && x.param !== null ? " " + (x.action === "shift_time" ? (x.param > 0 ? "+" : "") + x.param + " h" : x.param) : ""}` : String(x);
+  return (Array.isArray(r) ? r : [r]).map(one).join(", ");
+}
+function buildEvents(d) {
+  const ev = [];
+  d.periods.forEach((p) => {
+    const A = p.policies.agent, R = p.policies.rules, Q = p.policies.no_qc, k = p.k; const last = p.delivery.times[p.delivery.times.length - 1];
+    ev.push({ k, ph: "data", box: "data", arrow: k > 1 ? "aloop" : null, dur: 3, banner: k > 1,
+      log: { cls: "ph", html: `Period ${k} · ${fmtT(p.t_start)}–${fmtT(p.t_end)} UTC · new delivery: 72 h of radar up to ${fmtT(last)}` },
+      status: { data: `P${k}: radar to ${fmtT(last)}` } });
+    (A.steps || []).forEach((st) => {
+      if (st.kind === "note") { ev.push({ k, ph: "agent", box: "agent", sub: null, dur: 1.6, log: { cls: "note", html: "Agent: " + esc(st.text) } }); return; }
+      if (st.kind === "write") return;
+      const sub = st.sub || (st.cmd.includes("skill") ? null : "read");
+      const subId = sub === "history" && st.kind === "read" ? "read" : sub;
+      ev.push({ k, ph: "agent", box: "agent", sub: subId, arrow: "a12", dur: st.kind === "tool" ? 1.5 : 0.8,
+        log: { cls: "", html: `<div class="cmd">$ ${esc(st.cmd)}</div>` + (st.out ? `<div class="out">→ ${esc(st.out)}</div>` : "") },
+        status: { agent: st.kind === "tool" ? `${st.tool}: ${st.out.slice(0, 44)}` : st.cmd.slice(0, 50) } });
+    });
+    ev.push({ k, ph: "decide", box: "agent", sub: "decide", dur: 2.4,
+      log: { cls: "dec", html: `Decision: <span class="badge b-${A.choice}">${A.choice}</span>${A.repair ? " repair: " + esc(repairText(A.repair)) : ""}${A.criterion ? " · criterion: " + esc(A.criterion) : ""}${A.reforecast ? " · re-forecast" : ""}<div class="note" style="font-weight:400">${esc(A.reason || "")}</div>` +
+        `<div class="rules">Rule table: ${R.choice}${R.repair ? " (" + esc(repairText(R.repair)) + ")" : ""}${R.reforecast ? " + re-forecast" : ""}: ${esc(R.reason || "")}</div>` +
+        `<div class="noqc">No QC: radar used as delivered.</div>` },
+      status: { agent: `decided: ${A.choice}${A.criterion ? " (" + A.criterion + ")" : ""}` } });
+    if (A.choice === "escalate") ev.push({ k, ph: "person", box: "person", arrow: "a2p", dur: 2,
+      log: { cls: "", html: "Sent to a person. In this replay nobody answers, so the period runs on the model only." }, status: { person: `P${k}: ${A.criterion || "escalated"}` } });
+    ev.push({ k, ph: "verify", box: "verify", arrow: "a2v", dur: 1.4,
+      log: { cls: "", html: A.used ? "Verifier: radar handed on, its file is present; check passed before use." : "Verifier: no radar handed on; the model drives this period." },
+      status: { verify: A.used ? (A.used === "delivered" ? "radar passed check" : "repaired file found") : "model only" } });
+    if (A.reforecast && k > 1) ev.push({ k, ph: "reforecast", box: "forecast", arrow: "a2f", dur: 2.2,
+      log: { cls: "", html: `Re-forecast: periods 1–${k - 1} re-run with this delivery's radar; the searches already flown are applied again.` },
+      status: { forecast: `re-running periods 1–${k - 1}` } });
+    ev.push({ k, ph: "blend", box: "blend", arrow: "a23", dur: 1.6,
+      log: { cls: "", html: A.used ? `Blend: radar where it has data, ${MNAME()} elsewhere (hard switch).` : `Blend: model only (${MNAME()}).` },
+      status: { blend: A.used ? "radar + model" : "model only" } });
+    const steps = A.drift.steps;
+    for (let h = 0; h < steps; h++) ev.push({ k, ph: "forecast", box: "forecast", arrow: "a34", hour: h, dur: 0.9,
+      status: { forecast: `hour ${h} of ${steps - 1} · ${A.drift.n} particles` }, log: h === 0 ? { cls: "", html: `OpenDrift: ${A.drift.n} particles, ${steps - 1} h from ${fmtT(p.t_start)} (all three set-ups).` } : null });
+    const pp = (x) => x.drift.plan.pos_predicted.toFixed(2), pf = (x) => x.drift.p_found_cum.toFixed(2);
+    ev.push({ k, ph: "search", box: "search", arrow: "a45", dur: 2.4,
+      log: { cls: "", html: `Search plan: 3 assets each. Predicted chance of success: agent ${pp(A)}, rule table ${pp(R)}, no QC ${pp(Q)}.` },
+      status: { search: `${A.drift.plan.area_searched_km2} km² · predicted ${pp(A)}` } });
+    ev.push({ k, ph: "score", box: "score", arrow: "a56", dur: 2.6,
+      log: { cls: "", html: `Score vs reality: found by now: agent ${pf(A)}, rule table ${pf(R)}, no QC ${pf(Q)}.` },
+      status: { score: `found: agent ${pf(A)} · rules ${pf(R)} · no QC ${pf(Q)}` } });
+    if (k < d.periods.length) ev.push({ k, ph: "loop", box: "search", arrow: "aloop", dur: 1.6,
+      log: { cls: "", html: "Not found: the odds are lowered where the plan searched (Bayes update). Waiting for the next delivery." } });
+  });
+  ev.push({ k: d.periods.length, ph: "end", box: null, dur: 0, log: { cls: "ph", html: "End of the 24 h search." } });
+  return ev;
+}
+
+// ---------- state rendering ----------
+function cur() { return S.events[Math.min(S.i, S.events.length - 1)]; }
+function period() { return S.data.periods[cur().k - 1]; }
+function rankNow() { const e = cur(); return e.ph === "end" ? 99 : RANK[e.ph]; }
+function stage(k) { const e = cur(); if (k < e.k) return 99; if (k > e.k) return -1; return rankNow(); }   // how far period k has got
+function render() {
+  const e = cur(); const p = period();
+  renderFlow(); renderLog(); renderPeriods();
+  $("clock").textContent = `${S.data.label} · period ${e.k} of ${S.data.periods.length} · ${fmtT(p.t_start)}–${fmtT(p.t_end)} UTC`;
+  const r = rankNow();
+  $("sec2").classList.toggle("pending", r < RANK.decide);
+  $("sec3").classList.toggle("pending", r < RANK.decide);
+  $("sec1note").textContent = `period ${e.k} delivery: ${fmtT(p.delivery.times[0])} – ${fmtT(p.delivery.times[p.delivery.times.length - 1])} UTC, every 2 h`;
+  document.querySelectorAll(".lgTruth").forEach((x) => { x.style.display = S.reveal ? "" : "none"; });
+  setupSlider(); drawFields(); drawDrift(); drawHistory(); drawCharts();
+}
+function renderFlow() {
+  const e = cur(); const r = rankNow();
+  const doneAt = { data: 0, agent: 2, person: 2, verify: 3, blend: 5, forecast: 6, search: 7, score: 8 };
+  Object.keys(doneAt).forEach((b) => { const g = $("b-" + b); g.classList.toggle("active", e.box === b); g.classList.toggle("done", e.box !== b && r > doneAt[b]); });
+  const seen = new Set(); let curSub = null;
+  for (let j = 0; j <= S.i; j++) { const x = S.events[j]; if (x.k !== e.k) continue; if (x.sub) seen.add(x.sub); if (j === S.i) curSub = x.sub; }
+  ["read", "check_model", "check", "history", "repair", "decide"].forEach((c) => { const g = $("c-" + c); g.classList.toggle("active", curSub === c && e.box === "agent"); g.classList.toggle("done", seen.has(c) && curSub !== c); });
+  document.querySelectorAll("#flow .arrow").forEach((a) => a.classList.toggle("active", a.id === e.arrow));
+  const st = {}; for (let j = 0; j <= S.i; j++) { const x = S.events[j]; if (x.k === e.k && x.status) Object.assign(st, x.status); }
+  Object.keys(doneAt).forEach((b) => { $("s-" + b).textContent = st[b] || ""; });
+}
+function renderLog() {
+  const L = $("log"); const want = [];
+  for (let j = 0; j <= S.i; j++) if (S.events[j].log) want.push(j);
+  if (L.childElementCount > want.length || (L.childElementCount && +L.lastElementChild.dataset.j > S.i)) L.innerHTML = "";
+  for (let n = L.childElementCount; n < want.length; n++) {
+    const ev = S.events[want[n]]; const div = document.createElement("div"); div.dataset.j = want[n];
+    div.className = "e " + (ev.log.cls || ""); div.innerHTML = ev.log.html; L.appendChild(div);
+  }
+  L.querySelectorAll(".e.cur").forEach((x) => x.classList.remove("cur"));
+  if (L.lastElementChild) { L.lastElementChild.classList.add("cur"); L.scrollTop = L.scrollHeight; }
+  const A = S.data.periods.map((p) => p.policies.agent.cost_usd || 0).reduce((a, b) => a + b, 0);
+  $("costNote").textContent = A ? `agent cost for these ${S.data.periods.length} decisions: $${A.toFixed(2)} (when it ran)` : "";
+}
+function renderPeriods() {
+  const e = cur(); const box = $("periods"); box.innerHTML = "";
+  S.data.periods.forEach((p) => {
+    const st = stage(p.k); const decided = st >= RANK.decide, scored = st >= RANK.score;
+    const se = (x) => S.reveal && x.silent_error ? ' <span class="badge b-silent">silent error</span>' : "";
+    const row = (pol) => { const x = p.policies[pol];
+      return `<div class="row"><span class="pol pol-${pol}">${PSHORT[pol]}</span><span>${decided ? `<span class="badge b-${x.choice}">${pol === "no_qc" ? "as delivered" : x.choice}</span>${se(x)}` : '<span class="muted">…</span>'}${scored ? ` <b>${x.drift.p_found_cum.toFixed(2)}</b>` : ""}</span></div>`; };
+    const d = document.createElement("div"); d.className = "pcard" + (p.k === e.k ? " cur" : "");
+    d.innerHTML = `<div class="t">P${p.k} · ${fmtT(p.t_start)}–${p.t_end.slice(11, 16)}</div>` + POLS.map(row).join("") +
+      `<div class="row muted"><span>bold: chance found by now</span></div>` +
+      (S.reveal ? `<div class="row"><span class="muted">delivery</span><span style="color:${p.policies.agent.delivered_clean ? "var(--ok)" : "var(--red)"}">${p.policies.agent.delivered_clean ? "clean" : "faulty"}</span></div>` : "");
+    d.onclick = () => jumpTo(p.k); box.appendChild(d);
+  });
+}
+
+// ---------- sections 1 + 2: fields ----------
+function setupSlider() {
+  const p = period(); const n = p.delivery.times.length; const sl = $("fieldSlider");
+  if (+sl.max !== n - 1 || sl.dataset.k !== String(p.k) + S.data.id) { sl.max = n - 1; sl.dataset.k = String(p.k) + S.data.id; S.frame = n - 1; sl.value = S.frame; }
+}
+function drawFields() {
+  const p = period(); const d = S.data; const box = d.box; const D = field(p.delivery); const i = Math.min(S.frame, D.times.length - 1); const t = D._t[i];
+  $("fieldSlider").value = i; $("fieldTime").textContent = `${fmtT(D.times[i])} UTC (${(i - (D.times.length - 1)) * 2} h vs newest)`;
+  let m = setup($("cv-radar"), box); drawLand(m); const sr = drawSpeed(m, D, i, VMAX); drawArrows(m, D, i, VMAX, every(D, m), "rgba(255,255,255,.9)");
+  frameCaption(m, fmtT(D.times[i]));
+  $("n-radar").textContent = `fastest ${sr.fast.toFixed(2)} m/s · units as stored: ${D.units}`;
+  spark(p, t);
+  const M = field(p.model); const im = nearest(M, t); m = setup($("cv-model"), box); drawLand(m);
+  if (im >= 0) { const sm = drawSpeed(m, M, im, VMAX); drawArrows(m, M, im, VMAX, every(M, m), "rgba(255,255,255,.9)"); drawLand(m); frameCaption(m, fmtT(M.times[im])); $("n-model").textContent = `fastest ${sm.fast.toFixed(2)} m/s`; }
+  else { bigMsg(m, "no model hour near this time"); $("n-model").textContent = ""; }
+  const W = field(p.wind); m = setup($("cv-wind"), box);
+  if (W) { const iw = nearest(W, t); if (iw >= 0) { const g2 = W.grid; let fast = 0;
+      for (let iy = 0; iy < g2.ny; iy++) for (let ix = 0; ix < g2.nx; ix++) { const uv = val(W, iw, iy, ix); if (!uv) continue; const s = Math.hypot(...uv); fast = Math.max(fast, s); m.ctx.fillStyle = ramp(BLU, s / WMAX); m.ctx.fillRect(...cellRect(m, g2, ix, iy)); }
+      drawLand(m); drawArrows(m, W, iw, WMAX, 1, "#222"); frameCaption(m, fmtT(W.times[iw])); $("n-wind").textContent = `strongest ${fast.toFixed(1)} m/s (blue 0–${WMAX} m/s)`; } }
+  else bigMsg(m, "ERA5 file not found");
+  drawSection2(i, t);
+}
+function spark(p, t) {
+  const cv = $("cv-spark"); const w = cv.clientWidth || 300, h = 34, r = window.devicePixelRatio || 1;
+  cv.width = w * r; cv.height = h * r; cv.style.height = h + "px"; const c = cv.getContext("2d"); c.setTransform(r, 0, 0, r, 0, 0);
+  const cov = p.delivery.coverage_hourly, ts = p.delivery.coverage_times.map((x) => Date.parse(x + "Z"));
+  const mx = Math.max(1, ...cov); c.strokeStyle = "#21918c"; c.lineWidth = 1.4; c.beginPath();
+  cov.forEach((v, j) => { const x = j / (cov.length - 1) * w, y = h - 3 - v / mx * (h - 8); j ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke();
+  const j = ts.findIndex((x) => x >= t); const jj = j < 0 ? cov.length - 1 : j; const x = jj / (cov.length - 1) * w;
+  c.strokeStyle = css("--accent"); c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke();
+  $("n-cov").textContent = `radar coverage: ${cov[jj].toFixed(0)}% of grid cells have data at this hour (line: the 72 h delivery)`;
+}
+function usedField(p) { const A = p.policies.agent; return A.used === "delivered" ? field(p.delivery) : field(A.used); }
+function drawSection2(i, t) {
+  const p = period(); const A = p.policies.agent; const d = S.data; const box = d.box; const D = field(p.delivery);
+  $("cleanPanel").style.display = S.reveal ? "" : "none";
+  if (rankNow() < RANK.decide) {                       // nothing decided yet: do not show the outcome early
+    ["cv-used", "cv-diff", "cv-blend", "cv-force", "cv-clean"].forEach((id) => { const m = setup($(id), box); drawLand(m); });
+    ["n-used", "n-diff", "n-blend", "n-force", "n-clean"].forEach((id) => { $(id).textContent = ""; });
+    $("sec2note").textContent = "the agent is still checking this delivery"; return;
+  }
+  const used = usedField(p); const M = field(p.model); const im = nearest(M, t);
+  const iu = used ? (used === D ? i : nearest(used, t)) : -1; const gap = used && iu < 0;
+  let m = setup($("cv-used"), box); drawLand(m);
+  if (gap) { bigMsg(m, "repaired file has no radar at this hour"); $("n-used").textContent = `repaired (${repairText(A.repair)}); the repaired file covers ${fmtT(used.times[0])} – ${fmtT(used.times[used.times.length - 1])}`; }
+  else if (used) { const s = drawSpeed(m, used, iu, VMAX); drawArrows(m, used, iu, VMAX, every(used, m), "rgba(255,255,255,.9)");
+    $("n-used").textContent = A.used === "delivered" ? `passed the checks; used as delivered · fastest ${s.fast.toFixed(2)} m/s` : `repaired (${repairText(A.repair)}) · fastest ${s.fast.toFixed(2)} m/s`; }
+  else { bigMsg(m, A.choice === "escalate" ? "escalated: radar set aside" : "radar dropped: model only"); $("n-used").textContent = CHOICE[A.choice] || A.choice; }
+  frameCaption(m, fmtT(D.times[i]));
+  m = setup($("cv-diff"), box); drawLand(m); const g = D.grid;
+  if (!used) { for (let iy = 0; iy < g.ny; iy++) for (let ix = 0; ix < g.nx; ix++) if (val(D, i, iy, ix)) { m.ctx.fillStyle = ramp(ORG, 1); m.ctx.fillRect(...cellRect(m, g, ix, iy)); } bigMsg(m, "all radar set aside"); $("n-diff").textContent = "every radar cell was removed"; }
+  else if (used === D) { for (let iy = 0; iy < g.ny; iy++) for (let ix = 0; ix < g.nx; ix++) if (val(D, i, iy, ix)) { m.ctx.fillStyle = "rgba(150,150,150,.35)"; m.ctx.fillRect(...cellRect(m, g, ix, iy)); } bigMsg(m, "no change"); $("n-diff").textContent = "the agent did not change the radar"; }
+  else if (gap) { bigMsg(m, "no repaired radar at this hour"); $("n-diff").textContent = "move the time slider back to compare"; }
+  else { let mx = 0;
+    for (let iy = 0; iy < g.ny; iy++) for (let ix = 0; ix < g.nx; ix++) { const a = val(D, i, iy, ix), b = iy < used.grid.ny && ix < used.grid.nx ? val(used, iu, iy, ix) : null; if (!a && !b) continue;
+      const s = a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : DMAX; mx = Math.max(mx, s); m.ctx.fillStyle = ramp(ORG, s / DMAX); m.ctx.fillRect(...cellRect(m, g, ix, iy)); }
+    $("n-diff").textContent = `largest change ${mx.toFixed(2)} m/s (cells with data on one side only: dark)`; }
+  drawLand(m); frameCaption(m, fmtT(D.times[i]));
+  const radarAt = (lon, lat) => { if (!used || iu < 0) return null; const gg = used.grid; const ix = Math.round((lon - gg.lon0) / gg.dlon), iy = Math.round((lat - gg.lat0) / gg.dlat);
+    if (ix < 0 || iy < 0 || ix >= gg.nx || iy >= gg.ny) return null; return val(used, iu, iy, ix); };
+  const mb = setup($("cv-blend"), box), mf = setup($("cv-force"), box); let fast = 0;
+  if (im >= 0) { const gm = M.grid; for (let iy = 0; iy < gm.ny; iy++) for (let ix = 0; ix < gm.nx; ix++) { const uv = val(M, im, iy, ix); if (!uv) continue;
+      mb.ctx.fillStyle = "#b9a77f"; mb.ctx.fillRect(...cellRect(mb, gm, ix, iy)); const s = Math.hypot(...uv); fast = Math.max(fast, s);
+      mf.ctx.fillStyle = s > VMAX ? "#ff2d75" : vir(s / VMAX); mf.ctx.fillRect(...cellRect(mf, gm, ix, iy)); } }
+  if (used && iu >= 0) { const gu = used.grid; for (let iy = 0; iy < gu.ny; iy++) for (let ix = 0; ix < gu.nx; ix++) { const uv = val(used, iu, iy, ix); if (!uv) continue;
+      mb.ctx.fillStyle = "#21918c"; mb.ctx.fillRect(...cellRect(mb, gu, ix, iy)); const s = Math.hypot(...uv); fast = Math.max(fast, s);
+      mf.ctx.fillStyle = s > VMAX ? "#ff2d75" : vir(s / VMAX); mf.ctx.fillRect(...cellRect(mf, gu, ix, iy)); } }
+  drawLand(mb); drawLand(mf);
+  if (im >= 0) { drawArrows(mb, M, im, VMAX, every(M, mb) * 2, "rgba(60,50,30,.75)"); drawArrows(mf, M, im, VMAX, every(M, mf), "rgba(255,255,255,.9)", (lo, la) => radarAt(lo, la)); }
+  if (used && iu >= 0) { drawArrows(mb, used, iu, VMAX, every(used, mb) * 2, "rgba(255,255,255,.95)"); drawArrows(mf, used, iu, VMAX, every(used, mf), "rgba(255,255,255,.9)"); }
+  frameCaption(mb, fmtT(D.times[i])); frameCaption(mf, fmtT(D.times[i]));
+  $("n-blend").textContent = used ? `radar where it has data, ${MNAME()} elsewhere` : `${MNAME()} only`;
+  $("n-force").textContent = `the currents OpenDrift moves the particles with · fastest ${fast.toFixed(2)} m/s`;
+  if (S.reveal) { const C = field(d.clean); const ic = nearest(C, t); m = setup($("cv-clean"), box); drawLand(m);
+    if (ic >= 0) { drawSpeed(m, C, ic, VMAX); drawArrows(m, C, ic, VMAX, every(C, m), "rgba(255,255,255,.9)"); }
+    frameCaption(m, fmtT(D.times[i]));
+    $("n-clean").innerHTML = (A.delivered_clean ? "this delivery was clean" : `this delivery was <b style="color:var(--red)">faulty</b> (${esc(d.fault)})`) + (A.silent_error ? ' · <span class="badge b-silent">agent: silent error</span>' : ""); }
+  $("sec2note").textContent = `agent: ${CHOICE[A.choice] || A.choice} · rule table: ${CHOICE[p.policies.rules.choice] || p.policies.rules.choice} · no QC: used as delivered`;
+}
+
+// ---------- section 3: this period, three ways ----------
+function computeExtents(d) {
+  const per = d.periods.map((p) => {
+    const xs = [], ys = [];
+    POLS.forEach((pol) => { const dr = drift(p.policies[pol].drift); for (let j = 0; j < dr._x.length; j++) { xs.push(dr._x[j] / 1e5); ys.push(dr._y[j] / 1e5); } });
+    xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+    const q = (a, f) => a[Math.min(a.length - 1, Math.max(0, Math.round(f * (a.length - 1))))];
+    let lo = [q(xs, 0.005), q(xs, 0.995)], la = [q(ys, 0.005), q(ys, 0.995)];
+    const t1 = Date.parse(p.t_end + "Z");
+    d.track.times.forEach((t, j) => { if (Date.parse(t + "Z") <= t1) { lo = [Math.min(lo[0], d.track.lon[j]), Math.max(lo[1], d.track.lon[j])]; la = [Math.min(la[0], d.track.lat[j]), Math.max(la[1], d.track.lat[j])]; } });
+    return [lo, la];
+  });
+  const sq = (lo, la, pad) => { const c = Math.cos((la[0] + la[1]) / 2 * Math.PI / 180); const side = Math.max((lo[1] - lo[0]) * c, la[1] - la[0], 0.05) * pad;
+    const cx = (lo[0] + lo[1]) / 2, cy = (la[0] + la[1]) / 2; return [cx - side / c / 2, cx + side / c / 2, cy - side / 2, cy + side / 2]; };
+  const all = per.reduce((a, [lo, la]) => [[Math.min(a[0][0], lo[0]), Math.max(a[0][1], lo[1])], [Math.min(a[1][0], la[0]), Math.max(a[1][1], la[1])]], [[Infinity, -Infinity], [Infinity, -Infinity]]);
+  return { per: per.map(([lo, la]) => sq(lo, la, 1.25)), all: sq(all[0], all[1], 1.15) };
+}
+function truthAt(t) { const T = S.data.track; let best = -1; T.times.forEach((x, j) => { if (Date.parse(x + "Z") <= t) best = j; }); return best; }
+function centre(dr, h) { let sx = 0, sy = 0, sw = 0; for (let n = 0; n < dr.n; n++) { const q = n * dr.steps + h, w = dr._w[n]; sx += w * dr._x[q]; sy += w * dr._y[q]; sw += w; } return [sx / sw / 1e5, sy / sw / 1e5]; }
+function planArrays(pl) { if (!pl._p) { pl._p = dec(pl.p, Uint8Array); pl._s = dec(pl.searched, Uint8Array); } return pl; }
+function inSearched(pl, lon, lat) { planArrays(pl); const x = (lon - pl.lon0) * pl.kx, y = (lat - pl.lat0) * pl.km_per_deg;
+  const ix = Math.floor((x - pl.xe0) / pl.cell_km), iy = Math.floor((y - pl.ye0) / pl.cell_km); return ix >= 0 && iy >= 0 && ix < pl.nx && iy < pl.ny && !!pl._s[iy * pl.nx + ix]; }
+function drawDrift() {
+  const e = cur(); const r = rankNow(); const p = period();
+  const hour = r < RANK.forecast ? 0 : (e.ph === "forecast" ? e.hour : p.policies.agent.drift.steps - 1);
+  const tnow = Date.parse(p.t_start + "Z") + hour * 3600e3;
+  $("sec3note").textContent = r < RANK.decide ? "" : `${fmtT(new Date(tnow).toISOString())} UTC · hour ${hour} of period ${p.k}`;
+  for (const pol of POLS) {
+    const P = p.policies[pol]; const dr = drift(P.drift); const m = setup($("cv-drift-" + pol), S.extent[p.k - 1]); drawLand(m);
+    if (r < RANK.decide) { $("cap-" + pol).innerHTML = `<span class="pol pol-${pol}">${PNAME[pol]}</span>`; $("st-" + pol).innerHTML = '<span class="muted">waiting for the decision</span>'; continue; }
+    const showPlan = r >= RANK.search;
+    if (showPlan) drawPlan(m, dr.plan, 1);
+    const h = r >= RANK.forecast ? hour : 0; const dot = css("--dot");
+    for (let n = 0; n < dr.n; n++) { const q = n * dr.steps + h; const w = dr._w[n] / 65535;
+      m.ctx.fillStyle = `rgba(${dot},${0.15 + 0.7 * w})`; m.ctx.beginPath(); m.ctx.arc(m.X(dr._x[q] / 1e5), m.Y(dr._y[q] / 1e5), 1.5 + 1.2 * w, 0, 6.3); m.ctx.fill(); }
+    const c = centre(dr, h); m.ctx.strokeStyle = pcol(pol); m.ctx.lineWidth = 2.5; m.ctx.beginPath(); m.ctx.arc(m.X(c[0]), m.Y(c[1]), 6, 0, 6.3); m.ctx.stroke();
+    let truthHtml = "";
+    if (S.reveal) { const j = drawTruth(m, tnow); if (j >= 0) { const T = S.data.track; const dkm = km(c[0], c[1], T.lon[j], T.lat[j]); const ins = showPlan && inSearched(dr.plan, T.lon[j], T.lat[j]);
+        truthHtml = `<span>centre to drifter <b>${dkm.toFixed(1)}</b> km</span>` + (showPlan ? `<span>drifter in searched area: <b style="color:${ins ? "var(--ok)" : "var(--red)"}">${ins ? "yes" : "no"}</b></span>` : ""); } }
+    $("cap-" + pol).innerHTML = `<span class="pol pol-${pol}">${PNAME[pol]}</span> · <span class="badge b-${P.choice}">${pol === "no_qc" ? "as delivered" : P.choice}</span>${S.reveal && P.silent_error ? ' <span class="badge b-silent">silent error</span>' : ""}${P.reforecast ? ' <span class="badge">re-forecast</span>' : ""}`;
+    const scored = r >= RANK.score;
+    const html = (showPlan ? `<span>predicted <b>${dr.plan.pos_predicted.toFixed(2)}</b></span>` : "") +
+      (scored ? `<span>this search finds it <b>${dr.pod_truth.toFixed(2)}</b></span><span>found by now <b>${dr.p_found_cum.toFixed(2)}</b></span>` : "") + truthHtml;
+    $("st-" + pol).innerHTML = html || '<span class="muted">plan follows the forecast</span>';
+  }
+}
+function planCell(m, pl, ix, iy) { const x0 = pl.xe0 + ix * pl.cell_km, y0 = pl.ye0 + iy * pl.cell_km;
+  const lo0 = pl.lon0 + x0 / pl.kx, lo1 = pl.lon0 + (x0 + pl.cell_km) / pl.kx, la0 = pl.lat0 + y0 / pl.km_per_deg, la1 = pl.lat0 + (y0 + pl.cell_km) / pl.km_per_deg;
+  return [m.X(lo0), m.Y(la1), m.X(lo1) - m.X(lo0) + 0.5, m.Y(la0) - m.Y(la1) + 0.5]; }
+function drawPlan(m, pl, mode) {      // mode 1: probability map + searched area; 0: dashed outline only (an earlier search)
+  planArrays(pl);
+  if (mode) for (let iy = 0; iy < pl.ny; iy++) for (let ix = 0; ix < pl.nx; ix++) { const v = pl._p[iy * pl.nx + ix]; if (v < 3) continue;
+    m.ctx.fillStyle = `rgba(49,130,189,${0.08 + 0.75 * v / 255})`; m.ctx.fillRect(...planCell(m, pl, ix, iy)); }
+  const S_ = (ix, iy) => ix >= 0 && iy >= 0 && ix < pl.nx && iy < pl.ny && pl._s[iy * pl.nx + ix];
+  m.ctx.fillStyle = "rgba(255,127,14,.28)"; m.ctx.strokeStyle = mode ? "#ff7f0e" : "rgba(140,140,140,.95)"; m.ctx.lineWidth = mode ? 1.6 : 1.2;
+  m.ctx.setLineDash(mode ? [] : [3, 2]);
+  for (let iy = 0; iy < pl.ny; iy++) for (let ix = 0; ix < pl.nx; ix++) if (S_(ix, iy)) { const c = planCell(m, pl, ix, iy); if (mode) m.ctx.fillRect(...c);
+    m.ctx.beginPath(); if (!S_(ix - 1, iy)) { m.ctx.moveTo(c[0], c[1]); m.ctx.lineTo(c[0], c[1] + c[3]); } if (!S_(ix + 1, iy)) { m.ctx.moveTo(c[0] + c[2], c[1]); m.ctx.lineTo(c[0] + c[2], c[1] + c[3]); }
+    if (!S_(ix, iy + 1)) { m.ctx.moveTo(c[0], c[1]); m.ctx.lineTo(c[0] + c[2], c[1]); } if (!S_(ix, iy - 1)) { m.ctx.moveTo(c[0], c[1] + c[3]); m.ctx.lineTo(c[0] + c[2], c[1] + c[3]); } m.ctx.stroke(); }
+  m.ctx.setLineDash([]);
+}
+function drawTruth(m, tnow, small) {
+  const T = S.data.track; m.ctx.strokeStyle = "#d62728"; m.ctx.lineWidth = small ? 1.4 : 2; m.ctx.beginPath(); let last = -1;
+  T.times.forEach((t, j) => { if (Date.parse(t + "Z") > tnow) return; const x = m.X(T.lon[j]), y = m.Y(T.lat[j]); last < 0 ? m.ctx.moveTo(x, y) : m.ctx.lineTo(x, y); last = j; }); m.ctx.stroke();
+  m.ctx.fillStyle = "#d62728"; m.ctx.fillRect(m.X(T.lon[0]) - 3, m.Y(T.lat[0]) - 3, 6, 6);
+  if (last >= 0) star(m.ctx, m.X(T.lon[last]), m.Y(T.lat[last]), small ? 7 : 10, "#d62728");
+  return last;
+}
+
+// ---------- section 4: the search over time ----------
+function drawHistory() {
+  const box = $("hist"); const d = S.data;
+  if (box.dataset.id !== d.id) {
+    box.dataset.id = d.id; box.innerHTML = '<div></div>' + d.periods.map((p) => `<div class="colhead">P${p.k} · ends ${fmtT(p.t_end)}</div>`).join("");
+    POLS.forEach((pol) => { box.insertAdjacentHTML("beforeend", `<div class="rowlab pol-${pol}">${PSHORT[pol]}<br><span class="muted" style="font-weight:400">${PNAME[pol].replace(/^[^(]*\(/, "(")}</span></div>`);
+      d.periods.forEach((p) => box.insertAdjacentHTML("beforeend", `<div class="tile"><canvas id="h-${pol}-${p.k}"></canvas><div class="tc" id="ht-${pol}-${p.k}"></div></div>`)); });
+  }
+  POLS.forEach((pol) => d.periods.forEach((p) => {
+    const m = setup($(`h-${pol}-${p.k}`), S.extentAll); drawLand(m); const st = stage(p.k); const P = p.policies[pol]; const tc = $(`ht-${pol}-${p.k}`);
+    if (st < RANK.search) { m.ctx.fillStyle = css("--ink3"); m.ctx.font = "11px sans-serif"; m.ctx.textAlign = "center"; m.ctx.fillText(st < 0 ? "not yet" : "searching…", m.w / 2, m.h / 2); m.ctx.textAlign = "start"; tc.innerHTML = ""; return; }
+    for (let j = 1; j < p.k; j++) drawPlan(m, d.periods[j - 1].policies[pol].drift.plan, 0);
+    drawPlan(m, P.drift.plan, 1);
+    const dr = drift(P.drift); const c = centre(dr, dr.steps - 1); m.ctx.strokeStyle = pcol(pol); m.ctx.lineWidth = 2; m.ctx.beginPath(); m.ctx.arc(m.X(c[0]), m.Y(c[1]), 4, 0, 6.3); m.ctx.stroke();
+    if (S.reveal) drawTruth(m, Date.parse(p.t_end + "Z"), true);
+    tc.innerHTML = `<span><span class="badge b-${P.choice}" style="font-size:10.5px">${pol === "no_qc" ? "as delivered" : P.choice}</span>${S.reveal && P.silent_error ? ' <span class="badge b-silent" style="font-size:10.5px">silent</span>' : ""}</span>` +
+      (st >= RANK.score ? `<span>found <b>${P.drift.p_found_cum.toFixed(2)}</b></span>` : "");
+  }));
+}
+function lineChart(cv, series, ymax, xlabs) {
+  const w = cv.clientWidth || 400, h = 170, r = window.devicePixelRatio || 1; cv.width = w * r; cv.height = h * r; cv.style.height = h + "px";
+  const c = cv.getContext("2d"); c.setTransform(r, 0, 0, r, 0, 0); const L = 40, R = 14, T = 10, B = 24;
+  const X = (i) => L + i / Math.max(1, xlabs.length - 1) * (w - L - R), Y = (v) => h - B - v / ymax * (h - T - B);
+  c.strokeStyle = css("--line"); c.fillStyle = css("--ink3"); c.font = "11px sans-serif"; c.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) { const v = ymax * k / 4, y = Y(v); c.beginPath(); c.moveTo(L, y); c.lineTo(w - R, y); c.stroke(); c.fillText(ymax <= 1 ? v.toFixed(2) : v.toFixed(0), 4, y + 4); }
+  xlabs.forEach((lab, i) => { c.fillText(lab, X(i) - 10, h - 6); });
+  series.forEach((s) => { c.strokeStyle = s.col; c.fillStyle = s.col; c.lineWidth = 2.5; c.beginPath(); let started = false;
+    s.v.forEach((v, i) => { if (v === null) return; started ? c.lineTo(X(i), Y(v)) : c.moveTo(X(i), Y(v)); started = true; }); c.stroke();
+    s.v.forEach((v, i) => { if (v === null) return; c.beginPath(); c.arc(X(i), Y(v), 3.5, 0, 6.3); c.fill(); }); });
+}
+function drawCharts() {
+  const d = S.data; const xl = ["start"].concat(d.periods.map((p) => `P${p.k}`));
+  lineChart($("cv-pfound"), POLS.map((pol) => ({ col: pcol(pol), v: [0].concat(d.periods.map((p) => stage(p.k) >= RANK.score ? p.policies[pol].drift.p_found_cum : null)) })), 1, xl);
+  const pl = d.periods.map((p) => `P${p.k}`);
+  if (!S.reveal) { lineChart($("cv-miss"), [], 10, pl); $("n-miss").textContent = "press \"Show real drifter\" to compare each forecast with where the drifter really was"; return; }
+  const T = d.track; let mx = 1;
+  const ms = POLS.map((pol) => ({ col: pcol(pol), v: d.periods.map((p) => { if (stage(p.k) < RANK.search) return null; const dr = drift(p.policies[pol].drift); const c = centre(dr, dr.steps - 1);
+      const j = truthAt(Date.parse(p.t_end + "Z")); const v = km(c[0], c[1], T.lon[j], T.lat[j]); mx = Math.max(mx, v); return v; }) }));
+  lineChart($("cv-miss"), ms, Math.ceil(mx / 5) * 5, pl);
+  $("n-miss").textContent = "at the end of each period: weighted centre of the particles vs the drifter's real position";
+}
+
+// ---------- playback ----------
+function step() {
+  clearTimeout(S.timer); if (!S.playing) return;
+  const e = cur(); if (S.i >= S.events.length - 1) { S.playing = false; $("playBtn").textContent = "Play"; return; }
+  S.timer = setTimeout(() => { S.i++; const n = cur(); if (n.banner) banner(`The model received new data: period ${n.k} delivery`); if (n.ph === "data") S.frame = 1e9; render(); step(); }, (e.dur * 1000) / S.speed);
+}
+function banner(t) { const b = $("banner"); b.textContent = t; b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 2200 / Math.max(1, S.speed / 1.5)); }
+function play(on) { S.playing = on; $("playBtn").textContent = on ? "Pause" : "Play"; if (on && S.i >= S.events.length - 1) S.i = 0; if (on) step(); else clearTimeout(S.timer); }
+function jumpTo(k) { S.i = S.events.findIndex((e) => e.k === k); S.frame = 1e9; render(); if (S.playing) step(); }
+function fieldTick() { clearInterval(S.fieldTimer); if (!S.fieldPlay) return;
+  S.fieldTimer = setInterval(() => { if (!S.data) return; const n = period().delivery.times.length; S.frame = (Math.min(S.frame, n - 1) + 1) % n; drawFields(); }, 450); }
+
+// ---------- scenario picker ----------
+function buildPicker() {
+  const sel = $("scenSel"); sel.innerHTML = "";
+  const REG = (window.SAR_META && window.SAR_META.regions) || {};
+  const GROUP = Object.fromEntries(Object.entries(REG).map(([k, v]) => [k, v.title || k]));
+  const groups = {};
+  INDEX.forEach((s) => { const r = s.region || "oct2021";
+    if (!groups[r]) { groups[r] = document.createElement("optgroup"); groups[r].label = GROUP[r] || r; sel.appendChild(groups[r]); }
+    const o = document.createElement("option"); o.value = s.id; o.textContent = `${s.label || s.id} · ${fmtT(s.t0)} → ${fmtT(s.t_end)} UTC`; groups[r].appendChild(o); });
+  sel.onchange = () => load(sel.value);
+}
+const FOOT = "Built by src/dashboard_build.py from saved decisions and transcripts; every number shown comes from a tool output or the LLM-free loop.";
+const MNAME = () => (S.data && S.data.model_name) || "HYCOM";
+function load(id) {
+  play(false);
+  const go = () => { S.data = window.SAR_DATA[id]; S.data.label = S.data.label || id; S.events = buildEvents(S.data); S.i = 0; S.frame = 1e9;
+    const ex = computeExtents(S.data); S.extent = ex.per; S.extentAll = ex.all;
+    $("log").innerHTML = ""; $("hist").dataset.id = ""; updateReveal(); render();
+    document.querySelectorAll(".mname").forEach((e) => { e.textContent = MNAME(); });
+    document.querySelectorAll(".rname").forEach((e) => { e.textContent = S.data.radar_name || "HF radar"; });
+    $("foot").textContent = `${S.data.label} = loop scenario ${S.data.source || id} (${S.data.periods.length} periods of ${S.data.period_h} h from ${S.data.t0.slice(0, 4)}/${fmtT(S.data.t0)} UTC). ${S.data.note || ""} ${FOOT}`; };
+  if (window.SAR_DATA && window.SAR_DATA[id]) return go();
+  const sc = document.createElement("script"); sc.src = `data/${id}.js`; sc.onload = go;
+  sc.onerror = () => alert(`data/${id}.js not found: run python src/dashboard_build.py --scenarios ${id}`); document.head.appendChild(sc);
+}
+function updateReveal() { $("revealBtn").classList.toggle("on", S.reveal); $("revealBtn").textContent = S.reveal ? `Real drifter shown · fault: ${S.data ? S.data.fault : ""}` : "Show real drifter"; }
+function headerHeight() { document.documentElement.style.setProperty("--hdrh", $("topbar").offsetHeight + "px"); }
+
+$("playBtn").onclick = () => play(!S.playing);
+$("restartBtn").onclick = () => { S.i = 0; S.frame = 1e9; $("log").innerHTML = ""; render(); play(true); };
+$("speedSel").onchange = (e) => { S.speed = +e.target.value; };
+$("revealBtn").onclick = () => { S.reveal = !S.reveal; updateReveal(); headerHeight(); render(); };
+$("fieldPlay").onclick = () => { S.fieldPlay = !S.fieldPlay; $("fieldPlay").classList.toggle("on", S.fieldPlay); fieldTick(); };
+$("fieldSlider").oninput = (e) => { S.fieldPlay = false; $("fieldPlay").classList.remove("on"); fieldTick(); S.frame = +e.target.value; drawFields(); };
+window.addEventListener("resize", () => { headerHeight(); if (S.data) render(); });
+headerHeight();
+if (INDEX.length) { buildPicker(); const want = INDEX.find((s) => s.id === "M5") || INDEX[0]; $("scenSel").value = want.id; load(want.id); fieldTick(); }
+else document.querySelector("main").innerHTML = '<div class="card">No recorded scenarios: run <code>python src/dashboard_build.py</code> first.</div>';
+</script>
+</body>
+</html>
