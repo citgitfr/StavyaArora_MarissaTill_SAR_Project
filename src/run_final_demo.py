@@ -16,11 +16,15 @@ No Claude calls: the agents' saved decisions are replayed and their repaired fil
   6. simulation before us / rule table / agent, side by side (src/final_sim_viz.py, --sim-seeds, default 3): maps,
                 hour-by-hour GIFs, currents, and forcing x planner over all 14 scenarios; its highest-odds runs are
                 checked against the committed loop
+  7. New York   a second drifter (2026, New York Bight, 6 km radar, ESPC model): if its data/ files exist
+                (docs/data_sources.md), regenerate its deliveries (N1-N8), rerun both rule tables, replay the agents'
+                repairs, rerun the loop for the same seeds and the visual simulation, each checked against the
+                committed results; without the data, the report uses the committed results only
 
-  python src/run_final_demo.py              (about 25 min)
+  python src/run_final_demo.py              (about 40 min with the New York data, 25 without)
   python src/run_final_demo.py --seeds 30   (about 90 min)
 Outputs (regenerated each run): demo_results/final_demo.md, final_run_log.txt, final_scores/, final_loop/,
-final_figures/, final_sim/. Work folders: runs/results/_replay_*, runs/work/_replay_*.
+final_figures/, final_sim/, final_sim_ny/, final_loop/ny/. Work folders: runs/results/_replay_*, runs/work/_replay_*.
 """
 import argparse
 import hashlib
@@ -53,6 +57,17 @@ LOOP_SETS = [("v2", "L1-L6", LOOP_CASES, ["loopv2_rep1", "loopv2_rep2"], V2 / "l
              ("v3", "M1-M8", LOOP_CASES_V3, ["loopv3_rep1", "loopv3_rep2"], V2 / "loop_v3_seeds30",
               "baseline_loop_v3", "loop_rules_v3")]
 ALL30 = V2 / "loop_all_seeds30"
+NY = REPO / "runs" / "results" / "ny"
+NY_CASES = REPO / "runs" / "cases_loop_ny"
+NY_RUNS = ["loopny_rep1", "loopny_rep2"]
+NY_DATA = {"clean": REPO / "data" / "hfr6_ny.nc", "model": REPO / "data" / "espc_ny.nc",
+           "drifters": REPO / "data" / "drifters" / "drifter_7810651_2026.csv"}
+NY_LOOP_ARGS = ["--clean", NY_DATA["clean"], "--model", NY_DATA["model"], "--drifters", NY_DATA["drifters"],
+                "--drifter-id", "7810651", "--track", "2026-09-23 00:00", "2026-12-02 00:00"]
+SIM_NY = OUT / "final_sim_ny"
+NY_FAULTS = {"N1": "clean", "N2": "x100 in periods 2-3", "N3": "x1.25 from period 2", "N4": "+2 h shift from period 2",
+             "N5": "-2 h shift from period 2", "N6": "swap from period 2", "N7": "outage in periods 1-2",
+             "N8": "x100 + 3 h shift from period 3"}
 FAULTS = {"L1": "clean", "L2": "x100 in periods 2-3", "L3": "x1.25 from period 3", "L4": "+2 h shift from period 2",
           "L5": "x100 + 3 h shift from period 3", "L6": "swap from period 2", "M1": "outage in periods 1-2",
           "M2": "clean", "M3": "outage in periods 1-3", "M4": "x1.25 from period 2", "M5": "-2 h shift from period 2",
@@ -230,6 +245,127 @@ def sim_section():
     return L
 
 
+def ny_stage(demo, seeds, sim_seeds):
+    """Second drifter (New York 2026): rerun and check everything that can be rerun without Claude."""
+    missing = [str(f.relative_to(REPO)) for f in NY_DATA.values() if not f.exists()]
+    if missing:
+        demo.say(f"  skipped: {', '.join(missing)} not found (docs/data_sources.md); the report uses the committed "
+                 "New York results")
+        return False
+    tmp = Path(tempfile.mkdtemp(prefix="sar_ny_"))
+    try:
+        demo.run(REPO / "src" / "make_loop_cases_ny.py", "--out", tmp / "ny", label="loop deliveries N")
+        ids = sorted(p.name for p in (tmp / "ny").iterdir() if p.is_dir())
+        if not any((NY_CASES / c / "radar.nc").exists() for c in ids):
+            shutil.copytree(tmp / "ny", NY_CASES, dirs_exist_ok=True)
+            demo.say(f"  New York deliveries were missing; written to {NY_CASES.relative_to(REPO)}")
+        else:
+            n = sum(rd.drift.forcing_hash(tmp / "ny" / c / f, None) == rd.drift.forcing_hash(NY_CASES / c / f, None)
+                    for c in ids for f in ("radar.nc", "model.nc"))
+            demo.check("regenerated loop deliveries N equal runs/cases_loop_ny", n == 2 * len(ids),
+                       f"{n}/{2 * len(ids)} radar and model files identical in value")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    ids = sorted(p.name for p in NY_CASES.iterdir() if p.is_dir())
+    bl = rerun(demo, "baseline_loop_ny", "src/baseline.py", NY_CASES, NY / "baseline_loop_ny", ["--cases", *ids])
+    lr = rerun(demo, "loop_rules_ny", "src/loop_rules_v2.py", NY_CASES, NY / "loop_rules_ny")
+    for r in NY_RUNS:
+        replay_repairs(demo, r, NY_CASES)
+    n_same, n, _ = rd.same_decisions(*[decisions(REPO / "runs/results/agent" / r) for r in NY_RUNS])
+    demo.say(f"  agent repeat agreement {NY_RUNS[0]} vs {NY_RUNS[1]}: {n_same}/{n} identical decisions")
+    out = LOOP / "ny"
+    demo.run(REPO / "src" / "sar_loop_v2.py", "--cases-dir", NY_CASES, *NY_LOOP_ARGS, "--baseline", bl[0],
+             "--baseline-work", bl[1], "--decisions", f"loop_rules_ny={lr[0].relative_to(REPO)}:{lr[1].relative_to(REPO)}",
+             *[x for r in NY_RUNS for x in ("--decisions", f"agent_{r}=runs/results/agent/{r}:runs/work/agent/{r}")],
+             "--work", REPO / "runs" / "work" / "ny" / "loop", "--seeds", seeds, "--refs", "perfect", "agent_loopny_rep1",
+             "--out", out, label="loop N")
+    cols = ["scenario", "policy", "period", "seed", "choice", "silent_error", "pod_truth", "p_found_cum"]
+    new = pd.read_csv(out / "periods.csv")[cols].sort_values(cols[:4]).reset_index(drop=True)
+    old = pd.read_csv(NY / "loop_all_seeds30" / "periods.csv")[cols]
+    old = old[old["seed"] < seeds].sort_values(cols[:4]).reset_index(drop=True)
+    ok = len(new) == len(old) and (new[cols[:6]].astype(str) == old[cols[:6]].astype(str)).all().all() and \
+        ((new["p_found_cum"] - old["p_found_cum"]).abs().max() < 1e-9)
+    demo.check(f"loop N reproduces runs/results/ny/loop_all_seeds30 for seeds 0-{seeds - 1}", ok,
+               f"{len(new)} rows compared")
+    if sim_seeds:
+        demo.run(REPO / "src" / "final_sim_viz.py", "--region", "ny2026", "--seeds", sim_seeds, "--out", SIM_NY,
+                 "--work", REPO / "runs" / "work" / "ny" / "loop", "--rules", f"N={lr[0]}:{lr[1]}",
+                 label="simulation N")
+        sim = pd.read_csv(SIM_NY / "sim_runs.csv")
+        sim = sim[sim["planner"] == "greedy"].assign(policy=lambda d: d["forcing"].map(
+            {"no_qc": "no_qc", "rules": "loop_rules_ny", "agent": "agent_loopny_rep1", "perfect": "perfect"}))
+        old = pd.read_csv(NY / "loop_all_seeds30" / "periods.csv")
+        key = ["scenario", "policy", "period", "seed"]
+        m = sim.merge(old[old["seed"] < sim_seeds], on=key, suffixes=("", "_old"))
+        ok = len(m) == len(sim) > 0 and (m["p_found_cum"] - m["p_found_cum_old"]).abs().max() < 1e-9
+        demo.check("New York simulation's highest-odds runs equal runs/results/ny/loop_all_seeds30", ok,
+                   f"{len(m)}/{len(sim)} rows matched")
+    return True
+
+
+def ny_section():
+    """The second drifter, from committed results (and final_sim_ny/ when the demo drew it)."""
+    f = NY / "loop_all_seeds30" / "summary.json"
+    if not f.exists():
+        return []
+    s = json.loads(f.read_text(encoding="utf-8"))
+    names = {"no_qc": "No QC", "model_only": "Model only", "scripted": "Rule table v1", "loop_rules_ny": "Loop rules v2",
+             "agent_loopny_rep1": "Loop agent (repeat 1)", "agent_loopny_rep2": "Loop agent (repeat 2)",
+             "perfect": "Perfect radar (reference)"}
+    pol = {p["policy"]: p for p in s["policies"]}
+    over = {p["policy"]: p for p in s["over_seeds"]}
+    paired = {d["policy"]: d for d in s["paired"] if d["reference"] == "perfect"}
+    per = pd.read_csv(NY / "loop_all_seeds30" / "periods.csv")
+    n_per = int(per[(per["seed"] == 0) & (per["policy"] == "perfect")].shape[0])
+    rows = []
+    for k, label in names.items():
+        if k in pol:
+            p, d = pol[k], paired.get(k)
+            rows.append([label, f"{p['silent_errors']}/{n_per}", p["escalations"], p["false_alarms"],
+                         f"{p['reforecasts']} ({p['reforecasts_unclean']})", f"{over[k]['mean_p_found_24h']:.3f}",
+                         f"{d['mean_diff']:+.4f} ({d['se_over_seeds']:.4f})" if d else "—"])
+    fc = json.loads((REPO / "runs/results/y2026_ny/forecast_6km_wind/summary.json").read_text(encoding="utf-8"))["all"]
+    sd = json.loads((REPO / "runs/results/y2026/forecast/summary.json").read_text(encoding="utf-8"))["all"]
+    fcr = lambda d, k: f"{d[k]['mean_sep_km_24h']:.1f}"  # noqa: E731
+    L = ["## A second drifter in the loop: New York Bight, 2026",
+         "Why: NOAA NCEI's radar archive is offline through 2026-12-31, and NOAA CoastWatch keeps only the last 3 "
+         "months. Of the near-real-time drifters off the US West and East Coasts in 2026-09..12, buoy 7810651 had "
+         "radar at or next to it in 97% of its hours (6 km product, 2026-09-23..12-02). Model: HYCOM ESPC-D-V02; "
+         "wind: ERA5. Buoy type and drogue: not stated. The data are in data/ (not in git; docs/data_sources.md).", "",
+         "**24 h forecasts vs the drifter** (mean miss, km; `src/forecast_2026.py`). A second 2026 drifter off San "
+         "Diego is shown for contrast: there, the frozen check rejects clean radar in 131 of 157 windows.", "",
+         rd.table(["Drifter", "Radar + model", "Model only", "No motion", "Radar + model, 1% wind", "3% wind"],
+                  [["New York 7810651 (261 windows)", fcr(fc, "radar_blend|0"), fcr(fc, "model_only|0"),
+                    fcr(fc, "no_motion|0"), fcr(fc, "radar_blend|0.01"), fcr(fc, "radar_blend|0.03")],
+                   ["San Diego 7810689 (165 windows)", fcr(sd, "radar_blend|0"), fcr(sd, "model_only|0"),
+                    fcr(sd, "no_motion|0"), fcr(sd, "radar_blend|0.01"), fcr(sd, "radar_blend|0.03")]]), "",
+         f"**The search loop on New York** (8 scenarios N1-N8 x 4 periods, seed 1211, generated after "
+         f"`src/make_loop_cases_ny.py` was committed; {s['seeds']} forecast seeds). *False alarm* = clean radar "
+         "not used.", "",
+         rd.table(["Policy", "Silent errors", "Escalations", "False alarms", "Re-forecasts (with faulty radar)",
+                   "Mean P(found by 24 h)", "Paired difference vs perfect (SE)"], rows), "",
+         "The three false alarms of the v2 rules and of both agent runs are the same deliveries (N5_p1, N8_p1, N8_p2): "
+         "the real ESPC model exceeds the frozen 3.0 m/s speed bound (set on October 2021 Pacific data) at 7 of 562 "
+         "time steps east of Nantucket, so `check_model` fails and v2 escalates (`model_fails`). In N3 (radar "
+         "x1.25) the agent's two runs differed: repeat 1 rescaled by 0.8 and checked it against period 1's radar; "
+         "repeat 2 escalated. Both made no silent error; the rule tables used the faulty radar.", ""]
+    by = s["p_found_24h_by_scenario_mean_over_seeds"]
+    cols = [c for c in ("no_qc", "model_only", "scripted", "loop_rules_ny", "agent_loopny_rep1", "perfect")
+            if c in next(iter(by.values()))]
+    L += ["**Mean P(found by 24 h) per scenario**", "",
+          rd.table(["Scenario", "Fault", *[names[c].replace(" (repeat 1)", "") for c in cols]],
+                   [[sid, NY_FAULTS.get(sid, ""), *[f"{v[c]:.3f}" for c in cols]] for sid, v in by.items()]), ""]
+    if (SIM_NY / "sim_grid.png").exists():
+        L += ["![New York: forcing x planner](final_sim_ny/sim_grid.png)", "",
+              "![New York by scenario](final_sim_ny/sim_by_scenario.png)", ""]
+        for sid in sorted({p.name.split("_")[1] for p in SIM_NY.glob("sim_*_maps.png")}):
+            L += [f"### New York {sid}: {NY_FAULTS.get(sid, 'not stated')}",
+                  f"![{sid} maps](final_sim_ny/sim_{sid}_maps.png)", ""]
+            if (SIM_NY / f"sim_{sid}_hourly.gif").exists():
+                L += [f"Hour by hour: ![{sid} hourly](final_sim_ny/sim_{sid}_hourly.gif)", ""]
+    return L
+
+
 def report(demo, commit, seeds_run, all_dir):
     s4 = json.loads((SCORES / "summary.json").read_text(encoding="utf-8"))["policies"]
     sl = json.loads((all_dir / "summary.json").read_text(encoding="utf-8"))
@@ -346,6 +482,7 @@ def report(demo, commit, seeds_run, all_dir):
               "plan found it less often. With one drifter this does not show that re-forecasting is wrong in "
               "general, only that it did not help here.", ""]
     L += sim_section()
+    L += ny_section()
     L += ["## What the demo shows, and its limits",
           "- **Decisions:** v2 made the rule table and the agent safer on fresh cases (more broken models escalated, "
           "every shift + fault case handled). In the loop the agent with memory made no silent errors in "
@@ -357,9 +494,13 @@ def report(demo, commit, seeds_run, all_dir):
           "(L3, M4, M5, M6). Silent errors stay the measure of decision quality.",
           "- **The agent's reasons sometimes cite a number no tool gave** (\"the clean value of about 1.1\", L3 and "
           "M4), against its own rule; the decisions did not depend on it.",
-          "- **Not tested:** more than one drifter (all 14 scenarios share 4.5 days of October radar, and the seed "
-          "standard error covers forecast noise only), and the v2 skill on different data.", "",
-          "Commands: docs/pipeline.md (F1-F18). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`."]
+          "- **A second drifter (New York 2026)** repeats the decision result on new data: the loop agent made no "
+          "silent errors, the rule tables did. There radar helps the search (model only is 0.007 below perfect "
+          "radar), but faulty radar again sometimes lands closer to the drifter. The frozen thresholds do not all "
+          "carry over: v2 escalates clean deliveries because the real model is faster than the October-based bound.",
+          "- **Not tested:** more drifters than these two in the loop (the seed standard error covers forecast noise "
+          "only), and the core-4 benchmark on new data.", "",
+          "Commands: docs/pipeline.md (F1-F23). Work log: LOG.md. Run log: `demo_results/final_run_log.txt`."]
     (OUT / "final_demo.md").write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
@@ -461,6 +602,9 @@ def main(argv=None):
             (m["choice"].astype(str) == m["choice_old"].astype(str)).all()
         demo.check("simulation's highest-odds runs equal runs/results/v2/loop_all_seeds30", ok,
                    f"{len(m)}/{len(sim)} rows matched")
+    demo.say("\n=== 7. Second drifter: New York 2026 ===")
+    shutil.rmtree(SIM_NY, ignore_errors=True)
+    ny_stage(demo, a.seeds, a.sim_seeds)
     report(demo, commit, a.seeds, all_dir)
     failed = [c for c in demo.checks if not c[1]]
     demo.say(f"\nwrote demo_results/final_demo.md; checks {len(demo.checks) - len(failed)}/{len(demo.checks)} pass")

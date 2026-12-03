@@ -661,7 +661,7 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   (108; corr_u and corr_v medians 0.05 and 0.07, against 0.5 and 0.39 in October 2021), coverage (14), lag (11).
   The speed ratio passes (median 0.80). So every policy that uses the check would refuse this radar.
 - **24 h forecasts vs the drifter** (src/forecast_2026.py, 165 windows every 6 h, K = 0; runs/results/y2026/forecast):
-  mean miss at 24 h: no motion 11.2 km, clean radar blended with ESPC 15.0 km, ESPC alone 17.6 km. Radar is closer
+  mean miss at 24 h: no motion 11.2 km, clean radar blended with ESPC 15.0 km, ESPC alone 17.5 km. Radar is closer
   than the model in 68% of windows, but beats no motion in only 31% (the model 28%). In the radar stretch
   (10-19..11-01, 47 windows): no motion 11.1, radar 16.4, model 18.6 km. Wind makes every forecast worse (1%: +0.6
   to +1.3 km; 3%: +3.9 to +5.3 km), as on Lab 4's 24 drifters. ESPC runs about 0.3 m/s where the drifter moves
@@ -679,3 +679,29 @@ Next: implement the fixed blend recipe (radar where valid, model elsewhere, with
   (off Mendocino, 11-20..12-02, 250 h), 7810648 (Mendocino, 09-13..09-20, 191 h). Washington buoy 2101869 stays
   west of the footprint (126.8 W vs 126.5 W). OceanOPS answered the metadata request for GDP buoys (all SVP); the
   781xxxx buoys, including these candidates, have no entry, so type and drogue stay not stated.
+
+## 2026-12-03 (second drifter in the loop: New York Bight 2026, buoy 7810651, branch claude/final)
+- Data (owner ran the downloads; docs/data_sources.md, "Third drifter"): 6 km radar `ucsdHfrE6` 2026-09-23..12-02
+  (51 MB), 2 km `ucsdHfrE2` 11-16..12-02 (11 MB), ESPC-D-V02 (24 MB), ERA5 wind to 11-28 (7.6 MB); hourly track from
+  the OSMC feed (src/drifters_2026.py --buoy 7810651). Buoy type and drogue: not stated.
+- **The frozen check accepts clean New York radar:** 6 km vs ESPC, 72 h windows every 6 h: 257 of 269 pass (the 12
+  failures, 11-21 12:00..11-24 06:00, are coverage); correlation medians 0.61 / 0.66, speed ratio 0.94. So the San
+  Diego failure is regional. The 2 km check is inconclusive (radar covers ~17% of the box's ocean cells; speed ratio
+  1.85).
+- **24 h forecasts** (261 windows, K = 0; runs/results/y2026_ny/forecast_6km_wind): clean radar + model 6.7 km, no
+  motion 9.2 km, model only 11.7 km; radar closer than the model in 78% of windows, closer than no motion in 58%
+  (model 36%). Windage 1% / 3%: 10.9 / 21.8 km with radar.
+- **Loop deliveries N1-N8** (src/make_loop_cases_ny.py, committed before generation, seed 1211; the same fault types
+  as L/M at new times, every delivery ending where F22's clean check passes). Both rule tables, then two loop-agent
+  runs (loopny_rep1 $8.12, loopny_rep2 $7.98; one denial in rep1, N7_p4, reported in its transcript) and the loop
+  over 30 seeds with all policies (runs/results/ny/loop_all_seeds30).
+- **Results:** silent errors of 32 periods: no QC 18, v1 rule table 5 (N3_p2-4, N5_p3-4), v2 loop rules 3 (N3_p2-4),
+  agent 0 and 0. Mean P(found by 24 h): no QC 0.831, model only 0.845, v1 0.852, perfect 0.853, v2 rules 0.856, agent
+  0.856 / 0.858. The agent runs agree on 30 of 32 decisions (N3_p2, N3_p3 differ: rep1 rescaled by 0.8 and checked
+  it against period 1's radar; rep2 escalated, then used the model).
+- **False alarms from a frozen threshold:** v2 and both agent runs escalated clean N5_p1, N8_p1, N8_p2 as
+  `model_fails`: ESPC exceeds the frozen 3.0 m/s speed bound (max 3.078 m/s) at 7 of 562 steps, 41.04-41.12 N,
+  69.84-69.44 W (east of Nantucket). Kept as generated; not retuned.
+- Figures (src/final_sim_viz.py --region ny2026, 3 seeds): N2, N3, N5; the highest-odds runs equal the 30-seed loop
+  (384/384 rows). The final demo gained step 7 (New York: regenerate deliveries, rerun both rule tables, rebuild the
+  agents' repairs, rerun the loop and the figures, check each against the committed results).

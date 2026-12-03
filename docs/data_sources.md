@@ -84,6 +84,18 @@
   data/era5_wind_20261017.nc.
 - Accessed 2026-12-02/03 by the owner. Not committed.
 
+### Third drifter, New York Bight 2026 (forecasts and the search loop)
+- HF radar: NOAA CoastWatch ERDDAP mirror https://upwell.pfeg.noaa.gov/erddap, dataset `ucsdHfrE6` (US East Coast,
+  6 km, hourly), 2026-09-23..12-02, box 39.6-41.5 N, 74.3-68.0 W -> data/hfr6_ny.nc (51 MB). Also `ucsdHfrE2` (2 km)
+  2026-11-16..12-02, 39.6-40.6 N, 74.3-73.0 W -> data/hfr2_ny.nc (11 MB; only the clean check used it), and a 2 km
+  coverage file every 24 h -> data/hfr2_cov_ny.nc. 6 km East Coast coverage for the survey: data/hfr6_cov_east.nc.
+- Model: HYCOM ESPC-D-V02 archive (u3z, v3z 2026), surface, 3-hourly, 2026-09-23..12-02 03:00, box 38.5-42.5 N,
+  75.4-66.6 W -> data/espc_ny.nc (24 MB; pull_fixtures.py --url-v).
+- Drifter: NOAA OSMC ERDDAP `OSMC_flattened`, platform 7810651 (East Coast pull, 2026-09-01..12-02) -> hourly track
+  data/drifters/drifter_7810651_2026.csv (src/drifters_2026.py --buoy 7810651). Type and drogue: not stated.
+- Wind: ERA5 10 m wind, 2026-09-23..11-28, 38.5-42.5 N, 75.5-66.5 W -> data/era5_wind_ny.nc (7.6 MB).
+- Accessed 2026-12-03 by the owner. Not committed.
+
 ### Access problems found
 - hfrnet-tds.ucsd.edu timed out from the WorkSpace (port 443), and NOAA's ERDDAP mirror returned
   403 (IP blacklisted); the NCEI archive worked. See LOG.md.
