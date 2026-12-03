@@ -28,6 +28,9 @@ paired difference from each reference policy (--refs): per seed, the mean over s
 then the mean and standard error over seeds. The standard error covers forecast noise only; with 6 scenarios, which
 scenarios were chosen is a larger, unmeasured uncertainty.
 
+--clean / --model / --drifters / --drifter-id / --track FROM TO run the loop on another period (default: the October
+2021 fixtures). --clean is also the "perfect" policy's radar and the reference for silent errors.
+
   python src/sar_loop_v2.py --cases-dir runs/cases_loop --agent-runs loop_rep1 loop_rep2 \\
       --baseline-work runs/work/_replay_baseline_loop --out runs/results/loop_v2_repro
 """
@@ -210,6 +213,11 @@ def main(argv=None):
     ap.add_argument("--scenarios", nargs="*", help="scenario ids (default: all)")
     ap.add_argument("--spread", choices=("random_walk", "constant", "disagreement"), default="random_walk",
                     help="random_walk: K = 1600 (default); constant / disagreement: src/spread_v2.py fit")
+    ap.add_argument("--clean", default=str(sl.CLEAN), help="clean radar (default: the October 2021 fixture)")
+    ap.add_argument("--model", default=str(sl.MODEL))
+    ap.add_argument("--drifters", default=str(sl.fe.DEF_DRIFTERS))
+    ap.add_argument("--drifter-id", type=int, default=de.DEF_ID)
+    ap.add_argument("--track", nargs=2, default=["2021-10-18", "2021-10-28 23:00"], metavar=("FROM", "TO"))
     ap.add_argument("--spread-summary", default=str(REPO / "runs" / "results" / "spread_v2" / "summary.json"))
     a = ap.parse_args(argv)
     out = Path(a.out)
@@ -231,10 +239,10 @@ def main(argv=None):
         res, _, work = dirs.partition(":")
         new[name] = (REPO / res, REPO / work if work else None)
     policies = ["no_qc", "model_only", *old, *new, "perfect"]
-    track = de.drifter_track(sl.fe.DEF_DRIFTERS, de.DEF_ID, pd.Timestamp("2021-10-18"),
-                             pd.Timestamp("2021-10-28 23:00"))
+    track = de.drifter_track(a.drifters, a.drifter_id, pd.Timestamp(a.track[0]), pd.Timestamp(a.track[1]))
+    sl.CLEAN = Path(a.clean)                  # sar_loop.policy_radar reads it for "perfect" (the file stays unchanged)
     clean = xr.open_dataset(sl.CLEAN).load()
-    forcing = sl.Forcing(a.work)
+    forcing = sl.Forcing(a.work, model=a.model)
     spread = None
     if a.spread != "random_walk":
         spread = {"kind": a.spread, "fit": json.loads(Path(a.spread_summary).read_text(encoding="utf-8"))["fit"]}
@@ -268,7 +276,8 @@ def main(argv=None):
               .join(last0.groupby("policy", sort=False)["p_found_cum"].mean().rename("mean_p_found_24h"))
               .reset_index())
     per_scen = last0.pivot(index="scenario", columns="policy", values="p_found_cum")[policies]
-    summary = {"cases_dir": str(cases_dir), "K": sl.K if spread is None else SPREAD_K,
+    summary = {"cases_dir": str(cases_dir), "clean": str(a.clean), "model": str(a.model),
+               "drifter": a.drifter_id, "K": sl.K if spread is None else SPREAD_K,
                "spread": a.spread if spread is None else spread, "planner": "greedy", "assets_per_period": sl.ASSETS,
                "particles": sl.PARTICLES, "seeds": a.seeds,
                "policies": json.loads(summ.round(4).to_json(orient="records")),
